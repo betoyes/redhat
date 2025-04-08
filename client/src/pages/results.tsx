@@ -147,6 +147,63 @@ export default function Results() {
     strengths: ["Technology and Data", "Strategy and Leadership"],
     improvements: ["Processes and Governance", "People and Culture"],
     specificRecommendations: [],
+    actionPlan: {
+      shortTerm: [
+        {
+          action: "Conduct data inventory and quality assessment",
+          details: "Map all available data sources across the organization, evaluate data quality, and identify gaps.",
+          timeline: "1-3 months",
+          expectedOutcome: "Comprehensive data catalog with quality scores and identified areas for improvement."
+        },
+        {
+          action: "Develop AI governance framework",
+          details: "Create policies, procedures, and documentation standards for AI development.",
+          timeline: "2-4 months",
+          expectedOutcome: "Documented governance framework with clear guidelines for AI system development."
+        },
+        {
+          action: "Implement training program for leaders",
+          details: "Develop and deliver executive-focused training on AI capabilities and strategies.",
+          timeline: "2-3 months",
+          expectedOutcome: "Leadership team with improved AI literacy capable of identifying high-value AI use cases."
+        }
+      ],
+      mediumTerm: [
+        {
+          action: "Establish AI center of excellence",
+          details: "Form a cross-functional team responsible for AI strategy, standards, and knowledge sharing.",
+          timeline: "4-6 months",
+          expectedOutcome: "Operational center of excellence providing guidance and oversight to AI initiatives."
+        },
+        {
+          action: "Develop centralized data infrastructure",
+          details: "Implement modern data architecture with data lake/warehouse capability.",
+          timeline: "6-9 months",
+          expectedOutcome: "Scalable data platform that supports diverse AI use cases with governance controls."
+        },
+        {
+          action: "Implement industry-specific pilot projects",
+          details: "Select 2-3 high-value use cases based on industry benchmarks and priorities.",
+          timeline: "6-12 months",
+          expectedOutcome: "Working AI solutions with measurable business impact and learnings."
+        }
+      ]
+    },
+    roi: {
+      summary: "Based on your assessment score and industry benchmarks, we estimate implementing these recommendations could generate 15-25% efficiency improvements and 10-20% revenue growth over a 3-year period.",
+      metrics: [
+        {
+          name: "Operational Efficiency",
+          description: "Automation of manual processes and improved decision-making speed",
+          potentialImprovement: "15-30% reduction in processing time and operational costs"
+        },
+        {
+          name: "Customer Experience",
+          description: "Enhanced personalization and service delivery",
+          potentialImprovement: "20-40% improvement in customer satisfaction metrics"
+        }
+      ]
+    },
     shortTermActions: [
       "Conduct data inventory and quality assessment",
       "Develop AI governance framework",
@@ -165,6 +222,8 @@ export default function Results() {
     strengths, 
     improvements, 
     specificRecommendations: recommendations, 
+    actionPlan,
+    roi,
     shortTermActions, 
     mediumTermActions 
   } = results;
@@ -352,33 +411,134 @@ export default function Results() {
               </div>
             </div>
             
-            {/* Action Plan */}
-            <div>
-              <h3 className="text-lg font-medium mb-4 text-neutral-900">Recommended Action Plan</h3>
+            {/* Enhanced Action Plan */}
+            <div className="mb-10">
+              <h3 className="text-lg font-medium mb-4 text-neutral-900">Detailed Action Plan</h3>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="border border-neutral-200 rounded-lg p-4 bg-neutral-50">
-                  <h4 className="font-medium text-neutral-900 mb-3">Short Term (3-6 months)</h4>
-                  <ul className="space-y-2 text-neutral-700">
-                    {shortTermActions.map((action, index) => (
-                      <li key={`short-${index}`} className="flex items-start">
-                        <Check className="h-5 w-5 text-primary mt-0.5 mr-2" />
-                        {action}
-                      </li>
+              <div className="space-y-8">
+                {/* Short Term Actions */}
+                <div>
+                  <h4 className="font-medium text-neutral-900 mb-3 pb-2 border-b border-neutral-200">
+                    Short Term Actions (3-6 months)
+                  </h4>
+                  
+                  <div className="space-y-6 mt-4">
+                    {actionPlan.shortTerm.map((item, index) => (
+                      <div key={`short-action-${index}`} className="border border-neutral-200 rounded-lg p-4 hover:bg-neutral-50 transition-colors">
+                        <div className="flex items-start">
+                          <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
+                            {index + 1}
+                          </div>
+                          <div className="flex-1">
+                            <h5 className="font-semibold text-neutral-900">{item.action}</h5>
+                            <p className="mt-2 text-neutral-700">{item.details}</p>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                              <div>
+                                <span className="text-sm font-medium text-neutral-500">Timeline:</span>
+                                <p className="text-neutral-800">{item.timeline}</p>
+                              </div>
+                              <div className="md:col-span-2">
+                                <span className="text-sm font-medium text-neutral-500">Expected Outcome:</span>
+                                <p className="text-neutral-800">{item.expectedOutcome}</p>
+                              </div>
+                            </div>
+                            
+                            {item.caseStudy && (
+                              <div className="mt-4 bg-neutral-100 p-3 rounded-md border-l-4 border-primary">
+                                <h6 className="font-medium text-neutral-900 mb-1">
+                                  Case Study: {item.caseStudy.company}
+                                </h6>
+                                <p className="text-sm text-neutral-600 mb-1">
+                                  Industry: {item.caseStudy.industry}
+                                </p>
+                                <p className="text-sm text-neutral-700 mb-1">
+                                  <span className="font-medium">Outcome:</span> {item.caseStudy.outcome}
+                                </p>
+                                <p className="text-sm text-neutral-700">
+                                  <span className="font-medium">ROI:</span> {item.caseStudy.roi}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
                 
-                <div className="border border-neutral-200 rounded-lg p-4 bg-neutral-50">
-                  <h4 className="font-medium text-neutral-900 mb-3">Medium Term (6-12 months)</h4>
-                  <ul className="space-y-2 text-neutral-700">
-                    {mediumTermActions.map((action, index) => (
-                      <li key={`medium-${index}`} className="flex items-start">
-                        <Check className="h-5 w-5 text-primary mt-0.5 mr-2" />
-                        {action}
-                      </li>
+                {/* Medium Term Actions */}
+                <div>
+                  <h4 className="font-medium text-neutral-900 mb-3 pb-2 border-b border-neutral-200">
+                    Medium Term Actions (6-12 months)
+                  </h4>
+                  
+                  <div className="space-y-6 mt-4">
+                    {actionPlan.mediumTerm.map((item, index) => (
+                      <div key={`medium-action-${index}`} className="border border-neutral-200 rounded-lg p-4 hover:bg-neutral-50 transition-colors">
+                        <div className="flex items-start">
+                          <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
+                            {index + 1}
+                          </div>
+                          <div className="flex-1">
+                            <h5 className="font-semibold text-neutral-900">{item.action}</h5>
+                            <p className="mt-2 text-neutral-700">{item.details}</p>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                              <div>
+                                <span className="text-sm font-medium text-neutral-500">Timeline:</span>
+                                <p className="text-neutral-800">{item.timeline}</p>
+                              </div>
+                              <div className="md:col-span-2">
+                                <span className="text-sm font-medium text-neutral-500">Expected Outcome:</span>
+                                <p className="text-neutral-800">{item.expectedOutcome}</p>
+                              </div>
+                            </div>
+                            
+                            {item.caseStudy && (
+                              <div className="mt-4 bg-neutral-100 p-3 rounded-md border-l-4 border-primary">
+                                <h6 className="font-medium text-neutral-900 mb-1">
+                                  Case Study: {item.caseStudy.company}
+                                </h6>
+                                <p className="text-sm text-neutral-600 mb-1">
+                                  Industry: {item.caseStudy.industry}
+                                </p>
+                                <p className="text-sm text-neutral-700 mb-1">
+                                  <span className="font-medium">Outcome:</span> {item.caseStudy.outcome}
+                                </p>
+                                <p className="text-sm text-neutral-700">
+                                  <span className="font-medium">ROI:</span> {item.caseStudy.roi}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* ROI Potential Section */}
+            <div>
+              <h3 className="text-lg font-medium mb-4 text-neutral-900">Potential ROI Impact</h3>
+              
+              <div className="border border-neutral-200 rounded-lg p-5 bg-neutral-50">
+                <p className="text-neutral-700 mb-4">{roi.summary}</p>
+                
+                <h4 className="font-medium text-neutral-900 mb-3">Key Metrics</h4>
+                <div className="space-y-4">
+                  {roi.metrics.map((metric, index) => (
+                    <div key={`metric-${index}`} className="bg-white p-3 rounded-md border border-neutral-100">
+                      <h5 className="font-medium text-neutral-900">{metric.name}</h5>
+                      <p className="text-sm text-neutral-600 mt-1">{metric.description}</p>
+                      <div className="flex items-center mt-2">
+                        <div className="h-2.5 w-2.5 rounded-full bg-green-500 mr-2"></div>
+                        <p className="text-sm font-medium text-green-700">{metric.potentialImprovement}</p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

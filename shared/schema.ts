@@ -30,8 +30,42 @@ export interface RecommendationData {
     description: string;
     detail: string;
   }>;
-  shortTermActions: string[];
-  mediumTermActions: string[];
+  actionPlan: {
+    shortTerm: Array<{
+      action: string;
+      details: string;
+      timeline: string;
+      expectedOutcome: string;
+      caseStudy?: {
+        company: string;
+        industry: string;
+        outcome: string;
+        roi: string;
+      };
+    }>;
+    mediumTerm: Array<{
+      action: string;
+      details: string;
+      timeline: string;
+      expectedOutcome: string;
+      caseStudy?: {
+        company: string;
+        industry: string;
+        outcome: string;
+        roi: string;
+      };
+    }>;
+  };
+  roi: {
+    summary: string;
+    metrics: Array<{
+      name: string;
+      description: string;
+      potentialImprovement: string;
+    }>;
+  };
+  shortTermActions: string[];  // Keep for backward compatibility
+  mediumTermActions: string[]; // Keep for backward compatibility
 }
 
 // Schema for assessment data
