@@ -1,6 +1,7 @@
-import { pgTable, text, serial, integer, json } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, json, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -13,19 +14,45 @@ export const insertUserSchema = createInsertSchema(users).pick({
   password: true,
 });
 
+// Define the recommendation structure
+export interface RecommendationData {
+  overallScore: number;
+  strengths: string[];
+  improvements: string[];
+  quadrants: {
+    technology: number;
+    people: number;
+    process: number;
+    strategy: number;
+  };
+  specificRecommendations: Array<{
+    title: string;
+    description: string;
+    detail: string;
+  }>;
+  shortTermActions: string[];
+  mediumTermActions: string[];
+}
+
 // Schema for assessment data
 export const assessments = pgTable("assessments", {
   id: serial("id").primaryKey(),
   email: text("email").notNull(),
   industry: text("industry").notNull(),
-  answers: json("answers").notNull(),
+  answers: json("answers").notNull().$type<Record<string, number>>(),
   score: integer("score").notNull(),
-  recommendations: json("recommendations").notNull(),
-  createdAt: text("created_at").notNull(),
+  recommendations: json("recommendations").notNull().$type<RecommendationData>(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+// Define relations
+export const assessmentsRelations = relations(assessments, ({ }) => ({
+  // No relations for now, but could be expanded in the future
+}));
 
 export const assessmentSchema = createInsertSchema(assessments).omit({
   id: true,
+  createdAt: true,
 });
 
 export const insertAssessmentSchema = assessmentSchema;

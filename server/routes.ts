@@ -56,7 +56,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Calculate score (0-100)
       const questionsAnswered = Object.keys(answers).length;
-      const totalScore = Object.values(answers).reduce((sum, value) => sum + (value as number), 0);
+      const totalScore = Object.values(answers).reduce((sum: number, value) => sum + (value as number), 0);
       const maxPossibleScore = questionsAnswered * 5; // Each question has max score of 5
       const normalizedScore = Math.round((totalScore / maxPossibleScore) * 100);
       
@@ -67,7 +67,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const strategyQuestions = ['q8', 'q9', 'q10']; // Vision, leadership, investment
       
       const calculateQuadrantScore = (questionKeys: string[]) => {
-        const quadrantTotal = questionKeys.reduce((sum, key) => sum + (answers[key] || 0), 0);
+        const quadrantTotal = questionKeys.reduce((sum: number, key: string) => sum + (answers[key] || 0), 0);
         const quadrantMax = questionKeys.length * 5;
         return Math.round((quadrantTotal / quadrantMax) * 100);
       };
@@ -223,8 +223,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           specificRecommendations: recommendations,
           shortTermActions,
           mediumTermActions
-        },
-        createdAt: new Date().toISOString()
+        }
+        // createdAt is handled by default value in the schema
       };
       
       await storage.createAssessment(assessmentData);
