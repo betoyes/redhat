@@ -7,7 +7,6 @@ import { AssessmentContext } from '@/App';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { 
@@ -16,6 +15,7 @@ import {
 import ProgressTracker from '@/components/progress-tracker';
 import RadarChart from '@/components/ui/radar-chart';
 import ScoreChart from '@/components/ui/score-chart';
+import { LoadingIndicators, AILoadingOverlay } from '@/components/loading-indicators';
 import { getIndustryName, calculateQuadrantScores, calculateOverallScore } from '@/lib/utils';
 import { getAssessment, updateLinkedinUrl } from '@/lib/openai';
 import { RecommendationData } from '@shared/schema';
@@ -232,18 +232,13 @@ export default function Results() {
     return (
       <div className="space-y-4">
         <ProgressTracker steps={steps} currentStep={4} />
-        <Card>
-          <CardContent className="pt-6">
-            <h2 className="text-2xl font-semibold mb-6 text-neutral-900">Analyzing Your Results</h2>
-            <div className="flex justify-center items-center p-16">
-              <div className="space-y-4 w-full max-w-lg">
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-32 w-full" />
-                <Skeleton className="h-64 w-full" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <LoadingIndicators 
+          title="Analyzing Your Assessment" 
+          message="Our AI is processing your answers to generate personalized recommendations for your industry."
+          type="brain"
+          size="lg"
+          className="mt-6"
+        />
       </div>
     );
   }
@@ -268,6 +263,11 @@ export default function Results() {
   return (
     <>
       <ProgressTracker steps={steps} currentStep={4} />
+      <AILoadingOverlay 
+        isLoading={isSubmittingLinkedin} 
+        message="Verifying your LinkedIn profile..." 
+        spinnerType="pulse"
+      />
       
       <div className="space-y-6">
         <Card>

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import ProgressTracker from '@/components/progress-tracker';
+import { AILoadingOverlay } from '@/components/loading-indicators';
 
 const steps = [
   { id: 1, name: 'Email' },
@@ -69,6 +70,11 @@ export default function Home() {
   return (
     <>
       <ProgressTracker steps={steps} currentStep={1} />
+      <AILoadingOverlay 
+        isLoading={isLoading}
+        message="Validating your email..." 
+        spinnerType="brain"
+      />
       
       <div className="form-screen">
         <Card className="max-w-md mx-auto">

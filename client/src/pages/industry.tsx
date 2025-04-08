@@ -5,6 +5,7 @@ import { AssessmentContext } from '@/App';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import ProgressTracker from '@/components/progress-tracker';
+import { AILoadingOverlay } from '@/components/loading-indicators';
 import { INDUSTRIES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import * as Icons from 'lucide-react';
@@ -18,6 +19,7 @@ const steps = [
 
 export default function Industry() {
   const [selectedIndustry, setSelectedIndustry] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { assessmentData, setAssessmentData } = useContext(AssessmentContext);
@@ -44,14 +46,20 @@ export default function Industry() {
       return;
     }
 
-    // Update context with industry
-    setAssessmentData({
-      ...assessmentData,
-      industry: selectedIndustry
-    });
-    
-    // Navigate to assessment
-    navigate('/assessment');
+    setIsLoading(true);
+
+    try {
+      // Update context with industry
+      setAssessmentData({
+        ...assessmentData,
+        industry: selectedIndustry
+      });
+      
+      // Navigate to assessment
+      navigate('/assessment');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleBack = () => {
@@ -61,6 +69,11 @@ export default function Industry() {
   return (
     <>
       <ProgressTracker steps={steps} currentStep={2} />
+      <AILoadingOverlay
+        isLoading={isLoading}
+        message="Preparing your assessment..."
+        spinnerType="pulse"
+      />
       
       <div className="form-screen">
         <Card className="max-w-2xl mx-auto">
@@ -103,9 +116,9 @@ export default function Industry() {
               </Button>
               <Button 
                 onClick={handleContinue}
-                disabled={!selectedIndustry}
+                disabled={!selectedIndustry || isLoading}
               >
-                Continue
+                {isLoading ? "Processing..." : "Continue"}
               </Button>
             </div>
           </CardContent>

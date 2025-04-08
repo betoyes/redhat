@@ -79,10 +79,42 @@ export default {
             height: "0",
           },
         },
+        "brain": {
+          "0%": {
+            transform: "rotate(0deg) scale(1)",
+          },
+          "50%": {
+            transform: "rotate(180deg) scale(1.1)",
+          },
+          "100%": {
+            transform: "rotate(360deg) scale(1)",
+          },
+        },
+        "bounce": {
+          "0%, 100%": {
+            transform: "translateY(0)",
+            opacity: "0.6",
+          },
+          "50%": {
+            transform: "translateY(-100%)",
+            opacity: "1",
+          },
+        },
+        "data-flow": {
+          "0%": {
+            backgroundPosition: "0% 0%",
+          },
+          "100%": {
+            backgroundPosition: "100% 100%",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "brain": "brain 3s ease-in-out infinite",
+        "bounce": "bounce 1.5s ease-in-out infinite",
+        "data-flow": "data-flow 3s linear infinite",
       },
     },
   },

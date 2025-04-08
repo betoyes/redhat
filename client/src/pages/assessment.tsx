@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import ProgressTracker from '@/components/progress-tracker';
+import { AILoadingOverlay } from '@/components/loading-indicators';
 import { ASSESSMENT_QUESTIONS } from '@/lib/constants';
 import { submitAssessment } from '@/lib/openai';
 
@@ -117,6 +118,11 @@ export default function Assessment() {
   return (
     <>
       <ProgressTracker steps={steps} currentStep={3} />
+      <AILoadingOverlay 
+        isLoading={isSubmitting} 
+        message="Analyzing your assessment responses..." 
+        spinnerType="circuit"
+      />
       
       <div className="form-screen">
         <Card className="max-w-2xl mx-auto">
