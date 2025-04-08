@@ -8,7 +8,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import ProgressTracker from '@/components/progress-tracker';
 import { ASSESSMENT_QUESTIONS } from '@/lib/constants';
-import { submitAssessment } from '@/lib/gemini';
+import { submitAssessment } from '@/lib/openai';
 
 const steps = [
   { id: 1, name: 'Email' },

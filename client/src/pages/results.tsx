@@ -17,7 +17,7 @@ import ProgressTracker from '@/components/progress-tracker';
 import RadarChart from '@/components/ui/radar-chart';
 import ScoreChart from '@/components/ui/score-chart';
 import { getIndustryName, calculateQuadrantScores, calculateOverallScore } from '@/lib/utils';
-import { getAssessment, updateLinkedinUrl } from '@/lib/gemini';
+import { getAssessment, updateLinkedinUrl } from '@/lib/openai';
 import { RecommendationData } from '@shared/schema';
 
 // Define types for assessment response

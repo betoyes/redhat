@@ -3,11 +3,13 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
 import { emailSchema, industrySchema, answersSchema, linkedinSchema } from "@shared/schema";
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
+import OpenAI from "openai";
 
-// Initialize Google Generative AI
-const API_KEY = process.env.GEMINI_API_KEY || "";
-const genAI = new GoogleGenerativeAI(API_KEY);
+// Initialize OpenAI
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
+const openai = new OpenAI({
+  apiKey: OPENAI_API_KEY
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
@@ -103,13 +105,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return labels[key];
       });
       
-      // Generate recommendations using Gemini AI
+      // Generate recommendations using OpenAI ChatGPT
       let recommendations: any[] = [];
       
       try {
-        if (API_KEY) {
-          const model = genAI.getGenerativeModel({ model: "gemini-flash-2.0" });
-          
+        if (OPENAI_API_KEY) {
           const prompt = `You are an AI adoption consultant. Generate 3 specific, actionable recommendations for a company in the ${industry} industry looking to adopt AI. 
           Their overall AI readiness score is ${normalizedScore}/100.
           Their quadrant scores are:
@@ -128,14 +128,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           Return the response as a valid JSON array of 3 recommendation objects, without any additional text.`;
           
-          const result = await model.generateContent(prompt);
-          const response = await result.response;
-          const text = response.text();
+          const result = await openai.chat.completions.create({
+            model: "gpt-4",
+            messages: [{ role: "system", content: "You are an AI adoption consultant providing specific, actionable recommendations in JSON format." },
+                      { role: "user", content: prompt }],
+            response_format: { type: "json_object" }
+          });
+          
+          const text = result.choices[0].message.content;
           
           try {
-            recommendations = JSON.parse(text);
+            // Parse the JSON response from OpenAI
+            const jsonResponse = JSON.parse(text || "{}");
+            // Check if the response has a recommendations array, otherwise extract the array directly
+            recommendations = Array.isArray(jsonResponse) ? jsonResponse : 
+                              (jsonResponse.recommendations || jsonResponse.items || Object.values(jsonResponse)[0] || []);
           } catch (e) {
-            // Fallback if Gemini doesn't return valid JSON
+            // Fallback if OpenAI doesn't return valid JSON
             recommendations = [
               {
                 title: "Implement data governance framework",

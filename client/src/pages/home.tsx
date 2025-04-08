@@ -1,7 +1,7 @@
 import { useState, useContext } from 'react';
 import { useLocation } from 'wouter';
 import { useToast } from "@/hooks/use-toast";
-import { validateEmail } from '@/lib/gemini';
+import { validateEmail } from '@/lib/openai';
 import { AssessmentContext } from '@/App';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
