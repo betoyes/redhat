@@ -11,9 +11,11 @@ export default function Header({ userEmail }: HeaderProps) {
       <div className="container mx-auto px-4 flex justify-between items-center">
         <div className="flex items-center">
           <Link href="/">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white text-xl font-bold mr-3 cursor-pointer">
-              AI
-            </div>
+            <img 
+              src="https://static.wixstatic.com/media/6bd302_57ce2dfb96c74b9fa6a81c1f1564bc86~mv2.png/v1/fill/w_1200,h_264,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo-preta.png" 
+              alt="Company Logo" 
+              className="h-8 mr-4 cursor-pointer"
+            />
           </Link>
           <h1 className="text-2xl font-semibold text-neutral-900">AI Adoption Assessment</h1>
         </div>
