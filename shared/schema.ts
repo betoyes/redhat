@@ -39,6 +39,7 @@ export const assessments = pgTable("assessments", {
   id: serial("id").primaryKey(),
   email: text("email").notNull(),
   industry: text("industry").notNull(),
+  linkedinUrl: text("linkedin_url"),
   answers: json("answers").notNull().$type<Record<string, number>>(),
   score: integer("score").notNull(),
   recommendations: json("recommendations").notNull().$type<RecommendationData>(),
@@ -65,6 +66,12 @@ export const emailSchema = z.object({
 
 export const industrySchema = z.object({
   industry: z.enum(['retail', 'government', 'banking', 'insurance', 'healthplans', 'hospitals', 'laboratories'])
+});
+
+export const linkedinSchema = z.object({
+  linkedinUrl: z.string().url().regex(/^https?:\/\/(?:www\.)?linkedin\.com\/in\/[\w\-_%]+\/?$/, {
+    message: "Please enter a valid LinkedIn profile URL (e.g., https://www.linkedin.com/in/username)"
+  })
 });
 
 export const answersSchema = z.object({

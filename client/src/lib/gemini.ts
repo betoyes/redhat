@@ -67,3 +67,21 @@ export async function getAssessment(email: string) {
     };
   }
 }
+
+export async function updateLinkedinUrl(email: string, linkedinUrl: string) {
+  try {
+    const response = await apiRequest('POST', '/api/update-linkedin', {
+      email,
+      linkedinUrl
+    });
+    
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('LinkedIn URL update error:', error);
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'An unexpected error occurred'
+    };
+  }
+}

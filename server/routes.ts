@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
-import { emailSchema, industrySchema, answersSchema } from "@shared/schema";
+import { emailSchema, industrySchema, answersSchema, linkedinSchema } from "@shared/schema";
 import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
 
 // Initialize Google Generative AI
@@ -272,6 +272,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error retrieving assessment:", error);
       res.status(500).json({ success: false, error: "An unexpected error occurred" });
+    }
+  });
+
+  // Validate and update LinkedIn URL
+  app.post("/api/update-linkedin", async (req: Request, res: Response) => {
+    try {
+      const { email, linkedinUrl } = req.body;
+      
+      // Validate email
+      emailSchema.parse({ email });
+      
+      // Validate LinkedIn URL
+      linkedinSchema.parse({ linkedinUrl });
+      
+      // Check if assessment exists
+      const existingAssessment = await storage.getAssessmentByEmail(email);
+      if (!existingAssessment) {
+        return res.status(404).json({ success: false, error: "Assessment not found" });
+      }
+      
+      // Update LinkedIn URL
+      const updatedAssessment = await storage.updateAssessmentLinkedin(email, linkedinUrl);
+      
+      res.json({
+        success: true,
+        linkedinUrl,
+        canDownload: true
+      });
+      
+    } catch (error) {
+      console.error("LinkedIn URL update error:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ success: false, error: error.issues[0].message });
+      } else {
+        res.status(500).json({ success: false, error: "An unexpected error occurred" });
+      }
     }
   });
 

@@ -8,6 +8,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   createAssessment(assessment: InsertAssessment): Promise<Assessment>;
   getAssessmentByEmail(email: string): Promise<Assessment | undefined>;
+  updateAssessmentLinkedin(email: string, linkedinUrl: string): Promise<Assessment | undefined>;
   getAllAssessments(): Promise<Assessment[]>;
 }
 
@@ -52,6 +53,15 @@ export class DatabaseStorage implements IStorage {
       .where(eq(assessments.email, email));
     return assessment || undefined;
   }
+  
+  async updateAssessmentLinkedin(email: string, linkedinUrl: string): Promise<Assessment | undefined> {
+    const [updated] = await db
+      .update(assessments)
+      .set({ linkedinUrl })
+      .where(eq(assessments.email, email))
+      .returning();
+    return updated || undefined;
+  }
 
   async getAllAssessments(): Promise<Assessment[]> {
     return await db.select().from(assessments);
@@ -95,6 +105,7 @@ export class MemStorage implements IStorage {
     // Ensure recommendations is properly typed, similar to the DatabaseStorage implementation
     const typedData = {
       ...assessmentData,
+      linkedinUrl: assessmentData.linkedinUrl || null, // Ensure linkedinUrl is either string or null, not undefined
       recommendations: assessmentData.recommendations as unknown as RecommendationData
     };
     
@@ -114,6 +125,15 @@ export class MemStorage implements IStorage {
     );
   }
 
+  async updateAssessmentLinkedin(email: string, linkedinUrl: string): Promise<Assessment | undefined> {
+    const assessment = await this.getAssessmentByEmail(email);
+    if (!assessment) return undefined;
+    
+    const updatedAssessment = { ...assessment, linkedinUrl };
+    this.assessmentData.set(assessment.id, updatedAssessment);
+    return updatedAssessment;
+  }
+  
   async getAllAssessments(): Promise<Assessment[]> {
     return Array.from(this.assessmentData.values());
   }
