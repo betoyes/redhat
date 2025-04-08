@@ -36,7 +36,7 @@ export default function Industry() {
     }
   }, [assessmentData.email, navigate, toast]);
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (!selectedIndustry) {
       toast({
         title: "Industry required",
@@ -49,14 +49,40 @@ export default function Industry() {
     setIsLoading(true);
 
     try {
-      // Update context with industry
+      // Validate industry selection with the API
+      const { validateIndustry } = await import('@/lib/openai');
+      const validation = await validateIndustry(selectedIndustry);
+      
+      if (!validation.valid) {
+        toast({
+          title: "Industry selection error",
+          description: validation.message || "There was an issue with your industry selection. Please try again.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      // Update context with validated industry
       setAssessmentData({
         ...assessmentData,
         industry: selectedIndustry
       });
       
+      // Show success message
+      toast({
+        title: "Industry selected",
+        description: "Moving to assessment questions."
+      });
+      
       // Navigate to assessment
       navigate('/assessment');
+    } catch (error) {
+      console.error("Industry selection error:", error);
+      toast({
+        title: "An error occurred",
+        description: "Unable to process your industry selection. Please try again.",
+        variant: "destructive"
+      });
     } finally {
       setIsLoading(false);
     }

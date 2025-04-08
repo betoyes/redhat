@@ -17,28 +17,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Validate corporate email
   app.post("/api/validate-email", async (req: Request, res: Response) => {
     try {
-      const { email } = emailSchema.parse(req.body);
-      res.json({ valid: true, email });
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ valid: false, error: error.issues[0].message });
-      } else {
-        res.status(500).json({ valid: false, error: "An unexpected error occurred" });
+      // Check if email is provided in the request body
+      if (!req.body || !req.body.email) {
+        return res.status(400).json({ 
+          valid: false, 
+          message: "Email is required" 
+        });
       }
+      
+      // Parse and validate email with Zod schema
+      const { email } = emailSchema.parse(req.body);
+      
+      // If we get here, validation passed
+      return res.json({ 
+        valid: true, 
+        email 
+      });
+    } catch (error) {
+      // Handle Zod validation errors
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          valid: false, 
+          message: error.issues[0].message 
+        });
+      } 
+      
+      // Handle unexpected errors
+      console.error("Email validation error:", error);
+      return res.status(500).json({ 
+        valid: false, 
+        message: "An unexpected error occurred during email validation. Please try again." 
+      });
     }
   });
 
   // Validate industry selection
   app.post("/api/validate-industry", async (req: Request, res: Response) => {
     try {
-      const { industry } = industrySchema.parse(req.body);
-      res.json({ valid: true, industry });
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ valid: false, error: error.issues[0].message });
-      } else {
-        res.status(500).json({ valid: false, error: "An unexpected error occurred" });
+      // Check if industry is provided
+      if (!req.body || !req.body.industry) {
+        return res.status(400).json({ 
+          valid: false, 
+          message: "Industry selection is required" 
+        });
       }
+      
+      // Parse and validate industry with Zod schema
+      const { industry } = industrySchema.parse(req.body);
+      
+      // If we get here, validation passed
+      return res.json({ 
+        valid: true, 
+        industry 
+      });
+    } catch (error) {
+      // Handle Zod validation errors
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          valid: false, 
+          message: error.issues[0].message 
+        });
+      } 
+      
+      // Handle unexpected errors
+      console.error("Industry validation error:", error);
+      return res.status(500).json({ 
+        valid: false, 
+        message: "An unexpected error occurred during industry validation. Please try again." 
+      });
     }
   });
 

@@ -41,24 +41,25 @@ export default function Home() {
       const validation = await validateEmail(email);
       
       if (!validation.valid) {
-        setError(validation.message || 'Invalid email address');
-        setIsLoading(false);
+        // Display the specific error message if available
+        setError(validation.message || 'Invalid email address. Please check and try again.');
         return;
       }
       
-      // Update context with email
+      // If validation succeeds, update context with email
       setAssessmentData({
         ...assessmentData,
         email: email
       });
       
-      // Navigate to industry selection
-      navigate('/industry');
-      
+      // Show success toast
       toast({
         title: "Email validated",
         description: "Your email has been accepted.",
       });
+      
+      // Navigate to industry selection
+      navigate('/industry');
     } catch (error) {
       console.error('Error validating email:', error);
       setError('An error occurred while validating your email. Please try again.');
