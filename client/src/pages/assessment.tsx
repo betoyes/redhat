@@ -1,7 +1,7 @@
 import { useState, useContext, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useToast } from "@/hooks/use-toast";
-import { AssessmentContext } from '@/App';
+import { AssessmentContext } from '@/contexts/AssessmentContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';

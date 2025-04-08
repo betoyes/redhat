@@ -3,7 +3,7 @@ import { useLocation } from 'wouter';
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import { AssessmentContext } from '@/App';
+import { AssessmentContext } from '@/contexts/AssessmentContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';

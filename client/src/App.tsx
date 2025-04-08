@@ -1,8 +1,8 @@
+import React from "react";
 import { Switch, Route } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
-import { useState } from "react";
 
 // Pages
 import Home from "@/pages/home";
@@ -15,52 +15,38 @@ import NotFound from "@/pages/not-found";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
-// Context for assessment data
-import { createContext } from "react";
-
-interface AssessmentData {
-  email: string;
-  industry: string;
-  answers: Record<string, number>;
-}
-
-export const AssessmentContext = createContext<{
-  assessmentData: AssessmentData;
-  setAssessmentData: React.Dispatch<React.SetStateAction<AssessmentData>>;
-}>({
-  assessmentData: {
-    email: "",
-    industry: "",
-    answers: {}
-  },
-  setAssessmentData: () => {}
-});
+// Import our assessment context provider
+import { AssessmentProvider, AssessmentContext } from "@/contexts/AssessmentContext";
 
 function Router() {
-  const [assessmentData, setAssessmentData] = useState<AssessmentData>({
-    email: "",
-    industry: "",
-    answers: {}
-  });
-
   return (
-    <AssessmentContext.Provider value={{ assessmentData, setAssessmentData }}>
-      <div className="min-h-screen flex flex-col bg-neutral-50">
-        <Header userEmail={assessmentData.email} />
-        
-        <main className="flex-grow container mx-auto px-4 py-8">
-          <Switch>
-            <Route path="/" component={Home} />
-            <Route path="/industry" component={Industry} />
-            <Route path="/assessment" component={Assessment} />
-            <Route path="/results" component={Results} />
-            <Route component={NotFound} />
-          </Switch>
-        </main>
-        
-        <Footer />
-      </div>
-    </AssessmentContext.Provider>
+    <AssessmentProvider>
+      <AppContent />
+    </AssessmentProvider>
+  );
+}
+
+// Separate component to consume the context
+function AppContent() {
+  // Get the current email from context to pass to header
+  const { assessmentData } = React.useContext(AssessmentContext);
+  
+  return (
+    <div className="min-h-screen flex flex-col bg-neutral-50">
+      <Header userEmail={assessmentData.email} />
+      
+      <main className="flex-grow container mx-auto px-4 py-8">
+        <Switch>
+          <Route path="/" component={Home} />
+          <Route path="/industry" component={Industry} />
+          <Route path="/assessment" component={Assessment} />
+          <Route path="/results" component={Results} />
+          <Route component={NotFound} />
+        </Switch>
+      </main>
+      
+      <Footer />
+    </div>
   );
 }
 

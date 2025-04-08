@@ -1,7 +1,7 @@
 import { useState, useContext, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useToast } from "@/hooks/use-toast";
-import { AssessmentContext } from '@/App';
+import { AssessmentContext } from '@/contexts/AssessmentContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import ProgressTracker from '@/components/progress-tracker';
@@ -26,15 +26,20 @@ export default function Industry() {
 
   // If email is not set, redirect to home
   useEffect(() => {
-    if (!assessmentData.email) {
-      navigate('/');
-      toast({
-        title: "Information needed",
-        description: "Please provide your email first.",
-        variant: "destructive"
-      });
-    }
-  }, [assessmentData.email, navigate, toast]);
+    // Wait for the component to mount and check the context
+    const checkEmail = setTimeout(() => {
+      if (!assessmentData.email) {
+        toast({
+          title: "Information needed",
+          description: "Please provide your email first.",
+          variant: "destructive"
+        });
+        navigate('/');
+      }
+    }, 200);
+    
+    return () => clearTimeout(checkEmail);
+  }, []);
 
   const handleContinue = async () => {
     if (!selectedIndustry) {
@@ -49,16 +54,27 @@ export default function Industry() {
     setIsLoading(true);
 
     try {
-      // Validate industry selection with the API
-      const { validateIndustry } = await import('@/lib/openai');
-      const validation = await validateIndustry(selectedIndustry);
+      // Make a direct fetch request to the API
+      const response = await fetch('/api/validate-industry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ industry: selectedIndustry }),
+      });
+
+      // Add a small delay to ensure state updates properly
+      await new Promise(resolve => setTimeout(resolve, 300));
       
-      if (!validation.valid) {
+      const data = await response.json();
+      
+      if (!response.ok || !data.valid) {
         toast({
           title: "Industry selection error",
-          description: validation.message || "There was an issue with your industry selection. Please try again.",
+          description: data.message || "There was an issue with your industry selection. Please try again.",
           variant: "destructive"
         });
+        setIsLoading(false);
         return;
       }
       

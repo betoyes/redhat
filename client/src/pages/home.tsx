@@ -1,7 +1,7 @@
 import { useState, useContext } from 'react';
 import { useLocation } from 'wouter';
 import { useToast } from "@/hooks/use-toast";
-import { AssessmentContext } from '@/App';
+import { AssessmentContext } from '@/contexts/AssessmentContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
