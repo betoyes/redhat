@@ -108,7 +108,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       try {
         if (API_KEY) {
-          const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
+          const model = genAI.getGenerativeModel({ model: "gemini-flash-2.0" });
           
           const prompt = `You are an AI adoption consultant. Generate 3 specific, actionable recommendations for a company in the ${industry} industry looking to adopt AI. 
           Their overall AI readiness score is ${normalizedScore}/100.
