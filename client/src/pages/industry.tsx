@@ -1,0 +1,116 @@
+import { useState, useContext, useEffect } from 'react';
+import { useLocation } from 'wouter';
+import { useToast } from "@/hooks/use-toast";
+import { AssessmentContext } from '@/App';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import ProgressTracker from '@/components/progress-tracker';
+import { INDUSTRIES } from '@/lib/constants';
+import { cn } from '@/lib/utils';
+import * as Icons from 'lucide-react';
+
+const steps = [
+  { id: 1, name: 'Email' },
+  { id: 2, name: 'Industry' },
+  { id: 3, name: 'Assessment' },
+  { id: 4, name: 'Results' }
+];
+
+export default function Industry() {
+  const [selectedIndustry, setSelectedIndustry] = useState('');
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+  const { assessmentData, setAssessmentData } = useContext(AssessmentContext);
+
+  // If email is not set, redirect to home
+  useEffect(() => {
+    if (!assessmentData.email) {
+      navigate('/');
+      toast({
+        title: "Information needed",
+        description: "Please provide your email first.",
+        variant: "destructive"
+      });
+    }
+  }, [assessmentData.email, navigate, toast]);
+
+  const handleContinue = () => {
+    if (!selectedIndustry) {
+      toast({
+        title: "Industry required",
+        description: "Please select an industry to continue.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Update context with industry
+    setAssessmentData({
+      ...assessmentData,
+      industry: selectedIndustry
+    });
+    
+    // Navigate to assessment
+    navigate('/assessment');
+  };
+
+  const handleBack = () => {
+    navigate('/');
+  };
+
+  return (
+    <>
+      <ProgressTracker steps={steps} currentStep={2} />
+      
+      <div className="form-screen">
+        <Card className="max-w-2xl mx-auto">
+          <CardContent className="pt-6">
+            <h2 className="text-2xl font-semibold mb-6 text-neutral-900">Select Your Industry</h2>
+            <p className="mb-6 text-neutral-700">To provide personalized recommendations, we need to understand your sector.</p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {INDUSTRIES.map((industry) => {
+                // Dynamically get the icon component
+                const IconComponent = (Icons as any)[industry.icon] || Icons.Building;
+                
+                return (
+                  <div 
+                    key={industry.id}
+                    className={cn(
+                      "cursor-pointer border-2 rounded-lg p-4 hover:bg-neutral-50 transition duration-200",
+                      selectedIndustry === industry.id ? "border-primary bg-primary/5" : "border-neutral-200"
+                    )}
+                    onClick={() => setSelectedIndustry(industry.id)}
+                  >
+                    <div className="flex items-center mb-2">
+                      <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white mr-3">
+                        <IconComponent className="h-5 w-5" />
+                      </div>
+                      <h3 className="font-medium text-lg text-neutral-900">{industry.name}</h3>
+                    </div>
+                    <p className="text-sm text-neutral-500 pl-11">{industry.description}</p>
+                  </div>
+                );
+              })}
+            </div>
+            
+            <div className="mt-8 flex justify-between">
+              <Button 
+                variant="outline"
+                onClick={handleBack}
+              >
+                Back
+              </Button>
+              <Button 
+                onClick={handleContinue}
+                disabled={!selectedIndustry}
+              >
+                Continue
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </>
+  );
+}
