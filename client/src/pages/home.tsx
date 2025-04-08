@@ -1,7 +1,6 @@
 import { useState, useContext } from 'react';
 import { useLocation } from 'wouter';
 import { useToast } from "@/hooks/use-toast";
-import { validateEmail } from '@/lib/openai';
 import { AssessmentContext } from '@/App';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -34,35 +33,59 @@ export default function Home() {
       return;
     }
 
+    // Basic client-side validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Please enter a valid email address');
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      // Call the API to validate the email
-      const validation = await validateEmail(email);
+      // Make a direct fetch request to the API rather than going through an intermediate function
+      const response = await fetch('/api/validate-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      // Add a small delay to ensure state updates properly
+      await new Promise(resolve => setTimeout(resolve, 300));
       
-      if (!validation.valid) {
-        // Display the specific error message if available
-        setError(validation.message || 'Invalid email address. Please check and try again.');
+      const data = await response.json();
+      
+      if (!response.ok) {
+        setError(data.message || 'An error occurred during validation');
+        setIsLoading(false);
         return;
       }
       
-      // If validation succeeds, update context with email
+      if (!data.valid) {
+        setError(data.message || 'Invalid email address');
+        setIsLoading(false);
+        return;
+      }
+      
+      // Update context with validated email
       setAssessmentData({
         ...assessmentData,
         email: email
       });
       
-      // Show success toast
+      // Show success notification
       toast({
         title: "Email validated",
-        description: "Your email has been accepted.",
+        description: "Your email has been accepted."
       });
       
-      // Navigate to industry selection
+      // Navigate to the next page
       navigate('/industry');
     } catch (error) {
-      console.error('Error validating email:', error);
-      setError('An error occurred while validating your email. Please try again.');
+      console.error('Error during email validation:', error);
+      setError('Failed to validate email. Please try again.');
     } finally {
       setIsLoading(false);
     }
