@@ -1,7 +1,7 @@
 import { useState, useContext } from 'react';
 import { useLocation } from 'wouter';
 import { useToast } from "@/hooks/use-toast";
-import { validateEmail } from '@/lib/utils';
+import { validateEmail } from '@/lib/gemini';
 import { AssessmentContext } from '@/App';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -24,23 +24,26 @@ export default function Home() {
   const { toast } = useToast();
   const { assessmentData, setAssessmentData } = useContext(AssessmentContext);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    // Validate email
-    const validation = validateEmail(email);
-    
-    if (!validation.valid) {
-      setError(validation.message || 'Invalid email address');
+    if (!email) {
+      setError('Email is required');
       return;
     }
 
     setIsLoading(true);
 
-    // Simulate API call for email validation
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      // Call the API to validate the email
+      const validation = await validateEmail(email);
+      
+      if (!validation.valid) {
+        setError(validation.message || 'Invalid email address');
+        setIsLoading(false);
+        return;
+      }
       
       // Update context with email
       setAssessmentData({
@@ -53,9 +56,14 @@ export default function Home() {
       
       toast({
         title: "Email validated",
-        description: "Your corporate email has been accepted.",
+        description: "Your email has been accepted.",
       });
-    }, 600);
+    } catch (error) {
+      console.error('Error validating email:', error);
+      setError('An error occurred while validating your email. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
