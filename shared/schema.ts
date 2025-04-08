@@ -33,17 +33,7 @@ export const insertAssessmentSchema = assessmentSchema;
 // Zod schema for validation
 export const emailSchema = z.object({
   email: z.string().email()
-    .refine(email => {
-      const domain = email.split('@')[1].toLowerCase();
-      const freeEmailProviders = [
-        'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 
-        'aol.com', 'icloud.com', 'protonmail.com', 'mail.com',
-        'zoho.com', 'yandex.com'
-      ];
-      return !freeEmailProviders.includes(domain);
-    }, {
-      message: "Please use a corporate email. Free email providers are not accepted."
-    })
+  // Removed the free email provider check to allow all email addresses
 });
 
 export const industrySchema = z.object({

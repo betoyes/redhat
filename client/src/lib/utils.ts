@@ -13,14 +13,14 @@ export function validateEmail(email: string): { valid: boolean; message?: string
     return { valid: false, message: 'Please enter a valid email address.' };
   }
   
-  // Check if email is from a free provider
-  const domain = email.split('@')[1].toLowerCase();
-  if (FREE_EMAIL_PROVIDERS.includes(domain)) {
-    return { 
-      valid: false, 
-      message: 'Please use a corporate email. Free email providers are not accepted.' 
-    };
-  }
+  // Comment out the free email provider check for now to allow all email addresses
+  // const domain = email.split('@')[1].toLowerCase();
+  // if (FREE_EMAIL_PROVIDERS.includes(domain)) {
+  //   return { 
+  //     valid: false, 
+  //     message: 'Please use a corporate email. Free email providers are not accepted.' 
+  //   };
+  // }
   
   return { valid: true };
 }

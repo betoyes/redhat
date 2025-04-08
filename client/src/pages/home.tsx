@@ -86,7 +86,7 @@ export default function Home() {
                   <div className="mt-2 text-sm text-red-600">{error}</div>
                 )}
                 <p className="mt-2 text-xs text-neutral-500">
-                  Free emails like Gmail, Yahoo, Hotmail, etc. are not accepted.
+                  Enter your email address to begin the assessment.
                 </p>
               </div>
               
