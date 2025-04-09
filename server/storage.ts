@@ -95,16 +95,16 @@ export class DatabaseStorage implements IStorage {
   async createIndustryQuestions(questionsData: InsertIndustryQuestions): Promise<IndustryQuestions> {
     // Ensure questionSet is in the correct format with proper typing
     const typedQuestionSet = {
-      questions: questionsData.questionSet.questions.map(q => ({
+      questions: questionsData.questionSet.questions.map((q: any) => ({
         id: q.id,
         category: q.category,
         question: q.question,
         description: q.description,
-        options: q.options.map(o => ({ value: o.value, text: o.text })),
-        subQuestions: q.subQuestions ? q.subQuestions.map(sq => ({
+        options: q.options.map((o: any) => ({ value: o.value, text: o.text })),
+        subQuestions: q.subQuestions ? q.subQuestions.map((sq: any) => ({
           id: sq.id,
           question: sq.question,
-          options: sq.options.map(o => ({ value: o.value, text: o.text }))
+          options: sq.options.map((o: any) => ({ value: o.value, text: o.text }))
         })) : undefined
       }))
     };
@@ -219,16 +219,16 @@ export class MemStorage implements IStorage {
     
     // Ensure questionSet is in the correct format with proper typing
     const typedQuestionSet = {
-      questions: questionsData.questionSet.questions.map(q => ({
+      questions: questionsData.questionSet.questions.map((q: any) => ({
         id: q.id,
         category: q.category,
         question: q.question,
         description: q.description,
-        options: q.options.map(o => ({ value: o.value, text: o.text })),
-        subQuestions: q.subQuestions ? q.subQuestions.map(sq => ({
+        options: q.options.map((o: any) => ({ value: o.value, text: o.text })),
+        subQuestions: q.subQuestions ? q.subQuestions.map((sq: any) => ({
           id: sq.id,
           question: sq.question,
-          options: sq.options.map(o => ({ value: o.value, text: o.text }))
+          options: sq.options.map((o: any) => ({ value: o.value, text: o.text }))
         })) : undefined
       }))
     };

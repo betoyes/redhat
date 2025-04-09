@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" width="300" height="100">
+  <style>
+    .title { font: bold 24px sans-serif; fill: #4361ee; }
+    .subtitle { font: 16px sans-serif; fill: #3a0ca3; }
+    .icon-primary { fill: #4361ee; }
+    .icon-secondary { fill: #7209b7; }
+    .icon-accent { fill: #4cc9f0; }
+  </style>
+  
+  <!-- Brain Icon -->
+  <g transform="translate(20, 50) scale(0.4)">
+    <path class="icon-primary" d="M90,145h30c8.284,0,15-6.716,15-15s-6.716-15-15-15c-0.6,0-1.2,0.036-1.795,0.11C120.229,103.545,110.971,95,100,95c-1.142,0-2.275,0.087-3.386,0.259C93.117,84.676,83.378,76,71.667,76c-13.012,0-23.833,10.084-24.866,22.881C40.39,99.616,35.858,102,31.667,102c-9.59,0-17.5,7.91-17.5,17.5c0,8.663,6.393,15.862,14.695,17.143C27.525,142.407,33.717,145,40,145h30" stroke="#4361ee" stroke-width="8" fill="none"/>
+    <path class="icon-accent" d="M70,145v-35c0-8.284,6.716-15,15-15s15,6.716,15,15v35" stroke="#4cc9f0" stroke-width="8" fill="none"/>
+    <circle class="icon-secondary" cx="85" cy="70" r="10" stroke="#7209b7" stroke-width="4" fill="white"/>
+    <circle class="icon-accent" cx="65" cy="95" r="5" />
+    <circle class="icon-secondary" cx="105" cy="95" r="5" />
+  </g>
+  
+  <!-- Text -->
+  <text x="110" y="45" class="title">AI Readiness</text>
+  <text x="110" y="70" class="subtitle">Assessment Platform</text>
+</svg>

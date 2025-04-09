@@ -131,8 +131,30 @@ export default function Results() {
 
     toast({
       title: "Report Download",
-      description: `The complete report will be generated and sent to ${assessmentData.email}`,
+      description: "Your report is being generated and will download shortly...",
     });
+    
+    try {
+      // Create a download URL for the PDF
+      const pdfUrl = `/api/assessment/${assessmentData.email}/pdf`;
+      
+      // Create a hidden anchor element to trigger the download
+      const link = document.createElement('a');
+      link.href = pdfUrl;
+      link.setAttribute('download', `AI_Readiness_Assessment_${data?.assessment?.industry || 'Report'}.pdf`);
+      
+      // Append to the document body, click to download, then remove
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Error downloading PDF:", error);
+      toast({
+        title: "Download Failed",
+        description: "There was a problem generating your report. Please try again.",
+        variant: "destructive"
+      });
+    }
   };
 
   const toggleRecommendation = (index: number) => {

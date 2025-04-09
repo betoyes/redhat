@@ -453,6 +453,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ success: false, error: "An unexpected error occurred" });
     }
   });
+  
+  // Download assessment PDF
+  app.get("/api/assessment/:email/pdf", async (req: Request, res: Response) => {
+    try {
+      const email = req.params.email;
+      const assessment = await storage.getAssessmentByEmail(email);
+      
+      if (!assessment) {
+        return res.status(404).json({ success: false, error: "Assessment not found" });
+      }
+      
+      // Make sure recommendations is properly formatted if stored as string
+      if (typeof assessment.recommendations === 'string') {
+        assessment.recommendations = JSON.parse(assessment.recommendations);
+      }
+      
+      // Check if LinkedIn URL is provided (optional requirement for download)
+      if (!assessment.linkedinUrl) {
+        return res.status(400).json({ 
+          success: false, 
+          error: "LinkedIn URL is required to download the PDF report",
+          canDownload: false
+        });
+      }
+      
+      // Import the PDF generator
+      const { generateAssessmentPDF } = await import('./pdf-generator');
+      
+      try {
+        // Generate the PDF
+        const pdfBuffer = await generateAssessmentPDF(assessment);
+        
+        // Set response headers for PDF download
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename=AI_Readiness_Assessment_${assessment.industry}_${Date.now()}.pdf`);
+        res.setHeader('Content-Length', pdfBuffer.length);
+        
+        // Send the PDF buffer
+        res.send(pdfBuffer);
+      } catch (pdfError) {
+        console.error("PDF generation error:", pdfError);
+        return res.status(500).json({ 
+          success: false, 
+          error: "Failed to generate PDF report"
+        });
+      }
+    } catch (error) {
+      console.error("Error retrieving assessment for PDF:", error);
+      res.status(500).json({ success: false, error: "An unexpected error occurred" });
+    }
+  });
 
   // Validate and update LinkedIn URL
   app.post("/api/update-linkedin", async (req: Request, res: Response) => {
@@ -681,9 +732,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 console.error("Error parsing Gemini response as JSON:", jsonError);
                 // Continue with fallback questions
               }
-            } catch (geminiError) {
+            } catch (geminiError: any) {
               // Log the error but continue with the fallback questions
-              console.error("Gemini API error:", geminiError.message || "Unknown error");
+              console.error("Gemini API error:", geminiError?.message || "Unknown error");
             }
           }
           
