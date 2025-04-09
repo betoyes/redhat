@@ -9,15 +9,18 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  Download, Check, ChevronDown, ChevronUp, Linkedin
+  Download, Check, ChevronDown, ChevronUp, Linkedin,
+  MessageSquareText
 } from 'lucide-react';
 import ProgressTracker from '@/components/progress-tracker';
 import RadarChart from '@/components/ui/radar-chart';
 import ScoreChart from '@/components/ui/score-chart';
 import { LoadingIndicators, AILoadingOverlay } from '@/components/loading-indicators';
+import { GeminiChat } from '@/components/gemini-chat';
 import { getIndustryName, calculateQuadrantScores, calculateOverallScore } from '@/lib/utils';
-import { getAssessment, updateLinkedinUrl } from '@/lib/openai';
+import { getAssessment, updateLinkedinUrl } from '@/lib/gemini';
 import { RecommendationData } from '@shared/schema';
 
 // Define types for assessment response
@@ -609,20 +612,76 @@ export default function Results() {
               </div>
             </div>
             
-            <div className="mt-8 text-center">
-              <Button 
-                onClick={handleDownloadReport}
-                className={`px-6 py-3 inline-flex items-center ${!canDownload ? 'opacity-50 cursor-not-allowed' : ''}`}
-                disabled={!canDownload}
-              >
-                <Download className="h-5 w-5 mr-2" />
-                Download Complete Report
-              </Button>
-              {!canDownload && (
-                <p className="mt-2 text-sm text-neutral-500">
-                  Please verify your LinkedIn profile to enable downloads
-                </p>
-              )}
+            {/* Gemini AI Chat Assistant */}
+            <div className="mt-8 mb-8">
+              <h3 className="text-lg font-medium mb-4 text-neutral-900">AI Assistant</h3>
+              <p className="text-neutral-500 mb-4">
+                Chat with our AI assistant to get more insights about your assessment results and AI adoption strategy.
+              </p>
+              
+              <Tabs defaultValue="chat" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 mb-4">
+                  <TabsTrigger value="chat" className="flex items-center gap-2">
+                    <MessageSquareText className="h-4 w-4" />
+                    Chat Assistant
+                  </TabsTrigger>
+                  <TabsTrigger value="info" className="flex items-center gap-2">
+                    <Linkedin className="h-4 w-4" />
+                    LinkedIn Verification
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="chat" className="mt-0">
+                  <div className="h-[500px]">
+                    <GeminiChat
+                      email={assessmentData.email}
+                      title="AI Strategy Assistant"
+                      description={`Based on your ${getIndustryName(assessmentData.industry)} industry assessment with a score of ${overallScore}, chat with our AI for personalized strategies.`}
+                      className="h-full"
+                      systemPrompt={`You are an AI advisor specializing in AI adoption strategies. 
+                      The user has completed an AI readiness assessment for the ${getIndustryName(assessmentData.industry)} industry.
+                      Their overall score is ${overallScore}/100, with these quadrant scores:
+                      - Technology and Data: ${quadrants.technology}%
+                      - People and Culture: ${quadrants.people}%
+                      - Processes and Governance: ${quadrants.process}%
+                      - Strategy and Leadership: ${quadrants.strategy}%
+                      
+                      Their strengths are: ${strengths.join(', ')}
+                      Areas to improve: ${improvements.join(', ')}
+                      
+                      Provide helpful, strategic advice tailored to their specific situation and industry context.
+                      When discussing ROI, reference that implementing these recommendations could generate ${roi.summary}
+                      Focus on practical, actionable guidance that takes their current maturity level into account.`}
+                    />
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="info">
+                  <div className="bg-neutral-50 rounded-lg p-6 border border-neutral-200">
+                    <h3 className="text-lg font-medium mb-2">LinkedIn Verification</h3>
+                    <p className="text-neutral-600 mb-4">
+                      To download your complete assessment report, please verify your LinkedIn profile. 
+                      This helps us personalize recommendations and connect you with relevant resources.
+                    </p>
+                    
+                    <div className="mt-4 text-center">
+                      <Button 
+                        onClick={handleDownloadReport}
+                        className={`px-6 py-3 inline-flex items-center ${!canDownload ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        disabled={!canDownload}
+                      >
+                        <Download className="h-5 w-5 mr-2" />
+                        Download Complete Report
+                      </Button>
+                      {!canDownload && (
+                        <p className="mt-2 text-sm text-neutral-500">
+                          Please verify your LinkedIn profile to enable downloads
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
             </div>
           </CardContent>
         </Card>

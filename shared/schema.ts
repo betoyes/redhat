@@ -150,6 +150,30 @@ export const industryQuestionsSchema = createInsertSchema(industryQuestions).omi
 
 export const insertIndustryQuestionsSchema = industryQuestionsSchema;
 
+// Define schema for Gemini memory
+export const geminiMemory = pgTable("gemini_memory", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull(), // User identifier
+  chatId: text("chat_id").notNull(), // Unique chat identifier
+  messages: json("messages").notNull().$type<Array<{
+    role: string; // "user" or "model"
+    content: string; // The message content
+    timestamp: string; // ISO string format of when the message was sent
+  }>>(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const geminiMemorySchema = createInsertSchema(geminiMemory).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertGeminiMemorySchema = geminiMemorySchema;
+
+export type GeminiMemory = typeof geminiMemory.$inferSelect;
+export type InsertGeminiMemory = z.infer<typeof insertGeminiMemorySchema>;
 export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
 export type IndustryQuestions = typeof industryQuestions.$inferSelect;

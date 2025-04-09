@@ -1008,5 +1008,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Gemini Memory Persistence API
+  app.post("/api/gemini-memory", async (req: Request, res: Response) => {
+    try {
+      const { email, chatId, messages } = req.body;
+      
+      if (!email || !chatId || !messages || !Array.isArray(messages)) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid request. Required fields: email, chatId, messages (array)"
+        });
+      }
+      
+      // Check if memory already exists
+      const existingMemory = await storage.getGeminiMemory(email, chatId);
+      
+      let result;
+      if (existingMemory) {
+        // Update existing memory
+        result = await storage.updateGeminiMemory(email, chatId, messages);
+      } else {
+        // Create new memory
+        result = await storage.createGeminiMemory({
+          email,
+          chatId,
+          messages
+        });
+      }
+      
+      return res.json({
+        success: true,
+        memory: result
+      });
+    } catch (error) {
+      console.error("Error saving Gemini memory:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error saving Gemini memory"
+      });
+    }
+  });
+  
+  app.get("/api/gemini-memory/:email/:chatId", async (req: Request, res: Response) => {
+    try {
+      const { email, chatId } = req.params;
+      
+      const memory = await storage.getGeminiMemory(email, chatId);
+      
+      if (!memory) {
+        return res.status(404).json({
+          success: false,
+          error: "Memory not found"
+        });
+      }
+      
+      return res.json({
+        success: true,
+        memory
+      });
+    } catch (error) {
+      console.error("Error fetching Gemini memory:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error fetching Gemini memory"
+      });
+    }
+  });
+  
+  app.get("/api/gemini-memory/:email", async (req: Request, res: Response) => {
+    try {
+      const { email } = req.params;
+      
+      const memories = await storage.getAllGeminiMemoriesByEmail(email);
+      
+      return res.json({
+        success: true,
+        memories
+      });
+    } catch (error) {
+      console.error("Error fetching Gemini memories:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Error fetching Gemini memories"
+      });
+    }
+  });
+
   return httpServer;
 }

@@ -2,16 +2,19 @@ import {
   assessments, 
   users, 
   industryQuestions,
+  geminiMemory,
   type Assessment, 
   type InsertAssessment, 
   type User, 
   type InsertUser, 
   type IndustryQuestions,
   type InsertIndustryQuestions,
-  type RecommendationData 
+  type RecommendationData,
+  type GeminiMemory,
+  type InsertGeminiMemory
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -26,10 +29,70 @@ export interface IStorage {
   getIndustryQuestions(industry: string): Promise<IndustryQuestions | undefined>;
   createIndustryQuestions(industryQuestions: InsertIndustryQuestions): Promise<IndustryQuestions>;
   updateIndustryQuestions(industry: string, questionSet: any): Promise<IndustryQuestions | undefined>;
+  
+  // Gemini memory methods
+  getGeminiMemory(email: string, chatId: string): Promise<GeminiMemory | undefined>;
+  createGeminiMemory(memoryData: InsertGeminiMemory): Promise<GeminiMemory>;
+  updateGeminiMemory(email: string, chatId: string, messages: any): Promise<GeminiMemory | undefined>;
+  getAllGeminiMemoriesByEmail(email: string): Promise<GeminiMemory[]>;
 }
 
 // Database storage implementation
 export class DatabaseStorage implements IStorage {
+  // Gemini memory methods
+  async getGeminiMemory(email: string, chatId: string): Promise<GeminiMemory | undefined> {
+    const [memory] = await db
+      .select()
+      .from(geminiMemory)
+      .where(and(
+        eq(geminiMemory.email, email),
+        eq(geminiMemory.chatId, chatId)
+      ));
+    return memory || undefined;
+  }
+
+  async createGeminiMemory(memoryData: InsertGeminiMemory): Promise<GeminiMemory> {
+    // Ensure proper type conversion for messages
+    const typedMemoryData = {
+      ...memoryData,
+      messages: Array.isArray(memoryData.messages) ? memoryData.messages : JSON.parse(JSON.stringify(memoryData.messages))
+    };
+    
+    const [result] = await db
+      .insert(geminiMemory)
+      .values(typedMemoryData)
+      .returning();
+    return result;
+  }
+
+  async updateGeminiMemory(email: string, chatId: string, messages: any): Promise<GeminiMemory | undefined> {
+    const now = new Date();
+    
+    // Ensure proper type conversion for messages
+    const typedMessages = Array.isArray(messages) ? messages : JSON.parse(JSON.stringify(messages));
+    
+    const [updated] = await db
+      .update(geminiMemory)
+      .set({ 
+        messages: typedMessages,
+        updatedAt: now
+      })
+      .where(and(
+        eq(geminiMemory.email, email),
+        eq(geminiMemory.chatId, chatId)
+      ))
+      .returning();
+    return updated || undefined;
+  }
+
+  async getAllGeminiMemoriesByEmail(email: string): Promise<GeminiMemory[]> {
+    return await db
+      .select()
+      .from(geminiMemory)
+      .where(eq(geminiMemory.email, email));
+  }
+
+  // User methods
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user || undefined;
@@ -48,6 +111,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  // Assessment methods
   async createAssessment(assessment: InsertAssessment): Promise<Assessment> {
     // Ensure recommendations is properly typed
     const typedAssessment = {
@@ -138,19 +202,78 @@ export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private assessmentData: Map<number, Assessment>;
   private industryQuestionsData: Map<number, IndustryQuestions>;
+  private geminiMemoryData: Map<string, GeminiMemory>;
   private userIdCounter: number;
   private assessmentIdCounter: number;
   private industryQuestionsIdCounter: number;
+  private geminiMemoryIdCounter: number;
 
   constructor() {
     this.users = new Map();
     this.assessmentData = new Map();
     this.industryQuestionsData = new Map();
+    this.geminiMemoryData = new Map();
     this.userIdCounter = 1;
     this.assessmentIdCounter = 1;
     this.industryQuestionsIdCounter = 1;
+    this.geminiMemoryIdCounter = 1;
   }
 
+  // Gemini memory methods
+  async getGeminiMemory(email: string, chatId: string): Promise<GeminiMemory | undefined> {
+    return Array.from(this.geminiMemoryData.values()).find(
+      (memory) => memory.email === email && memory.chatId === chatId
+    );
+  }
+
+  async createGeminiMemory(memoryData: InsertGeminiMemory): Promise<GeminiMemory> {
+    const id = this.geminiMemoryIdCounter++;
+    
+    // Ensure proper type conversion for messages
+    const typedMessages = Array.isArray(memoryData.messages) 
+      ? memoryData.messages 
+      : JSON.parse(JSON.stringify(memoryData.messages));
+    
+    const newMemory: GeminiMemory = {
+      ...memoryData,
+      messages: typedMessages,
+      id,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    
+    const key = `${memoryData.email}:${memoryData.chatId}`;
+    this.geminiMemoryData.set(key, newMemory);
+    return newMemory;
+  }
+
+  async updateGeminiMemory(email: string, chatId: string, messages: any): Promise<GeminiMemory | undefined> {
+    const memory = await this.getGeminiMemory(email, chatId);
+    if (!memory) return undefined;
+    
+    // Ensure proper type conversion for messages
+    const typedMessages = Array.isArray(messages) 
+      ? messages 
+      : JSON.parse(JSON.stringify(messages));
+    
+    const updatedMemory: GeminiMemory = {
+      ...memory,
+      messages: typedMessages,
+      updatedAt: new Date()
+    };
+    
+    const key = `${email}:${chatId}`;
+    this.geminiMemoryData.set(key, updatedMemory);
+    return updatedMemory;
+  }
+
+  async getAllGeminiMemoriesByEmail(email: string): Promise<GeminiMemory[]> {
+    return Array.from(this.geminiMemoryData.values()).filter(
+      (memory) => memory.email === email
+    );
+  }
+
+  // User methods
   async getUser(id: number): Promise<User | undefined> {
     return this.users.get(id);
   }
@@ -168,6 +291,7 @@ export class MemStorage implements IStorage {
     return newUser;
   }
 
+  // Assessment methods
   async createAssessment(assessmentData: InsertAssessment): Promise<Assessment> {
     const id = this.assessmentIdCounter++;
     

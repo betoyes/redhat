@@ -120,3 +120,81 @@ export async function updateLinkedinUrl(email: string, linkedinUrl: string) {
     };
   }
 }
+
+// Gemini memory persistence
+export interface GeminiMessage {
+  role: string;  // 'user' | 'model'
+  content: string;
+  timestamp: string;
+}
+
+export async function saveGeminiMemory(email: string, chatId: string, messages: GeminiMessage[]) {
+  try {
+    const response = await apiRequest('POST', '/api/gemini-memory', {
+      email,
+      chatId,
+      messages
+    });
+    
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error saving Gemini memory:', error);
+    return { 
+      success: false, 
+      memory: null,
+      message: error instanceof Error ? error.message : 'An unexpected error occurred'
+    };
+  }
+}
+
+export async function getGeminiMemory(email: string, chatId: string) {
+  try {
+    const response = await fetch(`/api/gemini-memory/${encodeURIComponent(email)}/${encodeURIComponent(chatId)}`, {
+      credentials: 'include'
+    });
+    
+    if (!response.ok) {
+      if (response.status === 404) {
+        // Memory not found is a normal condition for new conversations
+        return { success: true, memory: null };
+      }
+      
+      const errorData = await response.json();
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch Gemini memory');
+    }
+    
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error fetching Gemini memory:', error);
+    return { 
+      success: false, 
+      memory: null,
+      message: error instanceof Error ? error.message : 'An unexpected error occurred'
+    };
+  }
+}
+
+export async function getAllGeminiMemories(email: string) {
+  try {
+    const response = await fetch(`/api/gemini-memory/${encodeURIComponent(email)}`, {
+      credentials: 'include'
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || errorData.error || 'Failed to fetch Gemini memories');
+    }
+    
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error fetching Gemini memories:', error);
+    return { 
+      success: false, 
+      memories: [],
+      message: error instanceof Error ? error.message : 'An unexpected error occurred'
+    };
+  }
+}
