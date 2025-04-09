@@ -3,15 +3,13 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
 import { emailSchema, industrySchema, answersSchema, linkedinSchema } from "@shared/schema";
-import OpenAI from "openai";
 import path from "path";
 import { fileURLToPath } from "url";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
-// Initialize OpenAI
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
-const openai = new OpenAI({
-  apiKey: OPENAI_API_KEY
-});
+// Initialize Gemini
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
+const geminiAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
@@ -153,11 +151,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return labels[key];
       });
       
-      // Generate recommendations using OpenAI ChatGPT
+      // Generate recommendations using Gemini
       let recommendations: any[] = [];
       
       try {
-        if (OPENAI_API_KEY) {
+        if (GEMINI_API_KEY) {
+          // Initialize Gemini model
+          const model = geminiAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+          
           const prompt = `You are an AI adoption consultant. Generate 3 specific, actionable recommendations for a company in the ${industry} industry looking to adopt AI. 
           Their overall AI readiness score is ${normalizedScore}/100.
           Their quadrant scores are:
@@ -174,25 +175,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           - description: A 1-2 sentence description of the recommendation
           - detail: Additional implementation details (1-2 sentences)
           
-          Return the response as a valid JSON array of 3 recommendation objects, without any additional text.`;
+          Return the response as a valid JSON array of 3 recommendation objects, without any additional text. The response must be parseable JSON.`;
           
-          const result = await openai.chat.completions.create({
-            model: "gpt-4",
-            messages: [{ role: "system", content: "You are an AI adoption consultant providing specific, actionable recommendations in JSON format." },
-                      { role: "user", content: prompt }],
-            response_format: { type: "json_object" }
-          });
-          
-          const text = result.choices[0].message.content;
+          // Generate content with Gemini
+          const result = await model.generateContent(prompt);
+          const response = await result.response;
+          const text = response.text();
           
           try {
-            // Parse the JSON response from OpenAI
-            const jsonResponse = JSON.parse(text || "{}");
-            // Check if the response has a recommendations array, otherwise extract the array directly
+            // Extract JSON from the response (Gemini sometimes adds explanations)
+            const jsonMatch = text.match(/\[[\s\S]*\]/);
+            const jsonText = jsonMatch ? jsonMatch[0] : text;
+            
+            // Parse the JSON response
+            const jsonResponse = JSON.parse(jsonText);
+            
+            // Check if the response is an array or has a recommendations array
             recommendations = Array.isArray(jsonResponse) ? jsonResponse : 
-                              (jsonResponse.recommendations || jsonResponse.items || Object.values(jsonResponse)[0] || []);
+                            (jsonResponse.recommendations || jsonResponse.items || Object.values(jsonResponse)[0] || []);
+                            
+            // Ensure we have at least one recommendation
+            if (recommendations.length === 0) {
+              throw new Error("No recommendations returned");
+            }
           } catch (e) {
-            // Fallback if OpenAI doesn't return valid JSON
+            console.error("Error parsing Gemini response:", e);
+            // Fallback if Gemini doesn't return valid JSON
             recommendations = [
               {
                 title: "Implement data governance framework",
@@ -564,33 +572,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Industry-specific questions
           let industrySpecificQuestions = ASSESSMENT_QUESTIONS;
           
-          // Attempt to use OpenAI to customize questions, but with fallback
-          if (OPENAI_API_KEY && OPENAI_API_KEY.length > 0) {
+          // Attempt to use Gemini to customize questions, but with fallback
+          if (GEMINI_API_KEY && GEMINI_API_KEY.length > 0) {
             try {
-              // Use OpenAI to adapt questions to the industry
+              // Use Gemini to adapt questions to the industry
+              const model = geminiAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+              
               const prompt = `Adapt these general AI assessment questions to be specific to the ${industry} industry. 
               Focus on AI use cases, challenges, and opportunities specific to ${industry}. 
               Keep the same structure but modify the questions, descriptions, and options to be industry-relevant.
               
               Original questions: ${JSON.stringify(ASSESSMENT_QUESTIONS, null, 2)}
               
-              Return just the JSON object with the adapted questions in the 'questions' field, maintaining the exact same structure as the original.`;
+              Return just the JSON object with the adapted questions in the 'questions' field, maintaining the exact same structure as the original. The response must be JSON data that can be parsed directly.`;
               
-              const completion = await openai.chat.completions.create({
-                model: "gpt-4o",
-                messages: [{ role: "user", content: prompt }],
-                response_format: { type: "json_object" }
-              });
+              const result = await model.generateContent(prompt);
+              const response = await result.response;
+              const content = response.text();
               
-              const content = completion.choices[0].message.content || '{"questions":[]}';
-              const result = JSON.parse(content);
+              // Extract JSON from response (sometimes Gemini adds explanation text)
+              const jsonMatch = content.match(/{[\s\S]*}/);
+              const jsonContent = jsonMatch ? jsonMatch[0] : content;
               
-              if (result.questions && Array.isArray(result.questions) && result.questions.length > 0) {
-                industrySpecificQuestions = result.questions;
+              try {
+                const parsedResult = JSON.parse(jsonContent);
+                if (parsedResult.questions && Array.isArray(parsedResult.questions) && parsedResult.questions.length > 0) {
+                  industrySpecificQuestions = parsedResult.questions;
+                }
+              } catch (jsonError) {
+                console.error("Error parsing Gemini response as JSON:", jsonError);
+                // Continue with fallback questions
               }
-            } catch (openaiError) {
+            } catch (geminiError) {
               // Log the error but continue with the fallback questions
-              console.error("OpenAI API error:", openaiError.message);
+              console.error("Gemini API error:", geminiError.message || "Unknown error");
             }
           }
           
