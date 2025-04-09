@@ -121,6 +121,15 @@ export default function Results() {
   }, [isLoading, assessmentData.industry, assessmentData.answers]);
 
   const handleDownloadReport = () => {
+    if (!canDownload) {
+      toast({
+        title: "LinkedIn Verification Required",
+        description: "Please verify your LinkedIn profile to download the report",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     toast({
       title: "Report Download",
       description: "Your report is being generated and will download shortly...",
@@ -150,6 +159,15 @@ export default function Results() {
   };
   
   const handleEmailReport = () => {
+    if (!canDownload) {
+      toast({
+        title: "LinkedIn Verification Required",
+        description: "Please verify your LinkedIn profile to email the report",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     toast({
       title: "Report Sent",
       description: `Your assessment report has been sent to ${assessmentData.email}`,
@@ -158,6 +176,46 @@ export default function Results() {
     // In a real implementation, this would make an API call to send the email
     // For now, we'll just show a success toast
     console.log(`Email report to ${assessmentData.email}`);
+  };
+  
+  const handleSubmitLinkedin = async () => {
+    if (!linkedinUrl) {
+      setLinkedinError("Please enter your LinkedIn URL");
+      return;
+    }
+
+    // Basic validation
+    if (!linkedinUrl.includes('linkedin.com/in/')) {
+      setLinkedinError("Please enter a valid LinkedIn profile URL (e.g., https://www.linkedin.com/in/username)");
+      return;
+    }
+
+    setIsSubmittingLinkedin(true);
+    setLinkedinError("");
+
+    try {
+      const response = await updateLinkedinUrl(assessmentData.email, linkedinUrl);
+      
+      if (response.success) {
+        setCanDownload(true);
+        toast({
+          title: "LinkedIn profile verified",
+          description: "You can now download or email your complete assessment report",
+        });
+        
+        // Invalidate and refetch the assessment data
+        queryClient.invalidateQueries({ 
+          queryKey: [`/api/assessment/${assessmentData.email}`] 
+        });
+      } else {
+        setLinkedinError(response.error || "Failed to verify LinkedIn URL. Please try again.");
+      }
+    } catch (error) {
+      console.error("LinkedIn update error:", error);
+      setLinkedinError("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsSubmittingLinkedin(false);
+    }
   };
 
   const toggleRecommendation = (index: number) => {
@@ -624,27 +682,65 @@ export default function Results() {
                 Get Your Full Assessment Report
               </h3>
               <p className="text-neutral-500 mb-4">
-                Download your complete assessment report or have it sent to your email address.
+                Please verify your LinkedIn profile to download or email your complete assessment report.
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-4 mt-6">
-                <Button 
-                  onClick={handleDownloadReport}
-                  className="flex-1 py-6 flex items-center justify-center"
-                  variant="default"
-                >
-                  <Download className="h-5 w-5 mr-2" />
-                  Download PDF Report
-                </Button>
+              <div className="space-y-6">
+                {/* LinkedIn URL Input */}
+                <div>
+                  <Label htmlFor="linkedin-url" className="block text-sm font-medium text-neutral-700 mb-1">
+                    LinkedIn URL
+                  </Label>
+                  <div className="flex">
+                    <Input 
+                      id="linkedin-url" 
+                      type="url" 
+                      value={linkedinUrl}
+                      onChange={(e) => setLinkedinUrl(e.target.value)}
+                      className="flex-1 mr-2" 
+                      placeholder="https://www.linkedin.com/in/your-profile"
+                      disabled={canDownload || isSubmittingLinkedin}
+                    />
+                    <Button 
+                      onClick={handleSubmitLinkedin}
+                      disabled={canDownload || isSubmittingLinkedin || !linkedinUrl.trim()}
+                      className="whitespace-nowrap"
+                    >
+                      {isSubmittingLinkedin ? "Verifying..." : canDownload ? "Verified" : "Verify Profile"}
+                    </Button>
+                  </div>
+                  {linkedinError && (
+                    <div className="mt-2 text-sm text-red-600">{linkedinError}</div>
+                  )}
+                  {canDownload && (
+                    <div className="mt-2 text-sm text-green-600 flex items-center">
+                      <Check className="h-4 w-4 mr-1" /> LinkedIn profile verified
+                    </div>
+                  )}
+                </div>
                 
-                <Button 
-                  onClick={handleEmailReport}
-                  className="flex-1 py-6 flex items-center justify-center"
-                  variant="outline"
-                >
-                  <Mail className="h-5 w-5 mr-2" />
-                  Email Report to Me
-                </Button>
+                {/* Download/Email Buttons */}
+                <div className="flex flex-col sm:flex-row gap-4 mt-6">
+                  <Button 
+                    onClick={handleDownloadReport}
+                    className="flex-1 py-6 flex items-center justify-center"
+                    variant="default"
+                    disabled={!canDownload}
+                  >
+                    <Download className="h-5 w-5 mr-2" />
+                    Download PDF Report
+                  </Button>
+                  
+                  <Button 
+                    onClick={handleEmailReport}
+                    className="flex-1 py-6 flex items-center justify-center"
+                    variant="outline"
+                    disabled={!canDownload}
+                  >
+                    <Mail className="h-5 w-5 mr-2" />
+                    Email Report to Me
+                  </Button>
+                </div>
               </div>
             </div>
           </CardContent>
