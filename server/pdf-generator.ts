@@ -1,4 +1,4 @@
-const PDFDocument = require('pdfkit');
+import PDFDocument from 'pdfkit';
 import { Assessment } from '@shared/schema';
 import path from 'path';
 import fs from 'fs';

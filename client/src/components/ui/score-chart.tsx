@@ -13,28 +13,26 @@ const ScoreChart = ({ score, size = 150 }: ScoreChartProps) => {
   const chartRef = useRef<HTMLCanvasElement>(null);
   const chartInstance = useRef<Chart | null>(null);
   
-  // Determine color based on score
+  // Determine color based on score (10-100 scale)
   const getScoreColor = (score: number) => {
-    if (score < 25) return { bg: 'rgb(239, 83, 80)', text: '#d32f2f' }; // Red
-    if (score < 50) return { bg: 'rgb(255, 167, 38)', text: '#ef6c00' }; // Orange
-    if (score < 75) return { bg: 'rgb(255, 213, 79)', text: '#f9a825' }; // Yellow
-    return { bg: 'rgb(102, 187, 106)', text: '#2e7d32' }; // Green
+    if (score < 30) return { bg: 'rgb(239, 83, 80)', text: '#d32f2f' }; // Red - Weak
+    if (score < 50) return { bg: 'rgb(255, 167, 38)', text: '#ef6c00' }; // Orange - Basic
+    if (score < 70) return { bg: 'rgb(255, 213, 79)', text: '#f9a825' }; // Yellow - Intermediate 
+    return { bg: 'rgb(102, 187, 106)', text: '#2e7d32' }; // Green - Advanced
   };
   
-  // Get maturity label based on score
+  // Get maturity label based on score (10-100 scale)
   const getMaturityLabel = (score: number) => {
-    if (score < 25) return 'Beginning';
-    if (score < 50) return 'Developing';
-    if (score < 75) return 'Established';
+    if (score < 30) return 'Weak';
+    if (score < 50) return 'Basic';
+    if (score < 70) return 'Intermediate';
     return 'Advanced';
   };
-  
-  const scoreColor = getScoreColor(score);
   
   useEffect(() => {
     if (!chartRef.current) return;
     
-    // Destroy existing chart
+    // Destroy existing chart if it exists
     if (chartInstance.current) {
       chartInstance.current.destroy();
     }
@@ -42,10 +40,10 @@ const ScoreChart = ({ score, size = 150 }: ScoreChartProps) => {
     const ctx = chartRef.current.getContext('2d');
     if (!ctx) return;
     
-    // Calculate the remaining segment (out of 100)
+    const scoreColor = getScoreColor(score);
     const remaining = 100 - score;
     
-    // Create doughnut chart for the score
+    // Create new doughnut chart
     chartInstance.current = new Chart(ctx, {
       type: 'doughnut',
       data: {
@@ -60,11 +58,11 @@ const ScoreChart = ({ score, size = 150 }: ScoreChartProps) => {
             scoreColor.bg,
             'rgb(224, 224, 224)'
           ],
-          borderWidth: 1,
-          cutout: '75%'
+          borderWidth: 1
         }]
       },
       options: {
+        cutout: '75%',
         plugins: {
           tooltip: {
             enabled: false
@@ -73,25 +71,22 @@ const ScoreChart = ({ score, size = 150 }: ScoreChartProps) => {
             display: false
           }
         },
-        animation: {
-          animateRotate: true,
-          animateScale: true
-        },
         responsive: true,
         maintainAspectRatio: true
       }
     });
     
-    // Add score text in the center
+    // Add score text in center
+    const centerX = chartRef.current.width / 2;
+    const centerY = chartRef.current.height / 2;
+    
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = 'bold 24px sans-serif';
     ctx.fillStyle = scoreColor.text;
-    const centerX = chartRef.current.width / 2;
-    const centerY = chartRef.current.height / 2;
-    ctx.fillText(`${score}%`, centerX, centerY);
+    ctx.fillText(`${score}`, centerX, centerY);  // Just show the number without %
     
-    // Add maturity label
+    // Add maturity label below score
     ctx.font = '12px sans-serif';
     ctx.fillStyle = '#666';
     ctx.fillText(getMaturityLabel(score), centerX, centerY + 20);
@@ -102,7 +97,7 @@ const ScoreChart = ({ score, size = 150 }: ScoreChartProps) => {
         chartInstance.current.destroy();
       }
     };
-  }, [score, scoreColor]);
+  }, [score]);
   
   return (
     <div className="score-chart" style={{ width: `${size}px`, height: `${size}px` }}>

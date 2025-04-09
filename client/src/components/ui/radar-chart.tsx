@@ -105,13 +105,13 @@ const RadarChart = ({ data }: RadarChartProps) => {
                 const value = context.raw as number;
                 let tooltipText = `${label}: ${value}%`;
                 
-                // Add maturity level to the tooltip
-                if (value <= 25) {
-                  tooltipText += ' (Beginning)';
-                } else if (value <= 50) {
-                  tooltipText += ' (Developing)';
-                } else if (value <= 75) {
-                  tooltipText += ' (Established)';
+                // Add maturity level to the tooltip (10-100 scale)
+                if (value < 30) {
+                  tooltipText += ' (Weak)';
+                } else if (value < 50) {
+                  tooltipText += ' (Basic)';
+                } else if (value < 70) {
+                  tooltipText += ' (Intermediate)';
                 } else {
                   tooltipText += ' (Advanced)';
                 }
@@ -184,19 +184,19 @@ const RadarChart = ({ data }: RadarChartProps) => {
       <div className="mt-4 text-xs text-neutral-500 grid grid-cols-2 gap-2">
         <div className="flex items-center">
           <div className="w-3 h-3 rounded-full bg-red-500 mr-1"></div>
-          <span>Beginning (0-25%)</span>
+          <span>Weak (10-29)</span>
         </div>
         <div className="flex items-center">
           <div className="w-3 h-3 rounded-full bg-orange-500 mr-1"></div>
-          <span>Developing (26-50%)</span>
+          <span>Basic (30-49)</span>
         </div>
         <div className="flex items-center">
           <div className="w-3 h-3 rounded-full bg-yellow-500 mr-1"></div>
-          <span>Established (51-75%)</span>
+          <span>Intermediate (50-69)</span>
         </div>
         <div className="flex items-center">
           <div className="w-3 h-3 rounded-full bg-green-500 mr-1"></div>
-          <span>Advanced (76-100%)</span>
+          <span>Advanced (70-100)</span>
         </div>
       </div>
     </div>

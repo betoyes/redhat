@@ -48,7 +48,9 @@ export function calculateQuadrantScores(answers: Record<string, number>) {
   const calculateQuadrantScore = (questionKeys: string[]) => {
     const quadrantTotal = questionKeys.reduce((sum, key) => sum + (answers[key] || 0), 0);
     const quadrantMax = questionKeys.length * 5;
-    return Math.round((quadrantTotal / quadrantMax) * 100);
+    // Calculate percentage but ensure minimum of 10, maximum of 100
+    const rawScore = Math.round((quadrantTotal / quadrantMax) * 100);
+    return Math.max(10, rawScore); // Minimum score is 10 on the 10-100 scale
   };
   
   return {
@@ -61,9 +63,12 @@ export function calculateQuadrantScores(answers: Record<string, number>) {
 
 export function calculateOverallScore(answers: Record<string, number>): number {
   const questionsAnswered = Object.keys(answers).length;
-  if (questionsAnswered === 0) return 0;
+  if (questionsAnswered === 0) return 10; // Minimum score is 10
   
   const totalScore = Object.values(answers).reduce((sum, value) => sum + value, 0);
   const maxPossibleScore = questionsAnswered * 5; // Each question has max score of 5
-  return Math.round((totalScore / maxPossibleScore) * 100);
+  
+  // Calculate but ensure minimum of 10, maximum of 100
+  const rawScore = Math.round((totalScore / maxPossibleScore) * 100);
+  return Math.max(10, rawScore); // Ensure minimum score of 10 on our 10-100 scale
 }
