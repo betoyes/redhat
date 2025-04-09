@@ -54,28 +54,36 @@ export default function Industry() {
     setIsLoading(true);
 
     try {
-      // Make a direct fetch request to the API
-      const response = await fetch('/api/validate-industry', {
+      // First validate the industry
+      const validationResponse = await fetch('/api/validate-industry', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ industry: selectedIndustry }),
       });
-
-      // Add a small delay to ensure state updates properly
-      await new Promise(resolve => setTimeout(resolve, 300));
       
-      const data = await response.json();
+      const validationData = await validationResponse.json();
       
-      if (!response.ok || !data.valid) {
+      if (!validationResponse.ok || !validationData.valid) {
         toast({
           title: "Industry selection error",
-          description: data.message || "There was an issue with your industry selection. Please try again.",
+          description: validationData.message || "There was an issue with your industry selection. Please try again.",
           variant: "destructive"
         });
-        setIsLoading(false);
         return;
+      }
+      
+      // Then fetch or generate industry-specific questions
+      const questionsResponse = await fetch(`/api/industry-questions/${selectedIndustry}`);
+      
+      if (!questionsResponse.ok) {
+        toast({
+          title: "Questions error",
+          description: "Could not load industry-specific questions. Using default questions instead.",
+          variant: "destructive"
+        });
+        // Continue with default questions
       }
       
       // Update context with validated industry

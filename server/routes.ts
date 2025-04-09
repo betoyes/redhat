@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { z } from "zod";
 import { emailSchema, industrySchema, answersSchema, linkedinSchema } from "@shared/schema";
 import OpenAI from "openai";
+import path from "path";
+import { fileURLToPath } from "url";
 
 // Initialize OpenAI
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
@@ -477,6 +479,141 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ success: false, error: "An unexpected error occurred" });
       }
+    }
+  });
+
+  // Industry-specific questions endpoint
+  app.get("/api/industry-questions/:industry", async (req: Request, res: Response) => {
+    try {
+      const { industry } = req.params;
+      
+      // Validate the industry
+      try {
+        industrySchema.parse({ industry });
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({
+            success: false,
+            error: error.issues[0].message
+          });
+        }
+      }
+      
+      // Get industry-specific questions
+      const questions = await storage.getIndustryQuestions(industry);
+      
+      if (!questions) {
+        // If no custom questions exist, generate them using OpenAI
+        try {
+          // Create default questions structure similar to client constants
+          const ASSESSMENT_QUESTIONS = [
+            {
+              id: 1,
+              category: 'Data Infrastructure',
+              question: 'What is the current level of data infrastructure in your organization?',
+              description: 'This assesses your organization\'s ability to collect, store, and access structured and unstructured data to support AI initiatives.',
+              options: [
+                { value: 1, text: 'Decentralized data without defined structure' },
+                { value: 2, text: 'Partially centralized data, but without adequate governance' },
+                { value: 3, text: 'Centralized data with basic governance' },
+                { value: 4, text: 'Data lake implemented with comprehensive governance' },
+                { value: 5, text: 'Modern and complete data architecture with advanced governance' }
+              ]
+            },
+            {
+              id: 2,
+              category: 'Technical Expertise',
+              question: 'How would you rate your organization\'s technical AI expertise?',
+              description: 'This evaluates the availability of technical talent and expertise needed to develop and implement AI solutions.',
+              options: [
+                { value: 1, text: 'No AI/ML expertise in-house' },
+                { value: 2, text: 'Limited expertise with basic understanding' },
+                { value: 3, text: 'Some AI specialists but lacking coordinated approach' },
+                { value: 4, text: 'Dedicated AI team with strong expertise' },
+                { value: 5, text: 'World-class AI team with deep specialized knowledge' }
+              ]
+            }
+          ];
+          
+          // Use OpenAI to adapt questions to the industry
+          const prompt = `Adapt these general AI assessment questions to be specific to the ${industry} industry. 
+          Focus on AI use cases, challenges, and opportunities specific to ${industry}. 
+          Keep the same structure but modify the questions, descriptions, and options to be industry-relevant.
+          
+          Original questions: ${JSON.stringify(ASSESSMENT_QUESTIONS, null, 2)}
+          
+          Return just the JSON object with the adapted questions in the 'questions' field, maintaining the exact same structure as the original.`;
+          
+          const completion = await openai.chat.completions.create({
+            model: "gpt-4o",
+            messages: [{ role: "user", content: prompt }],
+            response_format: { type: "json_object" }
+          });
+          
+          const content = completion.choices[0].message.content || '{"questions":[]}';
+          const result = JSON.parse(content);
+          const industrySpecificQuestions = result.questions || ASSESSMENT_QUESTIONS;
+          
+          // Store the generated questions in the database
+          const newQuestionSet = {
+            questions: industrySpecificQuestions
+          };
+          
+          const savedQuestions = await storage.createIndustryQuestions({
+            industry,
+            questionSet: newQuestionSet
+          });
+          
+          return res.json({
+            success: true,
+            questions: savedQuestions.questionSet
+          });
+        } catch (error) {
+          console.error("Error generating industry questions:", error);
+          
+          // Fallback to default questions - Basic set
+          const defaultQuestions = [
+            {
+              id: 1,
+              category: 'Data Infrastructure',
+              question: 'What is the current level of data infrastructure in your organization?',
+              description: 'This assesses your organization\'s ability to collect, store, and access data.',
+              options: [
+                { value: 1, text: 'Minimal data infrastructure' },
+                { value: 3, text: 'Moderate data capabilities' },
+                { value: 5, text: 'Advanced data architecture' }
+              ]
+            },
+            {
+              id: 2,
+              category: 'AI Readiness',
+              question: 'How would you rate your organization\'s readiness for AI adoption?',
+              description: 'This evaluates overall preparedness for AI implementation.',
+              options: [
+                { value: 1, text: 'Not ready for AI implementation' },
+                { value: 3, text: 'Some readiness with limitations' },
+                { value: 5, text: 'Fully prepared for AI adoption' }
+              ]
+            }
+          ];
+          
+          return res.json({
+            success: true,
+            questions: { questions: defaultQuestions }
+          });
+        }
+      }
+      
+      return res.json({
+        success: true,
+        questions: questions.questionSet
+      });
+    } catch (error) {
+      console.error("Error fetching industry questions:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to fetch industry questions"
+      });
     }
   });
 

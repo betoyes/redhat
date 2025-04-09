@@ -426,7 +426,7 @@ export default function Results() {
                   </h4>
                   
                   <div className="space-y-6 mt-4">
-                    {actionPlan.shortTerm.map((item, index) => (
+                    {actionPlan?.shortTerm?.map((item, index) => (
                       <div key={`short-action-${index}`} className="border border-neutral-200 rounded-lg p-4 hover:bg-neutral-50 transition-colors">
                         <div className="flex items-start">
                           <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
@@ -477,7 +477,7 @@ export default function Results() {
                   </h4>
                   
                   <div className="space-y-6 mt-4">
-                    {actionPlan.mediumTerm.map((item, index) => (
+                    {actionPlan?.mediumTerm?.map((item, index) => (
                       <div key={`medium-action-${index}`} className="border border-neutral-200 rounded-lg p-4 hover:bg-neutral-50 transition-colors">
                         <div className="flex items-start">
                           <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
@@ -528,11 +528,11 @@ export default function Results() {
               <h3 className="text-lg font-medium mb-4 text-neutral-900">Potential ROI Impact</h3>
               
               <div className="border border-neutral-200 rounded-lg p-5 bg-neutral-50">
-                <p className="text-neutral-700 mb-4">{roi.summary}</p>
+                <p className="text-neutral-700 mb-4">{roi?.summary}</p>
                 
                 <h4 className="font-medium text-neutral-900 mb-3">Key Metrics</h4>
                 <div className="space-y-4">
-                  {roi.metrics.map((metric, index) => (
+                  {roi?.metrics?.map((metric, index) => (
                     <div key={`metric-${index}`} className="bg-white p-3 rounded-md border border-neutral-100">
                       <h5 className="font-medium text-neutral-900">{metric.name}</h5>
                       <p className="text-sm text-neutral-600 mt-1">{metric.description}</p>

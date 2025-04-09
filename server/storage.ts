@@ -1,4 +1,15 @@
-import { assessments, users, type Assessment, type InsertAssessment, type User, type InsertUser, type RecommendationData } from "@shared/schema";
+import { 
+  assessments, 
+  users, 
+  industryQuestions,
+  type Assessment, 
+  type InsertAssessment, 
+  type User, 
+  type InsertUser, 
+  type IndustryQuestions,
+  type InsertIndustryQuestions,
+  type RecommendationData 
+} from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 
@@ -10,6 +21,11 @@ export interface IStorage {
   getAssessmentByEmail(email: string): Promise<Assessment | undefined>;
   updateAssessmentLinkedin(email: string, linkedinUrl: string): Promise<Assessment | undefined>;
   getAllAssessments(): Promise<Assessment[]>;
+  
+  // Industry questions methods
+  getIndustryQuestions(industry: string): Promise<IndustryQuestions | undefined>;
+  createIndustryQuestions(industryQuestions: InsertIndustryQuestions): Promise<IndustryQuestions>;
+  updateIndustryQuestions(industry: string, questionSet: any): Promise<IndustryQuestions | undefined>;
 }
 
 // Database storage implementation
@@ -66,20 +82,73 @@ export class DatabaseStorage implements IStorage {
   async getAllAssessments(): Promise<Assessment[]> {
     return await db.select().from(assessments);
   }
+  
+  // Industry Questions methods
+  async getIndustryQuestions(industry: string): Promise<IndustryQuestions | undefined> {
+    const [questions] = await db
+      .select()
+      .from(industryQuestions)
+      .where(eq(industryQuestions.industry, industry));
+    return questions || undefined;
+  }
+  
+  async createIndustryQuestions(questionsData: InsertIndustryQuestions): Promise<IndustryQuestions> {
+    // Ensure questionSet is in the correct format with proper typing
+    const typedQuestionSet = {
+      questions: questionsData.questionSet.questions.map(q => ({
+        id: q.id,
+        category: q.category,
+        question: q.question,
+        description: q.description,
+        options: q.options.map(o => ({ value: o.value, text: o.text })),
+        subQuestions: q.subQuestions ? q.subQuestions.map(sq => ({
+          id: sq.id,
+          question: sq.question,
+          options: sq.options.map(o => ({ value: o.value, text: o.text }))
+        })) : undefined
+      }))
+    };
+    
+    const [result] = await db
+      .insert(industryQuestions)
+      .values({
+        industry: questionsData.industry,
+        questionSet: typedQuestionSet
+      })
+      .returning();
+    
+    return result;
+  }
+  
+  async updateIndustryQuestions(industry: string, questionSet: any): Promise<IndustryQuestions | undefined> {
+    const [updated] = await db
+      .update(industryQuestions)
+      .set({ 
+        questionSet,
+        updatedAt: new Date()
+      })
+      .where(eq(industryQuestions.industry, industry))
+      .returning();
+    return updated || undefined;
+  }
 }
 
 // Memory storage for backward compatibility if needed
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private assessmentData: Map<number, Assessment>;
+  private industryQuestionsData: Map<number, IndustryQuestions>;
   private userIdCounter: number;
   private assessmentIdCounter: number;
+  private industryQuestionsIdCounter: number;
 
   constructor() {
     this.users = new Map();
     this.assessmentData = new Map();
+    this.industryQuestionsData = new Map();
     this.userIdCounter = 1;
     this.assessmentIdCounter = 1;
+    this.industryQuestionsIdCounter = 1;
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -136,6 +205,58 @@ export class MemStorage implements IStorage {
   
   async getAllAssessments(): Promise<Assessment[]> {
     return Array.from(this.assessmentData.values());
+  }
+  
+  // Industry questions methods
+  async getIndustryQuestions(industry: string): Promise<IndustryQuestions | undefined> {
+    return Array.from(this.industryQuestionsData.values()).find(
+      (questions) => questions.industry === industry
+    );
+  }
+  
+  async createIndustryQuestions(questionsData: InsertIndustryQuestions): Promise<IndustryQuestions> {
+    const id = this.industryQuestionsIdCounter++;
+    
+    // Ensure questionSet is in the correct format with proper typing
+    const typedQuestionSet = {
+      questions: questionsData.questionSet.questions.map(q => ({
+        id: q.id,
+        category: q.category,
+        question: q.question,
+        description: q.description,
+        options: q.options.map(o => ({ value: o.value, text: o.text })),
+        subQuestions: q.subQuestions ? q.subQuestions.map(sq => ({
+          id: sq.id,
+          question: sq.question,
+          options: sq.options.map(o => ({ value: o.value, text: o.text }))
+        })) : undefined
+      }))
+    };
+    
+    const newQuestions: IndustryQuestions = {
+      id,
+      industry: questionsData.industry,
+      questionSet: typedQuestionSet,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    
+    this.industryQuestionsData.set(id, newQuestions);
+    return newQuestions;
+  }
+  
+  async updateIndustryQuestions(industry: string, questionSet: any): Promise<IndustryQuestions | undefined> {
+    const existingQuestions = await this.getIndustryQuestions(industry);
+    if (!existingQuestions) return undefined;
+    
+    const updatedQuestions: IndustryQuestions = {
+      ...existingQuestions,
+      questionSet,
+      updatedAt: new Date()
+    };
+    
+    this.industryQuestionsData.set(existingQuestions.id, updatedQuestions);
+    return updatedQuestions;
   }
 }
 

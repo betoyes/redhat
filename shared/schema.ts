@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, json, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, json, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -114,5 +114,37 @@ export const answersSchema = z.object({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+// Industry-specific questions table
+export const industryQuestions = pgTable("industry_questions", {
+  id: serial("id").primaryKey(),
+  industry: text("industry").notNull(),
+  questionSet: jsonb("question_set").notNull().$type<{
+    questions: Array<{
+      id: number;
+      category: string;
+      question: string;
+      description?: string;
+      options: Array<{ value: number; text: string }>;
+      subQuestions?: Array<{
+        id: string;
+        question: string;
+        options: Array<{ value: number; text: string }>;
+      }>;
+    }>;
+  }>(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull()
+});
+
+export const industryQuestionsSchema = createInsertSchema(industryQuestions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertIndustryQuestionsSchema = industryQuestionsSchema;
+
 export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
+export type IndustryQuestions = typeof industryQuestions.$inferSelect;
+export type InsertIndustryQuestions = z.infer<typeof insertIndustryQuestionsSchema>;

@@ -9,9 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import ProgressTracker from '@/components/progress-tracker';
-import { AILoadingOverlay } from '@/components/loading-indicators';
+import { AILoadingOverlay, LoadingIndicators } from '@/components/loading-indicators';
 import { ASSESSMENT_QUESTIONS } from '@/lib/constants';
 import { submitAssessment } from '@/lib/openai';
+import { useQuery } from '@tanstack/react-query';
 
 const steps = [
   { id: 1, name: 'Email' },
@@ -20,6 +21,25 @@ const steps = [
   { id: 4, name: 'Results' }
 ];
 
+interface Question {
+  id: number;
+  category: string;
+  question: string;
+  description?: string;
+  options: Array<{
+    value: number;
+    text: string;
+  }>;
+  subQuestions?: Array<{
+    id: string;
+    question: string;
+    options: Array<{
+      value: number;
+      text: string;
+    }>;
+  }>;
+}
+
 export default function Assessment() {
   const [currentQuestion, setCurrentQuestion] = useState(1);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -27,9 +47,39 @@ export default function Assessment() {
   const [showDescription, setShowDescription] = useState(true);
   const [showSubQuestions, setShowSubQuestions] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [questions, setQuestions] = useState<Question[]>([]);
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { assessmentData, setAssessmentData } = useContext(AssessmentContext);
+  
+  // Fetch industry-specific questions
+  const { isLoading: isLoadingQuestions } = useQuery({
+    queryKey: ['industry-questions', assessmentData.industry],
+    queryFn: async () => {
+      if (!assessmentData.industry) return null;
+      
+      try {
+        const response = await fetch(`/api/industry-questions/${assessmentData.industry}`);
+        if (!response.ok) throw new Error('Failed to fetch questions');
+        
+        const data = await response.json();
+        if (data.success && data.questions && data.questions.questions) {
+          setQuestions(data.questions.questions);
+          return data.questions;
+        } else {
+          // Fallback to default questions
+          setQuestions(ASSESSMENT_QUESTIONS);
+          return { questions: ASSESSMENT_QUESTIONS };
+        }
+      } catch (error) {
+        console.error('Error fetching questions:', error);
+        // Fallback to default questions
+        setQuestions(ASSESSMENT_QUESTIONS);
+        return { questions: ASSESSMENT_QUESTIONS };
+      }
+    },
+    enabled: !!assessmentData.industry
+  });
 
   // If email or industry is not set, redirect to appropriate page
   useEffect(() => {
@@ -70,7 +120,8 @@ export default function Assessment() {
   };
 
   const handleNext = () => {
-    if (currentQuestion < ASSESSMENT_QUESTIONS.length) {
+    const questionCount = questions.length || ASSESSMENT_QUESTIONS.length;
+    if (currentQuestion < questionCount) {
       setCurrentQuestion(currentQuestion + 1);
       setShowDescription(true);
       setShowSubQuestions(false);
@@ -86,8 +137,9 @@ export default function Assessment() {
   };
 
   const handleFinish = async () => {
+    const questionCount = questions.length || ASSESSMENT_QUESTIONS.length;
     // Make sure all questions are answered
-    if (Object.keys(answers).length < ASSESSMENT_QUESTIONS.length) {
+    if (Object.keys(answers).length < questionCount) {
       toast({
         title: "Incomplete assessment",
         description: "Please answer all questions before submitting.",
@@ -138,7 +190,27 @@ export default function Assessment() {
     }
   };
 
-  const currentQuestionData = ASSESSMENT_QUESTIONS[currentQuestion - 1];
+  // Use the industry-specific questions if available, otherwise fall back to default questions
+  const currentQuestionData = (questions && questions.length > 0) 
+    ? questions[currentQuestion - 1] 
+    : ASSESSMENT_QUESTIONS[currentQuestion - 1];
+    
+  // Display a loading state while fetching questions
+  if (isLoadingQuestions) {
+    return (
+      <>
+        <ProgressTracker steps={steps} currentStep={3} />
+        <div className="flex justify-center items-center h-[70vh]">
+          <LoadingIndicators
+            title="Preparing Industry-Specific Questions"
+            message="We're customizing your assessment for your industry..."
+            size="lg"
+            type="brain"
+          />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -155,7 +227,7 @@ export default function Assessment() {
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-semibold text-neutral-900">AI Adoption Assessment</h2>
               <div className="text-sm bg-primary text-white px-3 py-1 rounded-full">
-                Question {currentQuestion} of {ASSESSMENT_QUESTIONS.length}
+                Question {currentQuestion} of {(questions && questions.length) || ASSESSMENT_QUESTIONS.length}
               </div>
             </div>
             
@@ -239,7 +311,7 @@ export default function Assessment() {
                 {currentQuestion === 1 ? "Back to Industry" : "Previous"}
               </Button>
               
-              {currentQuestion < ASSESSMENT_QUESTIONS.length ? (
+              {currentQuestion < ((questions && questions.length) || ASSESSMENT_QUESTIONS.length) ? (
                 <Button 
                   onClick={handleNext}
                   disabled={!answers[`q${currentQuestion}`]}
