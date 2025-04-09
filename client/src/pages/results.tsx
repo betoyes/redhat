@@ -650,7 +650,7 @@ export default function Results() {
                       Areas to improve: ${improvements.join(', ')}
                       
                       Provide helpful, strategic advice tailored to their specific situation and industry context.
-                      When discussing ROI, reference that implementing these recommendations could generate ${roi.summary}
+                      ${roi && roi.summary ? `When discussing ROI, reference that implementing these recommendations could generate ${roi.summary}` : 'Include potential ROI benefits when discussing implementation strategies.'}
                       Focus on practical, actionable guidance that takes their current maturity level into account.`}
                     />
                   </div>
