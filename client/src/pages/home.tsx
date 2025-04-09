@@ -1,24 +1,24 @@
-import { useState, useContext } from 'react';
-import { useLocation } from 'wouter';
+import { useState, useContext } from "react";
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { AssessmentContext } from '@/contexts/AssessmentContext';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import ProgressTracker from '@/components/progress-tracker';
-import { AILoadingOverlay } from '@/components/loading-indicators';
+import { AssessmentContext } from "@/contexts/AssessmentContext";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import ProgressTracker from "@/components/progress-tracker";
+import { AILoadingOverlay } from "@/components/loading-indicators";
 
 const steps = [
-  { id: 1, name: 'Email' },
-  { id: 2, name: 'Industry' },
-  { id: 3, name: 'Assessment' },
-  { id: 4, name: 'Results' }
+  { id: 1, name: "Email" },
+  { id: 2, name: "Industry" },
+  { id: 3, name: "Assessment" },
+  { id: 4, name: "Results" },
 ];
 
 export default function Home() {
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
@@ -26,17 +26,18 @@ export default function Home() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (!email) {
-      setError('Email is required');
+      setError("Email is required");
       return;
     }
 
     // Basic client-side validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex =
+      /^(?:(?:[^<>()[\]\\.,;:\s@\"]+(?:\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
     if (!emailRegex.test(email)) {
-      setError('Please enter a valid email address');
+      setError("Please enter a valid email address");
       return;
     }
 
@@ -44,48 +45,48 @@ export default function Home() {
 
     try {
       // Make a direct fetch request to the API rather than going through an intermediate function
-      const response = await fetch('/api/validate-email', {
-        method: 'POST',
+      const response = await fetch("/api/validate-email", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ email }),
       });
 
       // Add a small delay to ensure state updates properly
-      await new Promise(resolve => setTimeout(resolve, 300));
-      
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
       const data = await response.json();
-      
+
       if (!response.ok) {
-        setError(data.message || 'An error occurred during validation');
+        setError(data.message || "An error occurred during validation");
         setIsLoading(false);
         return;
       }
-      
+
       if (!data.valid) {
-        setError(data.message || 'Invalid email address');
+        setError(data.message || "Invalid email address");
         setIsLoading(false);
         return;
       }
-      
+
       // Update context with validated email
       setAssessmentData({
         ...assessmentData,
-        email: email
+        email: email,
       });
-      
+
       // Show success notification
       toast({
         title: "Email validated",
-        description: "Your email has been accepted."
+        description: "Your email has been accepted.",
       });
-      
+
       // Navigate to the next page
-      navigate('/industry');
+      navigate("/industry");
     } catch (error) {
-      console.error('Error during email validation:', error);
-      setError('Failed to validate email. Please try again.');
+      console.error("Error during email validation:", error);
+      setError("Failed to validate email. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -94,29 +95,37 @@ export default function Home() {
   return (
     <>
       <ProgressTracker steps={steps} currentStep={1} />
-      <AILoadingOverlay 
+      <AILoadingOverlay
         isLoading={isLoading}
-        message="Validating your email..." 
+        message="Validating your email..."
         spinnerType="brain"
       />
-      
+
       <div className="form-screen">
         <Card className="max-w-md mx-auto">
           <CardContent className="pt-6">
-            <h2 className="text-2xl font-semibold mb-6 text-neutral-900">Welcome to AI Adoption Assessment</h2>
-            <p className="mb-6 text-neutral-700">To start your personalized assessment, please enter your corporate email below.</p>
-            
+            <h2 className="text-2xl font-semibold mb-6 text-neutral-900">
+              Welcome to AI Adoption Assessment
+            </h2>
+            <p className="mb-6 text-neutral-700">
+              To start your personalized assessment, please enter your corporate
+              email below.
+            </p>
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="email" className="block text-sm font-medium text-neutral-700 mb-1">
+                <Label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-neutral-700 mb-1"
+                >
                   Corporate Email
                 </Label>
-                <Input 
-                  id="email" 
-                  type="email" 
+                <Input
+                  id="email"
+                  type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2 border border-neutral-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" 
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                   placeholder="your.name@company.com"
                   required
                 />
@@ -127,13 +136,9 @@ export default function Home() {
                   Enter your email address to begin the assessment.
                 </p>
               </div>
-              
+
               <div className="pt-2">
-                <Button 
-                  type="submit" 
-                  className="w-full"
-                  disabled={isLoading}
-                >
+                <Button type="submit" className="w-full" disabled={isLoading}>
                   {isLoading ? "Validating..." : "Continue"}
                 </Button>
               </div>
