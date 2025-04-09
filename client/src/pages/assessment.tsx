@@ -206,6 +206,7 @@ export default function Assessment() {
             message="We're customizing your assessment for your industry. This process typically takes 15-20 seconds to create a personalized question set..."
             size="lg"
             type="brain"
+            showQuote={true}
           />
         </div>
       </>

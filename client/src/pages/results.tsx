@@ -259,10 +259,11 @@ export default function Results() {
         <ProgressTracker steps={steps} currentStep={4} />
         <LoadingIndicators 
           title="Analyzing Your Assessment" 
-          message="Our AI is processing your answers to generate personalized recommendations for your industry."
+          message="Our AI is processing your answers to generate personalized recommendations for your industry. This typically takes 15-20 seconds to prepare a comprehensive report."
           type="brain"
           size="lg"
           className="mt-6"
+          showQuote={true}
         />
       </div>
     );

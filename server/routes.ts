@@ -173,6 +173,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           Format each recommendation as a JSON object with these fields:
           - title: A short, specific title for the recommendation
           - description: A 1-2 sentence description of the recommendation
+          - detail: Implementation details for the recommendation
+          
+          ALWAYS INCLUDE A DETAILED ACTION PLAN with SHORT TERM (3-6 months) and MEDIUM TERM (6-12 months) actions.
+          Each action in the action plan must include:
+          - action: The specific action to take
+          - details: Detailed steps for implementation
+          - timeline: Expected timeline for completion
+          - expectedOutcome: The expected outcome of this action
+          - caseStudy: A relevant case study with company name, industry, outcome, and ROI
           - detail: Additional implementation details (1-2 sentences)
           
           Return the response as a valid JSON array of 3 recommendation objects, without any additional text. The response must be parseable JSON.`;
@@ -767,17 +776,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Use Gemini to adapt questions to the industry
               const model = geminiAI.getGenerativeModel({ model: "gemini-1.5-flash" });
               
-              const prompt = `Adapt these general AI assessment questions to be specific to the ${industry} industry. 
-              Focus on AI use cases, challenges, and opportunities specific to ${industry}.
-              Include at least 2 questions specifically about Agentic AI and Autonomous AI systems relevant to the ${industry} industry. 
-              Agentic AI refers to systems that can act with agency on behalf of users, making decisions and executing tasks autonomously.
-              Autonomous AI refers to systems that can operate independently without human intervention.
+              const prompt = `Adapt these general AI assessment questions to be HIGHLY SPECIFIC to the ${industry} industry. 
+              Focus on AI use cases, challenges, and opportunities unique to the ${industry} sector.
               
-              For example:
-              - For healthcare: How prepared is your organization for implementing autonomous diagnostic AI that can operate without physician oversight?
-              - For retail: What is your readiness level for deploying agentic AI shopping assistants that can complete entire purchase journeys for customers?
+              IMPORTANT REQUIREMENTS:
+              1. Make ALL questions industry-specific with actual ${industry} terminology and use cases
+              2. Include at least 3 questions specifically about Agentic AI and Autonomous AI systems relevant to the ${industry} industry
+              3. Include questions about AI maturity and readiness specific to ${industry}
+              4. Include questions about regulatory and compliance considerations in ${industry}
+              5. Reference specific ${industry} processes and workflows in questions
               
-              Keep the same structure but modify the questions, descriptions, and options to be industry-relevant.
+              DEFINITIONS:
+              - Agentic AI refers to systems that can act with agency on behalf of users, making decisions and executing tasks autonomously
+              - Autonomous AI refers to systems that can operate independently without human intervention
+              
+              GOOD EXAMPLES:
+              - For healthcare: "How prepared is your hospital for implementing autonomous diagnostic AI that can operate without physician oversight to analyze medical imaging for early disease detection?"
+              - For retail: "What is your organization's readiness level for deploying agentic AI shopping assistants that can complete entire purchase journeys for customers, from product recommendation to checkout?"
+              - For banking: "To what extent has your bank implemented AI-powered fraud detection systems that can autonomously flag suspicious transactions and take preventative actions?"
+              
+              BAD EXAMPLES (too generic):
+              - "How would you rate your organization's AI strategy?"
+              - "What is your company's data quality level?"
+              
+              Keep the same structure but make questions, descriptions, and options HIGHLY SPECIFIC to ${industry}-related AI use cases, using industry terminology and referencing actual industry processes.
               
               Original questions: ${JSON.stringify(ASSESSMENT_QUESTIONS, null, 2)}
               
