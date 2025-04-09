@@ -480,137 +480,145 @@ export default function Results() {
               </div>
             </div>
             
-            {/* Enhanced Action Plan */}
-            <div className="mb-10">
-              <h3 className="text-lg font-medium mb-4 text-neutral-900">Detailed Action Plan</h3>
-              
-              <div className="space-y-8">
-                {/* Short Term Actions */}
-                <div>
-                  <h4 className="font-medium text-neutral-900 mb-3 pb-2 border-b border-neutral-200">
-                    Short Term Actions (3-6 months)
-                  </h4>
-                  
-                  <div className="space-y-6 mt-4">
-                    {actionPlan?.shortTerm?.map((item, index) => (
-                      <div key={`short-action-${index}`} className="border border-neutral-200 rounded-lg p-4 hover:bg-neutral-50 transition-colors">
-                        <div className="flex items-start">
-                          <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
-                            {index + 1}
-                          </div>
-                          <div className="flex-1">
-                            <h5 className="font-semibold text-neutral-900">{item.action}</h5>
-                            <p className="mt-2 text-neutral-700">{item.details}</p>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                              <div>
-                                <span className="text-sm font-medium text-neutral-500">Timeline:</span>
-                                <p className="text-neutral-800">{item.timeline}</p>
+            {/* Enhanced Action Plan - Conditionally rendered */}
+            {(actionPlan?.shortTerm?.length > 0 || actionPlan?.mediumTerm?.length > 0) && (
+              <div className="mb-10">
+                <h3 className="text-lg font-medium mb-4 text-neutral-900">Detailed Action Plan</h3>
+                
+                <div className="space-y-8">
+                  {/* Short Term Actions */}
+                  {actionPlan?.shortTerm?.length > 0 && (
+                    <div>
+                      <h4 className="font-medium text-neutral-900 mb-3 pb-2 border-b border-neutral-200">
+                        Short Term Actions (3-6 months)
+                      </h4>
+                      
+                      <div className="space-y-6 mt-4">
+                        {actionPlan.shortTerm.map((item, index) => (
+                          <div key={`short-action-${index}`} className="border border-neutral-200 rounded-lg p-4 hover:bg-neutral-50 transition-colors">
+                            <div className="flex items-start">
+                              <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
+                                {index + 1}
                               </div>
-                              <div className="md:col-span-2">
-                                <span className="text-sm font-medium text-neutral-500">Expected Outcome:</span>
-                                <p className="text-neutral-800">{item.expectedOutcome}</p>
+                              <div className="flex-1">
+                                <h5 className="font-semibold text-neutral-900">{item.action}</h5>
+                                <p className="mt-2 text-neutral-700">{item.details}</p>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                  <div>
+                                    <span className="text-sm font-medium text-neutral-500">Timeline:</span>
+                                    <p className="text-neutral-800">{item.timeline}</p>
+                                  </div>
+                                  <div className="md:col-span-2">
+                                    <span className="text-sm font-medium text-neutral-500">Expected Outcome:</span>
+                                    <p className="text-neutral-800">{item.expectedOutcome}</p>
+                                  </div>
+                                </div>
+                                
+                                {item.caseStudy && (
+                                  <div className="mt-4 bg-neutral-100 p-3 rounded-md border-l-4 border-primary">
+                                    <h6 className="font-medium text-neutral-900 mb-1">
+                                      Case Study: {item.caseStudy.company}
+                                    </h6>
+                                    <p className="text-sm text-neutral-600 mb-1">
+                                      Industry: {item.caseStudy.industry}
+                                    </p>
+                                    <p className="text-sm text-neutral-700 mb-1">
+                                      <span className="font-medium">Outcome:</span> {item.caseStudy.outcome}
+                                    </p>
+                                    <p className="text-sm text-neutral-700">
+                                      <span className="font-medium">ROI:</span> {item.caseStudy.roi}
+                                    </p>
+                                  </div>
+                                )}
                               </div>
                             </div>
-                            
-                            {item.caseStudy && (
-                              <div className="mt-4 bg-neutral-100 p-3 rounded-md border-l-4 border-primary">
-                                <h6 className="font-medium text-neutral-900 mb-1">
-                                  Case Study: {item.caseStudy.company}
-                                </h6>
-                                <p className="text-sm text-neutral-600 mb-1">
-                                  Industry: {item.caseStudy.industry}
-                                </p>
-                                <p className="text-sm text-neutral-700 mb-1">
-                                  <span className="font-medium">Outcome:</span> {item.caseStudy.outcome}
-                                </p>
-                                <p className="text-sm text-neutral-700">
-                                  <span className="font-medium">ROI:</span> {item.caseStudy.roi}
-                                </p>
-                              </div>
-                            )}
                           </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                
-                {/* Medium Term Actions */}
-                <div>
-                  <h4 className="font-medium text-neutral-900 mb-3 pb-2 border-b border-neutral-200">
-                    Medium Term Actions (6-12 months)
-                  </h4>
-                  
-                  <div className="space-y-6 mt-4">
-                    {actionPlan?.mediumTerm?.map((item, index) => (
-                      <div key={`medium-action-${index}`} className="border border-neutral-200 rounded-lg p-4 hover:bg-neutral-50 transition-colors">
-                        <div className="flex items-start">
-                          <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
-                            {index + 1}
-                          </div>
-                          <div className="flex-1">
-                            <h5 className="font-semibold text-neutral-900">{item.action}</h5>
-                            <p className="mt-2 text-neutral-700">{item.details}</p>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                              <div>
-                                <span className="text-sm font-medium text-neutral-500">Timeline:</span>
-                                <p className="text-neutral-800">{item.timeline}</p>
-                              </div>
-                              <div className="md:col-span-2">
-                                <span className="text-sm font-medium text-neutral-500">Expected Outcome:</span>
-                                <p className="text-neutral-800">{item.expectedOutcome}</p>
-                              </div>
-                            </div>
-                            
-                            {item.caseStudy && (
-                              <div className="mt-4 bg-neutral-100 p-3 rounded-md border-l-4 border-primary">
-                                <h6 className="font-medium text-neutral-900 mb-1">
-                                  Case Study: {item.caseStudy.company}
-                                </h6>
-                                <p className="text-sm text-neutral-600 mb-1">
-                                  Industry: {item.caseStudy.industry}
-                                </p>
-                                <p className="text-sm text-neutral-700 mb-1">
-                                  <span className="font-medium">Outcome:</span> {item.caseStudy.outcome}
-                                </p>
-                                <p className="text-sm text-neutral-700">
-                                  <span className="font-medium">ROI:</span> {item.caseStudy.roi}
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* ROI Potential Section */}
-            <div>
-              <h3 className="text-lg font-medium mb-4 text-neutral-900">Potential ROI Impact</h3>
-              
-              <div className="border border-neutral-200 rounded-lg p-5 bg-neutral-50">
-                <p className="text-neutral-700 mb-4">{roi?.summary}</p>
-                
-                <h4 className="font-medium text-neutral-900 mb-3">Key Metrics</h4>
-                <div className="space-y-4">
-                  {roi?.metrics?.map((metric, index) => (
-                    <div key={`metric-${index}`} className="bg-white p-3 rounded-md border border-neutral-100">
-                      <h5 className="font-medium text-neutral-900">{metric.name}</h5>
-                      <p className="text-sm text-neutral-600 mt-1">{metric.description}</p>
-                      <div className="flex items-center mt-2">
-                        <div className="h-2.5 w-2.5 rounded-full bg-green-500 mr-2"></div>
-                        <p className="text-sm font-medium text-green-700">{metric.potentialImprovement}</p>
+                        ))}
                       </div>
                     </div>
-                  ))}
+                  )}
+                  
+                  {/* Medium Term Actions */}
+                  {actionPlan?.mediumTerm?.length > 0 && (
+                    <div>
+                      <h4 className="font-medium text-neutral-900 mb-3 pb-2 border-b border-neutral-200">
+                        Medium Term Actions (6-12 months)
+                      </h4>
+                      
+                      <div className="space-y-6 mt-4">
+                        {actionPlan.mediumTerm.map((item, index) => (
+                          <div key={`medium-action-${index}`} className="border border-neutral-200 rounded-lg p-4 hover:bg-neutral-50 transition-colors">
+                            <div className="flex items-start">
+                              <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
+                                {index + 1}
+                              </div>
+                              <div className="flex-1">
+                                <h5 className="font-semibold text-neutral-900">{item.action}</h5>
+                                <p className="mt-2 text-neutral-700">{item.details}</p>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                                  <div>
+                                    <span className="text-sm font-medium text-neutral-500">Timeline:</span>
+                                    <p className="text-neutral-800">{item.timeline}</p>
+                                  </div>
+                                  <div className="md:col-span-2">
+                                    <span className="text-sm font-medium text-neutral-500">Expected Outcome:</span>
+                                    <p className="text-neutral-800">{item.expectedOutcome}</p>
+                                  </div>
+                                </div>
+                                
+                                {item.caseStudy && (
+                                  <div className="mt-4 bg-neutral-100 p-3 rounded-md border-l-4 border-primary">
+                                    <h6 className="font-medium text-neutral-900 mb-1">
+                                      Case Study: {item.caseStudy.company}
+                                    </h6>
+                                    <p className="text-sm text-neutral-600 mb-1">
+                                      Industry: {item.caseStudy.industry}
+                                    </p>
+                                    <p className="text-sm text-neutral-700 mb-1">
+                                      <span className="font-medium">Outcome:</span> {item.caseStudy.outcome}
+                                    </p>
+                                    <p className="text-sm text-neutral-700">
+                                      <span className="font-medium">ROI:</span> {item.caseStudy.roi}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
+            )}
+            
+            {/* ROI Potential Section - Conditionally rendered */}
+            {roi?.summary && roi?.metrics && roi.metrics.length > 0 && (
+              <div className="mb-10">
+                <h3 className="text-lg font-medium mb-4 text-neutral-900">Potential ROI Impact</h3>
+                
+                <div className="border border-neutral-200 rounded-lg p-5 bg-neutral-50">
+                  <p className="text-neutral-700 mb-4">{roi.summary}</p>
+                  
+                  <h4 className="font-medium text-neutral-900 mb-3">Key Metrics</h4>
+                  <div className="space-y-4">
+                    {roi.metrics.map((metric, index) => (
+                      <div key={`metric-${index}`} className="bg-white p-3 rounded-md border border-neutral-100">
+                        <h5 className="font-medium text-neutral-900">{metric.name}</h5>
+                        <p className="text-sm text-neutral-600 mt-1">{metric.description}</p>
+                        <div className="flex items-center mt-2">
+                          <div className="h-2.5 w-2.5 rounded-full bg-green-500 mr-2"></div>
+                          <p className="text-sm font-medium text-green-700">{metric.potentialImprovement}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
             
             {/* LinkedIn URL Input Section */}
             <div className="mt-8 mb-6 p-6 border border-neutral-200 rounded-lg">
