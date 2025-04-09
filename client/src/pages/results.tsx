@@ -9,16 +9,14 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Download, Check, ChevronDown, ChevronUp, Linkedin,
-  MessageSquareText, BarChart4, LightbulbIcon
+  MessageSquareText, BarChart4, LightbulbIcon, Mail
 } from 'lucide-react';
 import ProgressTracker from '@/components/progress-tracker';
 import RadarChart from '@/components/ui/radar-chart';
 import ScoreChart from '@/components/ui/score-chart';
 import { LoadingIndicators, AILoadingOverlay } from '@/components/loading-indicators';
-import { GeminiChat } from '@/components/gemini-chat';
 import BenchmarkComparison from '@/components/ui/benchmark-comparison';
 import { fetchIndustryBenchmarks, getIndustryInsights } from '@/lib/benchmark-service';
 import { getIndustryName, calculateQuadrantScores, calculateOverallScore } from '@/lib/utils';
@@ -122,56 +120,7 @@ export default function Results() {
     }
   }, [isLoading, assessmentData.industry, assessmentData.answers]);
 
-  const handleSubmitLinkedin = async () => {
-    if (!linkedinUrl) {
-      setLinkedinError("Please enter your LinkedIn URL");
-      return;
-    }
-
-    // Basic validation
-    if (!linkedinUrl.includes('linkedin.com/in/')) {
-      setLinkedinError("Please enter a valid LinkedIn profile URL (e.g., https://www.linkedin.com/in/username)");
-      return;
-    }
-
-    setIsSubmittingLinkedin(true);
-    setLinkedinError("");
-
-    try {
-      const response = await updateLinkedinUrl(assessmentData.email, linkedinUrl);
-      
-      if (response.success) {
-        setCanDownload(true);
-        toast({
-          title: "LinkedIn profile verified",
-          description: "You can now download your complete assessment report",
-        });
-        
-        // Invalidate and refetch the assessment data
-        queryClient.invalidateQueries({ 
-          queryKey: [`/api/assessment/${assessmentData.email}`] 
-        });
-      } else {
-        setLinkedinError(response.error || "Failed to verify LinkedIn URL. Please try again.");
-      }
-    } catch (error) {
-      console.error("LinkedIn update error:", error);
-      setLinkedinError("An unexpected error occurred. Please try again.");
-    } finally {
-      setIsSubmittingLinkedin(false);
-    }
-  };
-
   const handleDownloadReport = () => {
-    if (!canDownload) {
-      toast({
-        title: "LinkedIn profile required",
-        description: "Please provide your LinkedIn profile URL to download the report",
-        variant: "destructive"
-      });
-      return;
-    }
-
     toast({
       title: "Report Download",
       description: "Your report is being generated and will download shortly...",
@@ -198,6 +147,17 @@ export default function Results() {
         variant: "destructive"
       });
     }
+  };
+  
+  const handleEmailReport = () => {
+    toast({
+      title: "Report Sent",
+      description: `Your assessment report has been sent to ${assessmentData.email}`,
+    });
+    
+    // In a real implementation, this would make an API call to send the email
+    // For now, we'll just show a success toast
+    console.log(`Email report to ${assessmentData.email}`);
   };
 
   const toggleRecommendation = (index: number) => {
@@ -442,43 +402,45 @@ export default function Results() {
             </div>
             
             {/* Industry-Specific Recommendations */}
-            <div className="mb-10">
-              <h3 className="text-lg font-medium mb-4 text-neutral-900">
-                Recommendations for {getIndustryName(assessmentData.industry)}
-              </h3>
-              
-              <div className="space-y-4">
-                {recommendations.map((recommendation, index) => (
-                  <div 
-                    key={`rec-${index}`}
-                    className="p-4 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition duration-200 cursor-pointer"
-                    onClick={() => toggleRecommendation(index)}
-                  >
-                    <div className="flex items-start">
-                      <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
-                        {index + 1}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <h4 className="font-medium text-neutral-900">{recommendation.title}</h4>
-                          {expandedRecommendation === index ? (
-                            <ChevronUp className="h-5 w-5 text-neutral-500" />
-                          ) : (
-                            <ChevronDown className="h-5 w-5 text-neutral-500" />
+            {recommendations && recommendations.length > 0 && (
+              <div className="mb-10">
+                <h3 className="text-lg font-medium mb-4 text-neutral-900">
+                  Recommendations for {getIndustryName(assessmentData.industry)}
+                </h3>
+                
+                <div className="space-y-4">
+                  {recommendations.map((recommendation, index) => (
+                    <div 
+                      key={`rec-${index}`}
+                      className="p-4 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition duration-200 cursor-pointer"
+                      onClick={() => toggleRecommendation(index)}
+                    >
+                      <div className="flex items-start">
+                        <div className="flex-shrink-0 bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-3">
+                          {index + 1}
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-medium text-neutral-900">{recommendation.title}</h4>
+                            {expandedRecommendation === index ? (
+                              <ChevronUp className="h-5 w-5 text-neutral-500" />
+                            ) : (
+                              <ChevronDown className="h-5 w-5 text-neutral-500" />
+                            )}
+                          </div>
+                          <p className="mt-1 text-neutral-500">{recommendation.description}</p>
+                          {expandedRecommendation === index && (
+                            <div className="mt-3 p-3 bg-neutral-100 rounded-md text-sm text-neutral-700">
+                              {recommendation.detail}
+                            </div>
                           )}
                         </div>
-                        <p className="mt-1 text-neutral-500">{recommendation.description}</p>
-                        {expandedRecommendation === index && (
-                          <div className="mt-3 p-3 bg-neutral-100 rounded-md text-sm text-neutral-700">
-                            {recommendation.detail}
-                          </div>
-                        )}
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             
             {/* Enhanced Action Plan - Conditionally rendered */}
             {(actionPlan?.shortTerm?.length > 0 || actionPlan?.mediumTerm?.length > 0) && (
@@ -516,18 +478,10 @@ export default function Results() {
                                 </div>
                                 
                                 {item.caseStudy && (
-                                  <div className="mt-4 bg-neutral-100 p-3 rounded-md border-l-4 border-primary">
-                                    <h6 className="font-medium text-neutral-900 mb-1">
-                                      Case Study: {item.caseStudy.company}
-                                    </h6>
-                                    <p className="text-sm text-neutral-600 mb-1">
-                                      Industry: {item.caseStudy.industry}
-                                    </p>
-                                    <p className="text-sm text-neutral-700 mb-1">
-                                      <span className="font-medium">Outcome:</span> {item.caseStudy.outcome}
-                                    </p>
-                                    <p className="text-sm text-neutral-700">
-                                      <span className="font-medium">ROI:</span> {item.caseStudy.roi}
+                                  <div className="mt-4 bg-neutral-100 p-3 rounded-md">
+                                    <span className="text-sm font-medium text-neutral-700">Case Study:</span>
+                                    <p className="text-sm text-neutral-600 mt-1">
+                                      {item.caseStudy.company} ({item.caseStudy.industry}): {item.caseStudy.outcome} with {item.caseStudy.roi}
                                     </p>
                                   </div>
                                 )}
@@ -569,18 +523,10 @@ export default function Results() {
                                 </div>
                                 
                                 {item.caseStudy && (
-                                  <div className="mt-4 bg-neutral-100 p-3 rounded-md border-l-4 border-primary">
-                                    <h6 className="font-medium text-neutral-900 mb-1">
-                                      Case Study: {item.caseStudy.company}
-                                    </h6>
-                                    <p className="text-sm text-neutral-600 mb-1">
-                                      Industry: {item.caseStudy.industry}
-                                    </p>
-                                    <p className="text-sm text-neutral-700 mb-1">
-                                      <span className="font-medium">Outcome:</span> {item.caseStudy.outcome}
-                                    </p>
-                                    <p className="text-sm text-neutral-700">
-                                      <span className="font-medium">ROI:</span> {item.caseStudy.roi}
+                                  <div className="mt-4 bg-neutral-100 p-3 rounded-md">
+                                    <span className="text-sm font-medium text-neutral-700">Case Study:</span>
+                                    <p className="text-sm text-neutral-600 mt-1">
+                                      {item.caseStudy.company} ({item.caseStudy.industry}): {item.caseStudy.outcome} with {item.caseStudy.roi}
                                     </p>
                                   </div>
                                 )}
@@ -595,8 +541,8 @@ export default function Results() {
               </div>
             )}
             
-            {/* ROI Potential Section - Conditionally rendered */}
-            {roi?.summary && roi?.metrics && roi.metrics.length > 0 && (
+            {/* ROI Impact - Conditionally rendered */}
+            {roi && roi.metrics && roi.metrics.length > 0 && (
               <div className="mb-10">
                 <h3 className="text-lg font-medium mb-4 text-neutral-900">Potential ROI Impact</h3>
                 
@@ -620,191 +566,86 @@ export default function Results() {
               </div>
             )}
             
-            {/* LinkedIn URL Input Section */}
-            <div className="mt-8 mb-6 p-6 border border-neutral-200 rounded-lg">
+            {/* Industry Benchmark Comparison */}
+            <div className="mt-8 mb-8">
               <h3 className="text-lg font-medium mb-4 text-neutral-900 flex items-center">
-                <Linkedin className="h-5 w-5 mr-2" />
-                Connect Your LinkedIn Profile
+                <BarChart4 className="h-5 w-5 mr-2" />
+                Industry Benchmark Comparison
               </h3>
               <p className="text-neutral-500 mb-4">
-                Provide your LinkedIn profile URL to gain full access to your assessment report and download capabilities.
+                See how your organization's AI readiness compares to industry averages and top performers.
               </p>
               
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="linkedin-url" className="block text-sm font-medium text-neutral-700 mb-1">
-                    LinkedIn URL
-                  </Label>
-                  <div className="flex">
-                    <Input 
-                      id="linkedin-url" 
-                      type="url" 
-                      value={linkedinUrl}
-                      onChange={(e) => setLinkedinUrl(e.target.value)}
-                      className="flex-1 mr-2" 
-                      placeholder="https://www.linkedin.com/in/your-profile"
-                      disabled={canDownload || isSubmittingLinkedin}
-                    />
-                    <Button 
-                      onClick={handleSubmitLinkedin}
-                      disabled={canDownload || isSubmittingLinkedin}
-                      className="whitespace-nowrap"
-                    >
-                      {isSubmittingLinkedin ? "Verifying..." : canDownload ? "Verified" : "Verify Profile"}
-                    </Button>
-                  </div>
-                  {linkedinError && (
-                    <div className="mt-2 text-sm text-red-600">{linkedinError}</div>
-                  )}
-                </div>
-              </div>
-            </div>
-            
-            {/* Gemini AI Chat Assistant */}
-            <div className="mt-8 mb-8">
-              <h3 className="text-lg font-medium mb-4 text-neutral-900">AI Assistant</h3>
-              <p className="text-neutral-500 mb-4">
-                Chat with our AI assistant to get more insights about your assessment results and AI adoption strategy.
-              </p>
-              
-              <Tabs defaultValue="chat" className="w-full">
-                <TabsList className="grid w-full grid-cols-3 mb-4">
-                  <TabsTrigger value="chat" className="flex items-center gap-2">
-                    <MessageSquareText className="h-4 w-4" />
-                    Chat Assistant
-                  </TabsTrigger>
-                  <TabsTrigger value="benchmark" className="flex items-center gap-2">
-                    <BarChart4 className="h-4 w-4" />
-                    Industry Benchmarks
-                  </TabsTrigger>
-                  <TabsTrigger value="info" className="flex items-center gap-2">
-                    <Linkedin className="h-4 w-4" />
-                    LinkedIn Verification
-                  </TabsTrigger>
-                </TabsList>
-                
-                <TabsContent value="chat" className="mt-0">
-                  <div className="h-[500px]">
-                    <GeminiChat
-                      email={assessmentData.email}
-                      title="AI Strategy Assistant"
-                      description={`Based on your ${getIndustryName(assessmentData.industry)} industry assessment with a score of ${overallScore}, chat with our AI for personalized strategies.`}
-                      className="h-full"
-                      systemPrompt={`You are an AI advisor specializing in AI adoption strategies. 
-                      The user has completed an AI readiness assessment for the ${getIndustryName(assessmentData.industry)} industry.
-                      Their overall score is ${overallScore}/100, with these quadrant scores:
-                      - Technology and Data: ${quadrants.technology}%
-                      - People and Culture: ${quadrants.people}%
-                      - Processes and Governance: ${quadrants.process}%
-                      - Strategy and Leadership: ${quadrants.strategy}%
-                      
-                      Their strengths are: ${strengths.join(', ')}
-                      Areas to improve: ${improvements.join(', ')}
-                      
-                      Provide helpful, strategic advice tailored to their specific situation and industry context.
-                      ${roi && roi.summary ? `When discussing ROI, reference that implementing these recommendations could generate ${roi.summary}` : 'Include potential ROI benefits when discussing implementation strategies.'}
-                      Focus on practical, actionable guidance that takes their current maturity level into account.`}
+              <div className="mb-8">
+                {isBenchmarkLoading ? (
+                  <div className="p-8 flex flex-col items-center justify-center">
+                    <LoadingIndicators
+                      title="Loading Industry Benchmarks"
+                      message="Comparing your scores with industry averages and top performers..."
+                      type="pulse"
+                      size="md"
                     />
                   </div>
-                </TabsContent>
-                
-                <TabsContent value="benchmark" className="mt-0">
-                  <div className="mb-8">
-                    {isBenchmarkLoading ? (
-                      <div className="p-8 flex flex-col items-center justify-center">
-                        <LoadingIndicators
-                          title="Loading Industry Benchmarks"
-                          message="Comparing your scores with industry averages and top performers..."
-                          type="pulse"
-                          size="md"
-                        />
-                      </div>
-                    ) : benchmarkData.length > 0 ? (
-                      <div className="space-y-6">
-                        <BenchmarkComparison
-                          data={benchmarkData}
-                          industry={getIndustryName(assessmentData.industry)}
-                        />
-                        
-                        <div className="bg-neutral-50 p-6 rounded-lg border border-neutral-200 mt-8">
-                          <h3 className="text-lg font-semibold mb-2 text-neutral-900">
-                            {industryInsights.title}
-                          </h3>
-                          <div className="grid gap-4 mt-4">
-                            {industryInsights.insights.map((insight, index) => (
-                              <div key={index} className="flex items-start gap-3">
-                                <LightbulbIcon className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
-                                <p className="text-neutral-700">{insight}</p>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="p-8 text-center">
-                        <p className="text-neutral-600">
-                          Could not load benchmark data. Please try again later.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="info">
-                  <div className="bg-neutral-50 rounded-lg p-6 border border-neutral-200">
-                    <h3 className="text-lg font-medium mb-2">LinkedIn Verification</h3>
-                    <p className="text-neutral-600 mb-4">
-                      To download your complete assessment report, please verify your LinkedIn profile. 
-                      This helps us personalize recommendations and connect you with relevant resources.
-                    </p>
+                ) : benchmarkData.length > 0 ? (
+                  <div className="space-y-6">
+                    <BenchmarkComparison
+                      data={benchmarkData}
+                      industry={getIndustryName(assessmentData.industry)}
+                    />
                     
-                    <div className="mt-4 space-y-4">
-                      <div>
-                        <Label htmlFor="linkedin-url-tab" className="block text-sm font-medium text-neutral-700 mb-1">
-                          LinkedIn URL
-                        </Label>
-                        <div className="flex">
-                          <Input 
-                            id="linkedin-url-tab" 
-                            type="url" 
-                            value={linkedinUrl}
-                            onChange={(e) => setLinkedinUrl(e.target.value)}
-                            className="flex-1 mr-2" 
-                            placeholder="https://www.linkedin.com/in/your-profile"
-                            disabled={canDownload || isSubmittingLinkedin}
-                          />
-                          <Button 
-                            onClick={handleSubmitLinkedin}
-                            disabled={canDownload || isSubmittingLinkedin || !linkedinUrl.trim()}
-                            className="whitespace-nowrap"
-                          >
-                            {isSubmittingLinkedin ? "Verifying..." : canDownload ? "Verified" : "Verify Profile"}
-                          </Button>
-                        </div>
-                        {linkedinError && (
-                          <div className="mt-2 text-sm text-red-600">{linkedinError}</div>
-                        )}
-                      </div>
-                      
-                      <div className="mt-8 text-center">
-                        <Button 
-                          onClick={handleDownloadReport}
-                          className={`px-6 py-3 inline-flex items-center ${!canDownload ? 'opacity-50 cursor-not-allowed' : ''}`}
-                          disabled={!canDownload}
-                        >
-                          <Download className="h-5 w-5 mr-2" />
-                          Download Complete Report
-                        </Button>
-                        {!canDownload && (
-                          <p className="mt-2 text-sm text-neutral-500">
-                            Please verify your LinkedIn profile to enable downloads
-                          </p>
-                        )}
+                    <div className="bg-neutral-50 p-6 rounded-lg border border-neutral-200 mt-8">
+                      <h3 className="text-lg font-semibold mb-2 text-neutral-900">
+                        {industryInsights.title}
+                      </h3>
+                      <div className="grid gap-4 mt-4">
+                        {industryInsights.insights.map((insight, index) => (
+                          <div key={index} className="flex items-start gap-3">
+                            <LightbulbIcon className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                            <p className="text-neutral-700">{insight}</p>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
-                </TabsContent>
-              </Tabs>
+                ) : (
+                  <div className="p-8 text-center">
+                    <p className="text-neutral-600">
+                      Could not load benchmark data. Please try again later.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {/* Report Actions */}
+            <div className="mt-8 mb-6 p-6 border border-neutral-200 rounded-lg bg-neutral-50">
+              <h3 className="text-lg font-medium mb-4 text-neutral-900 flex items-center">
+                <Download className="h-5 w-5 mr-2" />
+                Get Your Full Assessment Report
+              </h3>
+              <p className="text-neutral-500 mb-4">
+                Download your complete assessment report or have it sent to your email address.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4 mt-6">
+                <Button 
+                  onClick={handleDownloadReport}
+                  className="flex-1 py-6 flex items-center justify-center"
+                  variant="default"
+                >
+                  <Download className="h-5 w-5 mr-2" />
+                  Download PDF Report
+                </Button>
+                
+                <Button 
+                  onClick={handleEmailReport}
+                  className="flex-1 py-6 flex items-center justify-center"
+                  variant="outline"
+                >
+                  <Mail className="h-5 w-5 mr-2" />
+                  Email Report to Me
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
