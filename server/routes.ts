@@ -513,7 +513,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!questions) {
         // If no custom questions exist, create industry-specific questions
         try {
-          // Default questions to use as a base and fallback
+          // Default questions to use as a base and fallback - 10 questions
           const ASSESSMENT_QUESTIONS = [
             {
               id: 1,
@@ -565,6 +565,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 { value: 3, text: 'Moderate understanding of common applications' },
                 { value: 4, text: 'Good knowledge of various industry implementations' },
                 { value: 5, text: 'Expert understanding of advanced applications in our sector' }
+              ]
+            },
+            {
+              id: 5,
+              category: 'Data Quality',
+              question: 'How would you rate the quality and accessibility of your organization\'s data?',
+              description: 'This evaluates how clean, complete, and accessible your data is for AI applications.',
+              options: [
+                { value: 1, text: 'Poor data quality with significant gaps and inconsistencies' },
+                { value: 2, text: 'Basic data quality with many inconsistencies' },
+                { value: 3, text: 'Moderate data quality with some standardization' },
+                { value: 4, text: 'Good data quality with established standards' },
+                { value: 5, text: 'Excellent data quality with robust validation and accessibility' }
+              ]
+            },
+            {
+              id: 6,
+              category: 'AI Governance',
+              question: 'What level of AI governance and ethics frameworks does your organization have?',
+              description: 'This assesses your organization\'s approach to responsible AI, compliance, and risk management.',
+              options: [
+                { value: 1, text: 'No governance or ethics frameworks for AI' },
+                { value: 2, text: 'Basic discussions but no formal procedures' },
+                { value: 3, text: 'Developing governance with limited implementation' },
+                { value: 4, text: 'Established governance with active monitoring' },
+                { value: 5, text: 'Comprehensive governance with regular audits and improvements' }
+              ]
+            },
+            {
+              id: 7,
+              category: 'Leadership Support',
+              question: 'How would you characterize executive support for AI initiatives?',
+              description: 'This evaluates leadership commitment to AI transformation and innovation.',
+              options: [
+                { value: 1, text: 'Limited awareness or interest from leadership' },
+                { value: 2, text: 'Some interest but no significant resource allocation' },
+                { value: 3, text: 'Moderate support with some resources allocated' },
+                { value: 4, text: 'Strong support with appropriate funding' },
+                { value: 5, text: 'Full leadership commitment with strategic investment' }
+              ]
+            },
+            {
+              id: 8,
+              category: 'Infrastructure Readiness',
+              question: 'How prepared is your technical infrastructure for AI implementation?',
+              description: 'This assesses your hardware, software, and cloud capabilities for AI workloads.',
+              options: [
+                { value: 1, text: 'Legacy systems unable to support AI requirements' },
+                { value: 2, text: 'Limited capabilities with significant upgrades needed' },
+                { value: 3, text: 'Moderate capabilities requiring some enhancements' },
+                { value: 4, text: 'Good infrastructure with most necessary capabilities' },
+                { value: 5, text: 'Advanced infrastructure fully capable of supporting AI' }
+              ]
+            },
+            {
+              id: 9,
+              category: `${industry} Integration Strategy`,
+              question: `How well-defined is your strategy for integrating AI into your ${industry} processes?`,
+              description: 'This evaluates your strategic approach to implementing AI within your industry context.',
+              options: [
+                { value: 1, text: 'No strategy for AI integration' },
+                { value: 2, text: 'Basic ideas but no formal strategy' },
+                { value: 3, text: 'Strategy in development with preliminary roadmap' },
+                { value: 4, text: 'Well-defined strategy with implementation plan' },
+                { value: 5, text: 'Comprehensive strategy with measurable outcomes and timelines' }
+              ]
+            },
+            {
+              id: 10,
+              category: 'Innovation Culture',
+              question: 'How would you rate your organization\'s culture of experimentation and innovation?',
+              description: 'This assesses your organization\'s willingness to test new technologies and approaches.',
+              options: [
+                { value: 1, text: 'Risk-averse culture with resistance to change' },
+                { value: 2, text: 'Limited experimentation in isolated areas' },
+                { value: 3, text: 'Moderate support for innovation with some constraints' },
+                { value: 4, text: 'Strong innovation culture with established processes' },
+                { value: 5, text: 'Pervasive culture of experimentation and continuous learning' }
               ]
             }
           ];
@@ -626,7 +704,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error("Error generating industry questions:", error);
           
-          // Fallback to default questions - Basic set
+          // Fallback to simple 10-question set in case of any errors
           const defaultQuestions = [
             {
               id: 1,
@@ -641,13 +719,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
             },
             {
               id: 2,
-              category: 'AI Readiness',
-              question: 'How would you rate your organization\'s readiness for AI adoption?',
-              description: 'This evaluates overall preparedness for AI implementation.',
+              category: 'Technical Expertise',
+              question: 'How would you rate your organization\'s technical AI expertise?',
+              description: 'This evaluates the availability of technical talent for AI solutions.',
               options: [
-                { value: 1, text: 'Not ready for AI implementation' },
-                { value: 3, text: 'Some readiness with limitations' },
-                { value: 5, text: 'Fully prepared for AI adoption' }
+                { value: 1, text: 'No AI/ML expertise' },
+                { value: 3, text: 'Some expertise available' },
+                { value: 5, text: 'Extensive AI expertise' }
+              ]
+            },
+            {
+              id: 3,
+              category: 'Organizational Culture',
+              question: `How would you describe your ${industry} organization's culture regarding AI adoption?`,
+              description: 'This evaluates your organizational readiness to embrace AI.',
+              options: [
+                { value: 1, text: 'Resistant to AI adoption' },
+                { value: 3, text: 'Neutral toward AI' },
+                { value: 5, text: 'Embraces AI innovation' }
+              ]
+            },
+            {
+              id: 4,
+              category: `Industry Knowledge`,
+              question: `What is your team's level of knowledge about AI in the ${industry} sector?`,
+              description: 'This assesses your team\'s understanding of industry AI applications.',
+              options: [
+                { value: 1, text: 'Limited industry AI knowledge' },
+                { value: 3, text: 'Some understanding of applications' },
+                { value: 5, text: 'Deep industry AI expertise' }
+              ]
+            },
+            {
+              id: 5,
+              category: 'Data Quality',
+              question: 'How would you rate the quality and accessibility of your data?',
+              description: 'This evaluates how clean and accessible your data is for AI.',
+              options: [
+                { value: 1, text: 'Poor data quality' },
+                { value: 3, text: 'Moderate data quality' },
+                { value: 5, text: 'Excellent data quality' }
+              ]
+            },
+            {
+              id: 6,
+              category: 'AI Governance',
+              question: 'What level of AI governance do you have?',
+              description: 'This assesses your approach to responsible AI and risk management.',
+              options: [
+                { value: 1, text: 'No governance for AI' },
+                { value: 3, text: 'Developing governance' },
+                { value: 5, text: 'Comprehensive governance' }
+              ]
+            },
+            {
+              id: 7,
+              category: 'Leadership Support',
+              question: 'How would you characterize executive support for AI?',
+              description: 'This evaluates leadership commitment to AI initiatives.',
+              options: [
+                { value: 1, text: 'Limited leadership support' },
+                { value: 3, text: 'Moderate executive interest' },
+                { value: 5, text: 'Strong leadership commitment' }
+              ]
+            },
+            {
+              id: 8,
+              category: 'Infrastructure',
+              question: 'How prepared is your technical infrastructure for AI?',
+              description: 'This assesses your hardware and software for AI workloads.',
+              options: [
+                { value: 1, text: 'Inadequate infrastructure' },
+                { value: 3, text: 'Partially suitable infrastructure' },
+                { value: 5, text: 'Fully capable infrastructure' }
+              ]
+            },
+            {
+              id: 9,
+              category: `Integration Strategy`,
+              question: `How well-defined is your strategy for AI in ${industry}?`,
+              description: 'This evaluates your strategic approach to AI implementation.',
+              options: [
+                { value: 1, text: 'No formal strategy' },
+                { value: 3, text: 'Strategy in development' },
+                { value: 5, text: 'Comprehensive strategy' }
+              ]
+            },
+            {
+              id: 10,
+              category: 'Innovation Culture',
+              question: 'How would you rate your culture of experimentation?',
+              description: 'This assesses your willingness to test new technologies.',
+              options: [
+                { value: 1, text: 'Risk-averse culture' },
+                { value: 3, text: 'Some innovation allowed' },
+                { value: 5, text: 'Strong innovation culture' }
               ]
             }
           ];
