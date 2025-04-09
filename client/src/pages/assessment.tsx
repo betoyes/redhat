@@ -6,6 +6,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import ProgressTracker from '@/components/progress-tracker';
 import { AILoadingOverlay } from '@/components/loading-indicators';
 import { ASSESSMENT_QUESTIONS } from '@/lib/constants';
@@ -21,6 +23,9 @@ const steps = [
 export default function Assessment() {
   const [currentQuestion, setCurrentQuestion] = useState(1);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [subAnswers, setSubAnswers] = useState<Record<string, number>>({});
+  const [showDescription, setShowDescription] = useState(true);
+  const [showSubQuestions, setShowSubQuestions] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
@@ -50,11 +55,25 @@ export default function Assessment() {
       ...answers,
       [`q${questionId}`]: value
     });
+    
+    // Show sub-questions when the user selects an option
+    if (currentQuestionData.subQuestions && currentQuestionData.subQuestions.length > 0) {
+      setShowSubQuestions(true);
+    }
+  };
+  
+  const handleSubQuestionSelect = (subQuestionId: string, value: number) => {
+    setSubAnswers({
+      ...subAnswers,
+      [subQuestionId]: value
+    });
   };
 
   const handleNext = () => {
     if (currentQuestion < ASSESSMENT_QUESTIONS.length) {
       setCurrentQuestion(currentQuestion + 1);
+      setShowDescription(true);
+      setShowSubQuestions(false);
     }
   };
 
@@ -80,18 +99,24 @@ export default function Assessment() {
     setIsSubmitting(true);
 
     try {
+      // Combine main answers and sub-answers
+      const combinedAnswers = {
+        ...answers,
+        ...subAnswers
+      };
+      
       // Submit assessment and get results
       const result = await submitAssessment(
         assessmentData.email,
         assessmentData.industry,
-        answers
+        combinedAnswers
       );
 
       if (result.success) {
         // Update context with answers and navigate to results
         setAssessmentData({
           ...assessmentData,
-          answers
+          answers: combinedAnswers
         });
         
         navigate('/results');
@@ -136,9 +161,30 @@ export default function Assessment() {
             
             {currentQuestionData && (
               <div className="question-card">
-                <h3 className="text-lg font-medium mb-4 text-neutral-900">{currentQuestionData.category}</h3>
-                <p className="mb-6 text-neutral-700">{currentQuestionData.question}</p>
+                <h3 className="text-lg font-medium mb-2 text-neutral-900">{currentQuestionData.category}</h3>
+                <p className="mb-3 text-neutral-700">{currentQuestionData.question}</p>
                 
+                {/* Description toggle */}
+                {currentQuestionData.description && (
+                  <div className="mb-5">
+                    <div 
+                      className="flex items-center text-sm text-primary cursor-pointer mb-2"
+                      onClick={() => setShowDescription(!showDescription)}
+                    >
+                      <Info className="w-4 h-4 mr-1" />
+                      <span className="font-medium">What does this measure?</span>
+                      {showDescription ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
+                    </div>
+                    
+                    {showDescription && (
+                      <div className="text-sm text-neutral-600 bg-neutral-50 p-3 rounded border border-neutral-200">
+                        {currentQuestionData.description}
+                      </div>
+                    )}
+                  </div>
+                )}
+                
+                {/* Main question */}
                 <RadioGroup 
                   value={answers[`q${currentQuestionData.id}`] !== undefined ? answers[`q${currentQuestionData.id}`].toString() : undefined}
                   onValueChange={(value) => handleOptionSelect(currentQuestionData.id, parseInt(value))}
@@ -151,6 +197,37 @@ export default function Assessment() {
                     </div>
                   ))}
                 </RadioGroup>
+                
+                {/* Sub-questions section */}
+                {currentQuestionData.subQuestions && currentQuestionData.subQuestions.length > 0 && answers[`q${currentQuestionData.id}`] && (
+                  <div className="mt-8">
+                    <Separator className="my-4" />
+                    <h4 className="text-md font-medium mb-4 text-neutral-800">Detailed Follow-up Questions</h4>
+                    <p className="text-sm text-neutral-600 mb-5">
+                      These additional questions will help provide a more detailed assessment of your organization's capabilities.
+                    </p>
+                    
+                    <div className="space-y-8">
+                      {currentQuestionData.subQuestions.map((subQ, index) => (
+                        <div key={`sub-${index}`} className="bg-neutral-50 p-4 rounded-md border border-neutral-200">
+                          <p className="mb-4 text-neutral-800 font-medium">{subQ.question}</p>
+                          <RadioGroup 
+                            value={subAnswers[subQ.id] !== undefined ? subAnswers[subQ.id].toString() : undefined}
+                            onValueChange={(value) => handleSubQuestionSelect(subQ.id, parseInt(value))}
+                            className="space-y-2"
+                          >
+                            {subQ.options.map((option, optIndex) => (
+                              <div key={optIndex} className="flex items-center p-2 border border-neutral-200 bg-white rounded-md cursor-pointer hover:bg-neutral-50 transition">
+                                <RadioGroupItem id={`sub-option-${subQ.id}-${optIndex}`} value={option.value.toString()} className="h-4 w-4 text-primary" />
+                                <Label htmlFor={`sub-option-${subQ.id}-${optIndex}`} className="ml-3 text-neutral-700 cursor-pointer text-sm">{option.text}</Label>
+                              </div>
+                            ))}
+                          </RadioGroup>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
             
