@@ -816,13 +816,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
               try {
                 const parsedResult = JSON.parse(jsonContent);
                 if (parsedResult.questions && Array.isArray(parsedResult.questions) && parsedResult.questions.length > 0) {
-                  // Ensure we have exactly 10 questions
-                  if (parsedResult.questions.length > 10) {
-                    // If we have more than 10, take the first 10
-                    industrySpecificQuestions = parsedResult.questions.slice(0, 10);
-                  } else if (parsedResult.questions.length < 10) {
-                    // If we have less than 10, use the available ones and fill the rest from fallback
-                    const additionalNeeded = 10 - parsedResult.questions.length;
+                  // Ensure we have exactly 7 questions
+                  if (parsedResult.questions.length > 7) {
+                    // If we have more than 7, take the first 7
+                    industrySpecificQuestions = parsedResult.questions.slice(0, 7);
+                  } else if (parsedResult.questions.length < 7) {
+                    // If we have less than 7, use the available ones and fill the rest from fallback
+                    const additionalNeeded = 7 - parsedResult.questions.length;
                     const additionalQuestions = ASSESSMENT_QUESTIONS.slice(0, additionalNeeded).map((q, idx) => {
                       return {
                         ...q,
@@ -832,7 +832,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     });
                     industrySpecificQuestions = [...parsedResult.questions, ...additionalQuestions];
                   } else {
-                    // Exactly 10 questions
+                    // Exactly 7 questions
                     industrySpecificQuestions = parsedResult.questions;
                   }
                 }
@@ -863,7 +863,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error("Error generating industry questions:", error);
           
-          // Fallback to exactly 10 questions in case of any errors
+          // Fallback to exactly 7 questions in case of any errors
           const defaultQuestions = [
             {
               id: 1,
@@ -940,39 +940,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 { value: 1, text: 'Limited leadership support' },
                 { value: 3, text: 'Moderate executive interest' },
                 { value: 5, text: 'Strong leadership commitment' }
-              ]
-            },
-            {
-              id: 8,
-              category: 'Infrastructure',
-              question: 'How prepared is your technical infrastructure for AI?',
-              description: 'This assesses your hardware and software for AI workloads.',
-              options: [
-                { value: 1, text: 'Inadequate infrastructure' },
-                { value: 3, text: 'Partially suitable infrastructure' },
-                { value: 5, text: 'Fully capable infrastructure' }
-              ]
-            },
-            {
-              id: 9,
-              category: `Integration Strategy`,
-              question: `How well-defined is your strategy for AI in ${industry}?`,
-              description: 'This evaluates your strategic approach to AI implementation.',
-              options: [
-                { value: 1, text: 'No formal strategy' },
-                { value: 3, text: 'Strategy in development' },
-                { value: 5, text: 'Comprehensive strategy' }
-              ]
-            },
-            {
-              id: 10,
-              category: 'Innovation Culture',
-              question: 'How would you rate your culture of experimentation?',
-              description: 'This assesses your willingness to test new technologies.',
-              options: [
-                { value: 1, text: 'Risk-averse culture' },
-                { value: 3, text: 'Some innovation allowed' },
-                { value: 5, text: 'Strong innovation culture' }
               ]
             }
           ];
