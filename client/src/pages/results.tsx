@@ -12,13 +12,15 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Download, Check, ChevronDown, ChevronUp, Linkedin,
-  MessageSquareText
+  MessageSquareText, BarChart4, LightbulbIcon
 } from 'lucide-react';
 import ProgressTracker from '@/components/progress-tracker';
 import RadarChart from '@/components/ui/radar-chart';
 import ScoreChart from '@/components/ui/score-chart';
 import { LoadingIndicators, AILoadingOverlay } from '@/components/loading-indicators';
 import { GeminiChat } from '@/components/gemini-chat';
+import BenchmarkComparison from '@/components/ui/benchmark-comparison';
+import { fetchIndustryBenchmarks, getIndustryInsights } from '@/lib/benchmark-service';
 import { getIndustryName, calculateQuadrantScores, calculateOverallScore } from '@/lib/utils';
 import { getAssessment, updateLinkedinUrl } from '@/lib/gemini';
 import { RecommendationData } from '@shared/schema';
@@ -49,6 +51,9 @@ export default function Results() {
   const [linkedinError, setLinkedinError] = useState<string>("");
   const [isSubmittingLinkedin, setIsSubmittingLinkedin] = useState<boolean>(false);
   const [canDownload, setCanDownload] = useState<boolean>(false);
+  const [benchmarkData, setBenchmarkData] = useState<any[]>([]);
+  const [industryInsights, setIndustryInsights] = useState<{title: string; insights: string[]}>({title: '', insights: []});
+  const [isBenchmarkLoading, setIsBenchmarkLoading] = useState<boolean>(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { assessmentData } = useContext(AssessmentContext);
@@ -81,6 +86,41 @@ export default function Results() {
       });
     }
   }, [assessmentData.email, navigate, toast]);
+  
+  // Fetch industry benchmark data
+  useEffect(() => {
+    const industry = assessmentData.industry;
+    if (!isLoading && industry) {
+      const fetchBenchmarks = async () => {
+        setIsBenchmarkLoading(true);
+        try {
+          // Get the industry insights safely, with fallbacks
+          const insights = getIndustryInsights(industry);
+          setIndustryInsights(insights);
+          
+          // Calculate quadrants from local data if we don't have it from the server
+          const quadrants = calculateQuadrantScores(assessmentData.answers);
+          
+          const benchmarkResponse = await fetchIndustryBenchmarks(
+            industry, 
+            quadrants
+          );
+          
+          if (benchmarkResponse.success) {
+            setBenchmarkData(benchmarkResponse.benchmarks);
+          } else {
+            console.error("Error fetching benchmarks:", benchmarkResponse.message);
+          }
+        } catch (error) {
+          console.error("Error fetching industry benchmarks:", error);
+        } finally {
+          setIsBenchmarkLoading(false);
+        }
+      };
+      
+      fetchBenchmarks();
+    }
+  }, [isLoading, assessmentData.industry, assessmentData.answers]);
 
   const handleSubmitLinkedin = async () => {
     if (!linkedinUrl) {
@@ -620,10 +660,14 @@ export default function Results() {
               </p>
               
               <Tabs defaultValue="chat" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 mb-4">
+                <TabsList className="grid w-full grid-cols-3 mb-4">
                   <TabsTrigger value="chat" className="flex items-center gap-2">
                     <MessageSquareText className="h-4 w-4" />
                     Chat Assistant
+                  </TabsTrigger>
+                  <TabsTrigger value="benchmark" className="flex items-center gap-2">
+                    <BarChart4 className="h-4 w-4" />
+                    Industry Benchmarks
                   </TabsTrigger>
                   <TabsTrigger value="info" className="flex items-center gap-2">
                     <Linkedin className="h-4 w-4" />
@@ -653,6 +697,48 @@ export default function Results() {
                       ${roi && roi.summary ? `When discussing ROI, reference that implementing these recommendations could generate ${roi.summary}` : 'Include potential ROI benefits when discussing implementation strategies.'}
                       Focus on practical, actionable guidance that takes their current maturity level into account.`}
                     />
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="benchmark" className="mt-0">
+                  <div className="mb-8">
+                    {isBenchmarkLoading ? (
+                      <div className="p-8 flex flex-col items-center justify-center">
+                        <LoadingIndicators
+                          title="Loading Industry Benchmarks"
+                          message="Comparing your scores with industry averages and top performers..."
+                          type="pulse"
+                          size="md"
+                        />
+                      </div>
+                    ) : benchmarkData.length > 0 ? (
+                      <div className="space-y-6">
+                        <BenchmarkComparison
+                          data={benchmarkData}
+                          industry={getIndustryName(assessmentData.industry)}
+                        />
+                        
+                        <div className="bg-neutral-50 p-6 rounded-lg border border-neutral-200 mt-8">
+                          <h3 className="text-lg font-semibold mb-2 text-neutral-900">
+                            {industryInsights.title}
+                          </h3>
+                          <div className="grid gap-4 mt-4">
+                            {industryInsights.insights.map((insight, index) => (
+                              <div key={index} className="flex items-start gap-3">
+                                <LightbulbIcon className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                                <p className="text-neutral-700">{insight}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-8 text-center">
+                        <p className="text-neutral-600">
+                          Could not load benchmark data. Please try again later.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </TabsContent>
                 
