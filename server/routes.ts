@@ -503,9 +503,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const questions = await storage.getIndustryQuestions(industry);
       
       if (!questions) {
-        // If no custom questions exist, generate them using OpenAI
+        // If no custom questions exist, create industry-specific questions
         try {
-          // Create default questions structure similar to client constants
+          // Default questions to use as a base and fallback
           const ASSESSMENT_QUESTIONS = [
             {
               id: 1,
@@ -532,27 +532,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 { value: 4, text: 'Dedicated AI team with strong expertise' },
                 { value: 5, text: 'World-class AI team with deep specialized knowledge' }
               ]
+            },
+            {
+              id: 3,
+              category: 'Organizational Culture',
+              question: `How would you describe your ${industry} organization's culture regarding AI adoption?`,
+              description: 'This evaluates your organizational readiness to embrace AI-driven innovation.',
+              options: [
+                { value: 1, text: 'Resistant to AI implementation and change' },
+                { value: 2, text: 'Somewhat open but with significant reservations' },
+                { value: 3, text: 'Neutral with pockets of enthusiasm' },
+                { value: 4, text: 'Generally supportive of AI initiatives' },
+                { value: 5, text: 'Actively promotes AI innovation and experimentation' }
+              ]
+            },
+            {
+              id: 4,
+              category: `${industry}-Specific AI Knowledge`,
+              question: `What is your team's level of knowledge about AI applications in the ${industry} sector?`,
+              description: 'This assesses your team\'s understanding of industry-specific AI use cases and implementations.',
+              options: [
+                { value: 1, text: 'Minimal knowledge of AI applications in our industry' },
+                { value: 2, text: 'Basic awareness of some use cases' },
+                { value: 3, text: 'Moderate understanding of common applications' },
+                { value: 4, text: 'Good knowledge of various industry implementations' },
+                { value: 5, text: 'Expert understanding of advanced applications in our sector' }
+              ]
             }
           ];
           
-          // Use OpenAI to adapt questions to the industry
-          const prompt = `Adapt these general AI assessment questions to be specific to the ${industry} industry. 
-          Focus on AI use cases, challenges, and opportunities specific to ${industry}. 
-          Keep the same structure but modify the questions, descriptions, and options to be industry-relevant.
+          // Industry-specific questions
+          let industrySpecificQuestions = ASSESSMENT_QUESTIONS;
           
-          Original questions: ${JSON.stringify(ASSESSMENT_QUESTIONS, null, 2)}
-          
-          Return just the JSON object with the adapted questions in the 'questions' field, maintaining the exact same structure as the original.`;
-          
-          const completion = await openai.chat.completions.create({
-            model: "gpt-4o",
-            messages: [{ role: "user", content: prompt }],
-            response_format: { type: "json_object" }
-          });
-          
-          const content = completion.choices[0].message.content || '{"questions":[]}';
-          const result = JSON.parse(content);
-          const industrySpecificQuestions = result.questions || ASSESSMENT_QUESTIONS;
+          // Attempt to use OpenAI to customize questions, but with fallback
+          if (OPENAI_API_KEY && OPENAI_API_KEY.length > 0) {
+            try {
+              // Use OpenAI to adapt questions to the industry
+              const prompt = `Adapt these general AI assessment questions to be specific to the ${industry} industry. 
+              Focus on AI use cases, challenges, and opportunities specific to ${industry}. 
+              Keep the same structure but modify the questions, descriptions, and options to be industry-relevant.
+              
+              Original questions: ${JSON.stringify(ASSESSMENT_QUESTIONS, null, 2)}
+              
+              Return just the JSON object with the adapted questions in the 'questions' field, maintaining the exact same structure as the original.`;
+              
+              const completion = await openai.chat.completions.create({
+                model: "gpt-4o",
+                messages: [{ role: "user", content: prompt }],
+                response_format: { type: "json_object" }
+              });
+              
+              const content = completion.choices[0].message.content || '{"questions":[]}';
+              const result = JSON.parse(content);
+              
+              if (result.questions && Array.isArray(result.questions) && result.questions.length > 0) {
+                industrySpecificQuestions = result.questions;
+              }
+            } catch (openaiError) {
+              // Log the error but continue with the fallback questions
+              console.error("OpenAI API error:", openaiError.message);
+            }
+          }
           
           // Store the generated questions in the database
           const newQuestionSet = {
