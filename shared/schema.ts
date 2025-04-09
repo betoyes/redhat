@@ -62,6 +62,12 @@ export interface RecommendationData {
       name: string;
       description: string;
       potentialImprovement: string;
+      industryReference?: string;
+      measurementKPIs?: string[];
+    }>;
+    implementationKPIs?: Array<{
+      category: string;
+      metrics: string[];
     }>;
   };
   shortTermActions: string[];  // Keep for backward compatibility

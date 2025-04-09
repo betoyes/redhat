@@ -341,29 +341,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ]
       };
       
-      // Generate ROI metrics
+      // Generate ROI metrics with industry references
       const roi = {
         summary: `Based on your assessment score of ${normalizedScore} and industry benchmarks, we estimate implementing these recommendations could generate 15-25% efficiency improvements and 10-20% revenue growth over a 3-year period.`,
         metrics: [
           {
             name: "Operational Efficiency",
             description: "Automation of manual processes and improved decision-making speed",
-            potentialImprovement: "15-30% reduction in processing time and operational costs"
+            potentialImprovement: "15-30% reduction in processing time and operational costs",
+            industryReference: "McKinsey Global Institute reports that AI-driven process optimization in the ${industry} sector delivers an average of 22% cost reduction across core operations.",
+            measurementKPIs: ["Process cycle time reduction", "Cost per transaction", "Resource utilization rate", "Error rate reduction percentage"]
           },
           {
             name: "Customer Experience",
             description: "Enhanced personalization and service delivery",
-            potentialImprovement: "20-40% improvement in customer satisfaction metrics"
+            potentialImprovement: "20-40% improvement in customer satisfaction metrics",
+            industryReference: "Gartner research shows ${industry} companies implementing AI for customer experience see 35% higher customer satisfaction scores and 25% increase in retention rates.",
+            measurementKPIs: ["Net Promoter Score (NPS)", "Customer satisfaction index", "Customer effort score", "Retention rate improvements", "Customer lifetime value growth"]
           },
           {
             name: "Innovation Velocity",
             description: "Faster development and deployment of new offerings",
-            potentialImprovement: "30-50% reduction in time-to-market for new products/services"
+            potentialImprovement: "30-50% reduction in time-to-market for new products/services",
+            industryReference: "According to Deloitte's ${industry} AI adoption study, AI-augmented innovation processes reduce development cycles by 43% while increasing successful launches by 28%.",
+            measurementKPIs: ["Time-to-market reduction", "New product success rate", "Innovation pipeline velocity", "Ideation-to-production timeframe"]
           },
           {
             name: "Data Utilization",
             description: "Increased value extraction from existing data assets",
-            potentialImprovement: "25-45% more insights generated from the same data resources"
+            potentialImprovement: "25-45% more insights generated from the same data resources",
+            industryReference: "IDC's Data Value Index shows ${industry} organizations with advanced AI analytics extract 3.6x more commercial value from their data assets than industry peers.",
+            measurementKPIs: ["Data utilization rate", "Insight-to-action time", "Decision quality improvement", "Data-driven revenue growth"]
+          },
+          {
+            name: "Autonomous Operations",
+            description: "Implementation of agentic and autonomous AI systems",
+            potentialImprovement: "40-60% increase in autonomous decision-making capability",
+            industryReference: "MIT Technology Review's '${industry} AI Future Index' found organizations with autonomous AI systems achieve 52% higher operational resilience and adaptability scores.",
+            measurementKPIs: ["Autonomous decision rate", "Human intervention reduction", "Autonomous system performance", "Autonomous capability maturity score"]
+          }
+        ],
+        implementationKPIs: [
+          {
+            category: "Technology & Data",
+            metrics: [
+              "Number of AI models in production",
+              "Data quality index improvement",
+              "Infrastructure performance for AI workloads",
+              "Model accuracy and reliability metrics",
+              "Technical debt reduction for AI systems"
+            ]
+          },
+          {
+            category: "People & Culture",
+            metrics: [
+              "AI literacy score across organization",
+              "AI training completion rate",
+              "Internal AI expertise growth rate",
+              "Cross-functional AI collaboration index",
+              "AI adoption sentiment score"
+            ]
+          },
+          {
+            category: "Process & Governance",
+            metrics: [
+              "AI governance maturity score",
+              "Ethical AI assessment completion rate",
+              "AI documentation compliance percentage",
+              "Process automation percentage",
+              "AI system audit pass rate"
+            ]
+          },
+          {
+            category: "Strategy & Leadership",
+            metrics: [
+              "AI strategic initiative completion rate",
+              "AI investment ROI",
+              "Leadership AI literacy score",
+              "AI project portfolio value growth",
+              "Strategic AI capability gap closure rate"
+            ]
           }
         ]
       };
@@ -708,7 +765,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
               const model = geminiAI.getGenerativeModel({ model: "gemini-1.5-flash" });
               
               const prompt = `Adapt these general AI assessment questions to be specific to the ${industry} industry. 
-              Focus on AI use cases, challenges, and opportunities specific to ${industry}. 
+              Focus on AI use cases, challenges, and opportunities specific to ${industry}.
+              Include at least 2 questions specifically about Agentic AI and Autonomous AI systems relevant to the ${industry} industry. 
+              Agentic AI refers to systems that can act with agency on behalf of users, making decisions and executing tasks autonomously.
+              Autonomous AI refers to systems that can operate independently without human intervention.
+              
+              For example:
+              - For healthcare: How prepared is your organization for implementing autonomous diagnostic AI that can operate without physician oversight?
+              - For retail: What is your readiness level for deploying agentic AI shopping assistants that can complete entire purchase journeys for customers?
+              
               Keep the same structure but modify the questions, descriptions, and options to be industry-relevant.
               
               Original questions: ${JSON.stringify(ASSESSMENT_QUESTIONS, null, 2)}

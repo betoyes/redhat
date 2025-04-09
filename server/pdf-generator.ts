@@ -1,4 +1,4 @@
-import PDFDocument = require('pdfkit');
+const PDFDocument = require('pdfkit');
 import { Assessment } from '@shared/schema';
 import path from 'path';
 import fs from 'fs';
@@ -130,6 +130,9 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
          .moveDown(0.5);
       
       doc.text('6. Expected ROI', { link: 9 })
+         .moveDown(0.5);
+         
+      doc.text('7. Implementation KPIs', { link: 10 })
          .moveDown(0.5);
       
       // Executive Summary
@@ -505,8 +508,66 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
             doc.fontSize(12)
                .font('Helvetica-Bold')
                .text(`Potential Improvement: ${metric.potentialImprovement}`)
-               .moveDown(0.7);
+               .moveDown(0.4);
+               
+            // Add industry references if available
+            if (metric.industryReference) {
+              doc.fontSize(11)
+                 .font('Helvetica-Oblique')
+                 .fillColor(colors.secondary)
+                 .text(`Industry Research: ${metric.industryReference}`)
+                 .moveDown(0.3);
+            }
+            
+            // Add KPIs for measurement if available
+            if (metric.measurementKPIs && metric.measurementKPIs.length > 0) {
+              doc.fontSize(11)
+                 .font('Helvetica')
+                 .fillColor(colors.dark)
+                 .text('Measurement KPIs:')
+                 .moveDown(0.2);
+              
+              doc.list(metric.measurementKPIs, { bulletRadius: 1.5, textIndent: 10 })
+                 .moveDown(0.7);
+            } else {
+              doc.moveDown(0.3);
+            }
           });
+        }
+        
+        // Add implementation KPIs section if available
+        if (recommendations.roi.implementationKPIs && recommendations.roi.implementationKPIs.length > 0) {
+          doc.addPage();
+          doc.fontSize(20)
+             .font('Helvetica-Bold')
+             .fillColor(colors.primary)
+             .text('7. Implementation KPIs')
+             .moveDown(1);
+             
+          doc.fontSize(14)
+             .font('Helvetica')
+             .fillColor(colors.dark)
+             .text('Key Performance Indicators for Measuring AI Adoption Success')
+             .moveDown(1);
+             
+          recommendations.roi.implementationKPIs.forEach((kpiCategory: any) => {
+            doc.fontSize(14)
+               .font('Helvetica-Bold')
+               .fillColor(colors.secondary)
+               .text(kpiCategory.category)
+               .moveDown(0.5);
+               
+            if (kpiCategory.metrics && kpiCategory.metrics.length > 0) {
+              doc.list(kpiCategory.metrics, { bulletRadius: 2, textIndent: 10 })
+                 .moveDown(1);
+            }
+          });
+          
+          doc.fontSize(12)
+             .font('Helvetica-Italic')
+             .fillColor(colors.dark)
+             .text('Note: These KPIs should be customized to your specific organization\'s goals and industry context. We recommend selecting 3-5 key metrics to focus on initially.')
+             .moveDown(1);
         }
       } else {
         doc.fontSize(12)
