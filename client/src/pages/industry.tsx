@@ -74,17 +74,13 @@ export default function Industry() {
         return;
       }
       
-      // Then fetch or generate industry-specific questions
-      const questionsResponse = await fetch(`/api/industry-questions/${selectedIndustry}`);
-      
-      if (!questionsResponse.ok) {
-        toast({
-          title: "Questions error",
-          description: "Could not load industry-specific questions. Using default questions instead.",
-          variant: "destructive"
+      // Start questions generation, but don't wait for it to complete
+      // This will run in parallel while the user navigates to the next page
+      fetch(`/api/industry-questions/${selectedIndustry}`)
+        .catch(error => {
+          console.error("Error pre-fetching questions:", error);
+          // Don't show an error toast - we'll handle errors on the assessment page if needed
         });
-        // Continue with default questions
-      }
       
       // Update context with validated industry
       setAssessmentData({

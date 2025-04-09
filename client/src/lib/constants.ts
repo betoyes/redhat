@@ -56,30 +56,23 @@ export const ASSESSMENT_QUESTIONS = [
       { value: 3, text: 'Centralized data with basic governance' },
       { value: 4, text: 'Data lake implemented with comprehensive governance' },
       { value: 5, text: 'Modern and complete data architecture with advanced governance' }
-    ],
-    subQuestions: [
-      {
-        id: '1a',
-        question: 'How would you rate the accessibility of data across departments?',
-        options: [
-          { value: 1, text: 'Data silos prevent cross-department access' },
-          { value: 3, text: 'Some data sharing exists but with limitations' },
-          { value: 5, text: 'Seamless data access across the organization' }
-        ]
-      },
-      {
-        id: '1b',
-        question: 'What is the quality level of your organization\'s data?',
-        options: [
-          { value: 1, text: 'Significant data quality issues with no formal processes' },
-          { value: 3, text: 'Moderate data quality with some validation processes' },
-          { value: 5, text: 'High-quality data with robust validation systems' }
-        ]
-      }
     ]
   },
   {
     id: 2,
+    category: 'Data Quality',
+    question: 'How would you rate the quality and accessibility of your data?',
+    description: 'This evaluates the reliability, consistency, and accessibility of your data across the organization.',
+    options: [
+      { value: 1, text: 'Poor data quality with significant silos' },
+      { value: 2, text: 'Basic data quality with limited sharing' },
+      { value: 3, text: 'Moderate data quality with some accessibility' },
+      { value: 4, text: 'Good data quality with centralized access' },
+      { value: 5, text: 'Excellent data quality with seamless access across departments' }
+    ]
+  },
+  {
+    id: 3,
     category: 'Technical Expertise',
     question: 'What is the level of technical AI expertise in your organization?',
     description: 'This measures your organization\'s internal capabilities to develop, deploy, and maintain AI solutions.',
@@ -89,23 +82,12 @@ export const ASSESSMENT_QUESTIONS = [
       { value: 3, text: 'Dedicated team, but with limited capacity' },
       { value: 4, text: 'Specialized team with implementation capacity' },
       { value: 5, text: 'Fully developed AI center of excellence' }
-    ],
-    subQuestions: [
-      {
-        id: '2a',
-        question: 'How developed is your AI/ML model development capability?',
-        options: [
-          { value: 1, text: 'No internal capability to develop AI models' },
-          { value: 3, text: 'Basic model development capabilities with limitations' },
-          { value: 5, text: 'Advanced model development with MLOps practices' }
-        ]
-      }
     ]
   },
   
   // People and Culture quadrant
   {
-    id: 3,
+    id: 4,
     category: 'Culture',
     question: 'How would you describe your organization\'s data-driven culture?',
     description: 'This evaluates how effectively your organization embraces data-informed decision making across all levels.',
@@ -118,7 +100,7 @@ export const ASSESSMENT_QUESTIONS = [
     ]
   },
   {
-    id: 4,
+    id: 5,
     category: 'Talent',
     question: 'How would you describe your talent acquisition and retention for AI roles?',
     description: 'This assesses your organization\'s ability to attract, develop, and retain AI-related talent.',
@@ -133,7 +115,7 @@ export const ASSESSMENT_QUESTIONS = [
   
   // Process and Governance quadrant
   {
-    id: 5,
+    id: 6,
     category: 'Governance',
     question: 'What level of AI governance framework is in place in your organization?',
     description: 'This evaluates the formal structures that oversee AI activities, ensuring quality, compliance, and risk management.',
@@ -145,10 +127,23 @@ export const ASSESSMENT_QUESTIONS = [
       { value: 5, text: 'Advanced AI governance with continuous improvement processes' }
     ]
   },
+  {
+    id: 7,
+    category: 'Ethics and Compliance',
+    question: 'How does your organization address AI ethics and compliance?',
+    description: 'This evaluates your approach to responsible AI development, bias mitigation, and regulatory compliance.',
+    options: [
+      { value: 1, text: 'No formal consideration of AI ethics' },
+      { value: 2, text: 'Beginning awareness of ethical considerations' },
+      { value: 3, text: 'Ethics guidelines in development' },
+      { value: 4, text: 'Comprehensive ethics framework implemented' },
+      { value: 5, text: 'Industry-leading approach with external validation' }
+    ]
+  },
   
   // Strategy and Leadership quadrant
   {
-    id: 6,
+    id: 8,
     category: 'Leadership Support',
     question: 'What level of support does AI adoption receive from leadership?',
     description: 'This evaluates how committed your organization\'s leadership is to successful AI implementation.',
@@ -161,7 +156,7 @@ export const ASSESSMENT_QUESTIONS = [
     ]
   },
   {
-    id: 7,
+    id: 9,
     category: 'Strategic Vision',
     question: 'How well-defined is your organization\'s AI strategy?',
     description: 'This evaluates how clearly your organization has articulated its AI vision and roadmap for implementation.',
@@ -171,17 +166,19 @@ export const ASSESSMENT_QUESTIONS = [
       { value: 3, text: 'Formal AI strategy in development' },
       { value: 4, text: 'Comprehensive AI strategy aligned with business goals' },
       { value: 5, text: 'Mature AI strategy fully integrated with business strategy' }
-    ],
-    subQuestions: [
-      {
-        id: '7a',
-        question: 'How clearly has your organization identified priority use cases for AI?',
-        options: [
-          { value: 1, text: 'No systematic identification of AI use cases' },
-          { value: 3, text: 'Some prioritization but not comprehensively evaluated' },
-          { value: 5, text: 'Structured process with clear criteria for prioritizing AI initiatives' }
-        ]
-      }
+    ]
+  },
+  {
+    id: 10,
+    category: 'Budget and Investment',
+    question: 'How would you characterize your organization\'s investment in AI?',
+    description: 'This assesses the financial resources dedicated to AI initiatives and the approach to ROI.',
+    options: [
+      { value: 1, text: 'Minimal or no investment in AI' },
+      { value: 2, text: 'Limited investment in isolated projects' },
+      { value: 3, text: 'Moderate investment with formal budget allocations' },
+      { value: 4, text: 'Significant investment aligned with priorities' },
+      { value: 5, text: 'Comprehensive, long-term investment strategy for AI' }
     ]
   }
 ];

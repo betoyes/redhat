@@ -106,8 +106,12 @@ export default function Assessment() {
       [`q${questionId}`]: value
     });
     
-    // Show sub-questions when the user selects an option
-    if (currentQuestionData.subQuestions && currentQuestionData.subQuestions.length > 0) {
+    // Show sub-questions when the user selects an option and subQuestions exist
+    const hasSubQuestions = 'subQuestions' in currentQuestionData && 
+                           currentQuestionData.subQuestions && 
+                           currentQuestionData.subQuestions.length > 0;
+    
+    if (hasSubQuestions) {
       setShowSubQuestions(true);
     }
   };
@@ -203,7 +207,7 @@ export default function Assessment() {
         <div className="flex justify-center items-center h-[70vh]">
           <LoadingIndicators
             title="Preparing Industry-Specific Questions"
-            message="We're customizing your assessment for your industry. This process typically takes 15-20 seconds to create a personalized question set..."
+            message="We're customizing your assessment for your industry. Please wait a moment..."
             size="lg"
             type="brain"
             showQuote={true}
@@ -271,8 +275,11 @@ export default function Assessment() {
                   ))}
                 </RadioGroup>
                 
-                {/* Sub-questions section */}
-                {currentQuestionData.subQuestions && currentQuestionData.subQuestions.length > 0 && answers[`q${currentQuestionData.id}`] && (
+                {/* Sub-questions section - only render if they exist */}
+                {('subQuestions' in currentQuestionData) && 
+                 currentQuestionData.subQuestions && 
+                 currentQuestionData.subQuestions.length > 0 && 
+                 answers[`q${currentQuestionData.id}`] && (
                   <div className="mt-8">
                     <Separator className="my-4" />
                     <h4 className="text-md font-medium mb-4 text-neutral-800">Detailed Follow-up Questions</h4>
@@ -281,7 +288,7 @@ export default function Assessment() {
                     </p>
                     
                     <div className="space-y-8">
-                      {currentQuestionData.subQuestions.map((subQ, index) => (
+                      {currentQuestionData.subQuestions.map((subQ: any, index: number) => (
                         <div key={`sub-${index}`} className="bg-neutral-50 p-4 rounded-md border border-neutral-200">
                           <p className="mb-4 text-neutral-800 font-medium">{subQ.question}</p>
                           <RadioGroup 
@@ -289,7 +296,7 @@ export default function Assessment() {
                             onValueChange={(value) => handleSubQuestionSelect(subQ.id, parseInt(value))}
                             className="space-y-2"
                           >
-                            {subQ.options.map((option, optIndex) => (
+                            {subQ.options.map((option: any, optIndex: number) => (
                               <div key={optIndex} className="flex items-center p-2 border border-neutral-200 bg-white rounded-md cursor-pointer hover:bg-neutral-50 transition">
                                 <RadioGroupItem id={`sub-option-${subQ.id}-${optIndex}`} value={option.value.toString()} className="h-4 w-4 text-primary" />
                                 <Label htmlFor={`sub-option-${subQ.id}-${optIndex}`} className="ml-3 text-neutral-700 cursor-pointer text-sm">{option.text}</Label>

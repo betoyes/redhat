@@ -1,0 +1,54 @@
+🔍 Estratégia e Governança
+Sua empresa possui uma estratégia formalizada para o uso de IA?
+
+Há um orçamento específico destinado a iniciativas de IA?
+
+Existe uma área ou comitê responsável pela governança da IA?
+
+A liderança da empresa entende e apoia o uso estratégico de IA?
+
+As iniciativas de IA estão alinhadas com os objetivos de negócio?
+
+🧠 Capacitação e Cultura
+Os colaboradores recebem treinamentos regulares sobre IA e ciência de dados?
+
+A empresa promove uma cultura de inovação baseada em dados e IA?
+
+Existem programas de atração e retenção de talentos especializados em IA?
+
+A área de negócios tem entendimento básico sobre as capacidades e limitações da IA?
+
+Existe incentivo à colaboração entre áreas técnicas e de negócios em projetos de IA?
+
+📊 Dados e Infraestrutura
+A empresa possui uma estratégia clara de gestão e governança de dados?
+
+Os dados utilizados para treinar modelos de IA são de alta qualidade, atualizados e acessíveis?
+
+Existe uma infraestrutura robusta para processamento de dados em tempo real?
+
+A empresa utiliza data lakes, data warehouses ou soluções em nuvem para armazenar dados?
+
+Os dados são devidamente classificados e protegidos conforme LGPD e demais regulamentações?
+
+🤖 Implementação de IA
+Sua empresa já possui soluções de IA em produção (ex.: chatbots, scoring de crédito, detecção de fraude)?
+
+Qual o percentual de processos automatizados com uso de IA?
+
+As soluções de IA são monitoradas e atualizadas regularmente?
+
+Existem mecanismos para explicar e justificar decisões tomadas por IA (IA explicável)?
+
+A IA está integrada a sistemas críticos do banco (CRM, core bancário, canais digitais)?
+
+📈 Impacto e Resultados
+Há indicadores definidos para medir o impacto da IA nos negócios?
+
+Os projetos de IA geraram redução de custos ou aumento de receita?
+
+Existe histórico de projetos-piloto bem-sucedidos sendo escalados para toda a organização?
+
+A empresa já utiliza IA para personalizar a experiência do cliente?
+
+A IA tem sido utilizada para identificar novas oportunidades de negócio ou riscos emergentes?

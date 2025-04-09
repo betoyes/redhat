@@ -816,13 +816,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
               try {
                 const parsedResult = JSON.parse(jsonContent);
                 if (parsedResult.questions && Array.isArray(parsedResult.questions) && parsedResult.questions.length > 0) {
-                  // Ensure we have exactly 7 questions
-                  if (parsedResult.questions.length > 7) {
-                    // If we have more than 7, take the first 7
-                    industrySpecificQuestions = parsedResult.questions.slice(0, 7);
-                  } else if (parsedResult.questions.length < 7) {
-                    // If we have less than 7, use the available ones and fill the rest from fallback
-                    const additionalNeeded = 7 - parsedResult.questions.length;
+                  // Ensure we have exactly 10 questions
+                  if (parsedResult.questions.length > 10) {
+                    // If we have more than 10, take the first 10
+                    industrySpecificQuestions = parsedResult.questions.slice(0, 10);
+                  } else if (parsedResult.questions.length < 10) {
+                    // If we have less than 10, use the available ones and fill the rest from fallback
+                    const additionalNeeded = 10 - parsedResult.questions.length;
                     const additionalQuestions = ASSESSMENT_QUESTIONS.slice(0, additionalNeeded).map((q, idx) => {
                       return {
                         ...q,
@@ -832,7 +832,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     });
                     industrySpecificQuestions = [...parsedResult.questions, ...additionalQuestions];
                   } else {
-                    // Exactly 7 questions
+                    // Exactly 10 questions
                     industrySpecificQuestions = parsedResult.questions;
                   }
                 }
@@ -863,7 +863,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error("Error generating industry questions:", error);
           
-          // Fallback to exactly 7 questions in case of any errors
+          // Fallback to exactly 10 questions in case of any errors
           const defaultQuestions = [
             {
               id: 1,
@@ -878,6 +878,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             },
             {
               id: 2,
+              category: 'Data Quality',
+              question: 'How would you rate the quality and accessibility of your data?',
+              description: 'This evaluates how clean and accessible your data is for AI.',
+              options: [
+                { value: 1, text: 'Poor data quality' },
+                { value: 3, text: 'Moderate data quality' },
+                { value: 5, text: 'Excellent data quality' }
+              ]
+            },
+            {
+              id: 3,
               category: 'Technical Expertise',
               question: 'How would you rate your organization\'s technical AI expertise?',
               description: 'This evaluates the availability of technical talent for AI solutions.',
@@ -888,7 +899,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               ]
             },
             {
-              id: 3,
+              id: 4,
               category: 'Organizational Culture',
               question: `How would you describe your ${industry} organization's culture regarding AI adoption?`,
               description: 'This evaluates your organizational readiness to embrace AI.',
@@ -899,7 +910,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               ]
             },
             {
-              id: 4,
+              id: 5,
               category: `Industry Knowledge`,
               question: `What is your team's level of knowledge about AI in the ${industry} sector?`,
               description: 'This assesses your team\'s understanding of industry AI applications.',
@@ -907,17 +918,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 { value: 1, text: 'Limited industry AI knowledge' },
                 { value: 3, text: 'Some understanding of applications' },
                 { value: 5, text: 'Deep industry AI expertise' }
-              ]
-            },
-            {
-              id: 5,
-              category: 'Data Quality',
-              question: 'How would you rate the quality and accessibility of your data?',
-              description: 'This evaluates how clean and accessible your data is for AI.',
-              options: [
-                { value: 1, text: 'Poor data quality' },
-                { value: 3, text: 'Moderate data quality' },
-                { value: 5, text: 'Excellent data quality' }
               ]
             },
             {
@@ -933,6 +933,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             },
             {
               id: 7,
+              category: 'Ethics and Compliance',
+              question: 'How does your organization address AI ethics and regulatory compliance?',
+              description: 'This evaluates your approach to ethical AI use and compliance with regulations.',
+              options: [
+                { value: 1, text: 'No ethics framework' },
+                { value: 3, text: 'Basic ethics considerations' },
+                { value: 5, text: 'Comprehensive ethics guidelines' }
+              ]
+            },
+            {
+              id: 8,
               category: 'Leadership Support',
               question: 'How would you characterize executive support for AI?',
               description: 'This evaluates leadership commitment to AI initiatives.',
@@ -940,6 +951,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 { value: 1, text: 'Limited leadership support' },
                 { value: 3, text: 'Moderate executive interest' },
                 { value: 5, text: 'Strong leadership commitment' }
+              ]
+            },
+            {
+              id: 9,
+              category: 'Strategic Vision',
+              question: `How well-defined is your ${industry} organization's AI strategy?`,
+              description: 'This evaluates the clarity of your strategic direction for AI implementation.',
+              options: [
+                { value: 1, text: 'No defined AI strategy' },
+                { value: 3, text: 'Developing AI strategy' },
+                { value: 5, text: 'Comprehensive AI strategy' }
+              ]
+            },
+            {
+              id: 10,
+              category: 'Budget and Investment',
+              question: 'What level of financial investment has your organization made in AI?',
+              description: 'This assesses the resources allocated to AI initiatives.',
+              options: [
+                { value: 1, text: 'Minimal or no investment' },
+                { value: 3, text: 'Moderate investment' },
+                { value: 5, text: 'Significant strategic investment' }
               ]
             }
           ];
