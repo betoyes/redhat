@@ -758,20 +758,49 @@ export default function Results() {
                       This helps us personalize recommendations and connect you with relevant resources.
                     </p>
                     
-                    <div className="mt-4 text-center">
-                      <Button 
-                        onClick={handleDownloadReport}
-                        className={`px-6 py-3 inline-flex items-center ${!canDownload ? 'opacity-50 cursor-not-allowed' : ''}`}
-                        disabled={!canDownload}
-                      >
-                        <Download className="h-5 w-5 mr-2" />
-                        Download Complete Report
-                      </Button>
-                      {!canDownload && (
-                        <p className="mt-2 text-sm text-neutral-500">
-                          Please verify your LinkedIn profile to enable downloads
-                        </p>
-                      )}
+                    <div className="mt-4 space-y-4">
+                      <div>
+                        <Label htmlFor="linkedin-url-tab" className="block text-sm font-medium text-neutral-700 mb-1">
+                          LinkedIn URL
+                        </Label>
+                        <div className="flex">
+                          <Input 
+                            id="linkedin-url-tab" 
+                            type="url" 
+                            value={linkedinUrl}
+                            onChange={(e) => setLinkedinUrl(e.target.value)}
+                            className="flex-1 mr-2" 
+                            placeholder="https://www.linkedin.com/in/your-profile"
+                            disabled={canDownload || isSubmittingLinkedin}
+                          />
+                          <Button 
+                            onClick={handleSubmitLinkedin}
+                            disabled={canDownload || isSubmittingLinkedin || !linkedinUrl.trim()}
+                            className="whitespace-nowrap"
+                          >
+                            {isSubmittingLinkedin ? "Verifying..." : canDownload ? "Verified" : "Verify Profile"}
+                          </Button>
+                        </div>
+                        {linkedinError && (
+                          <div className="mt-2 text-sm text-red-600">{linkedinError}</div>
+                        )}
+                      </div>
+                      
+                      <div className="mt-8 text-center">
+                        <Button 
+                          onClick={handleDownloadReport}
+                          className={`px-6 py-3 inline-flex items-center ${!canDownload ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          disabled={!canDownload}
+                        >
+                          <Download className="h-5 w-5 mr-2" />
+                          Download Complete Report
+                        </Button>
+                        {!canDownload && (
+                          <p className="mt-2 text-sm text-neutral-500">
+                            Please verify your LinkedIn profile to enable downloads
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </TabsContent>
