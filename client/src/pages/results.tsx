@@ -53,8 +53,11 @@ export default function Results() {
   // Get assessment results from API
   const { data, isLoading, error } = useQuery<AssessmentResponse>({
     queryKey: [`/api/assessment/${assessmentData.email}`],
-    enabled: !!assessmentData.email
-  });
+    enabled: !!assessmentData.email,
+    retry: 2,
+    retryDelay: 1000,
+    onError: (err: Error) => console.error("Error fetching assessment:", err)
+  } as any);
 
   // Check if LinkedIn URL is already provided
   useEffect(() => {

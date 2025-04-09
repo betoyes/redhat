@@ -62,16 +62,30 @@ export async function submitAssessment(email: string, industry: string, answers:
 
 export async function getAssessment(email: string) {
   try {
+    console.log('Fetching assessment for email:', email);
+    
     const response = await fetch(`/api/assessment/${encodeURIComponent(email)}`, {
       credentials: 'include'
     });
     
     if (!response.ok) {
       const errorData = await response.json();
+      console.error('Assessment fetch error response:', errorData);
       throw new Error(errorData.error || 'Failed to fetch assessment results');
     }
     
     const data = await response.json();
+    console.log('Assessment data received:', data);
+    
+    // Ensure the recommendations object is properly formatted if needed
+    if (data.success && data.assessment && typeof data.assessment.recommendations === 'string') {
+      try {
+        data.assessment.recommendations = JSON.parse(data.assessment.recommendations);
+      } catch (parseError) {
+        console.error('Error parsing recommendations JSON:', parseError);
+      }
+    }
+    
     return data;
   } catch (error) {
     console.error('Assessment fetch error:', error);

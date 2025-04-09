@@ -140,7 +140,7 @@ export default function Assessment() {
                 <p className="mb-6 text-neutral-700">{currentQuestionData.question}</p>
                 
                 <RadioGroup 
-                  value={answers[`q${currentQuestionData.id}`]?.toString()}
+                  value={answers[`q${currentQuestionData.id}`] !== undefined ? answers[`q${currentQuestionData.id}`].toString() : undefined}
                   onValueChange={(value) => handleOptionSelect(currentQuestionData.id, parseInt(value))}
                   className="space-y-3"
                 >

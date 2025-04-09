@@ -424,9 +424,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ success: false, error: "Assessment not found" });
       }
       
+      // Make sure recommendations is properly formatted
+      const formattedAssessment = {
+        ...assessment,
+        // Ensure recommendations field is properly parsed if it's stored as a string
+        recommendations: typeof assessment.recommendations === 'string' 
+          ? JSON.parse(assessment.recommendations) 
+          : assessment.recommendations
+      };
+      
       res.json({
         success: true,
-        assessment
+        assessment: formattedAssessment
       });
       
     } catch (error) {
