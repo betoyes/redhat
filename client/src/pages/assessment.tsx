@@ -203,7 +203,7 @@ export default function Assessment() {
         <div className="flex justify-center items-center h-[70vh]">
           <LoadingIndicators
             title="Preparing Industry-Specific Questions"
-            message="We're customizing your assessment for your industry..."
+            message="We're customizing your assessment for your industry. This process typically takes 15-20 seconds to create a personalized question set..."
             size="lg"
             type="brain"
           />

@@ -546,6 +546,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', `attachment; filename=AI_Readiness_Assessment_${assessment.industry}_${Date.now()}.pdf`);
         res.setHeader('Content-Length', pdfBuffer.length);
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
         
         // Send the PDF buffer
         res.send(pdfBuffer);
@@ -791,7 +794,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
               try {
                 const parsedResult = JSON.parse(jsonContent);
                 if (parsedResult.questions && Array.isArray(parsedResult.questions) && parsedResult.questions.length > 0) {
-                  industrySpecificQuestions = parsedResult.questions;
+                  // Ensure we have exactly 10 questions
+                  if (parsedResult.questions.length > 10) {
+                    // If we have more than 10, take the first 10
+                    industrySpecificQuestions = parsedResult.questions.slice(0, 10);
+                  } else if (parsedResult.questions.length < 10) {
+                    // If we have less than 10, use the available ones and fill the rest from fallback
+                    const additionalNeeded = 10 - parsedResult.questions.length;
+                    const additionalQuestions = ASSESSMENT_QUESTIONS.slice(0, additionalNeeded).map((q, idx) => {
+                      return {
+                        ...q,
+                        id: parsedResult.questions.length + idx + 1,
+                        question: q.question.replace(/organization|company/gi, `${industry} organization`)
+                      };
+                    });
+                    industrySpecificQuestions = [...parsedResult.questions, ...additionalQuestions];
+                  } else {
+                    // Exactly 10 questions
+                    industrySpecificQuestions = parsedResult.questions;
+                  }
                 }
               } catch (jsonError) {
                 console.error("Error parsing Gemini response as JSON:", jsonError);
@@ -820,7 +841,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } catch (error) {
           console.error("Error generating industry questions:", error);
           
-          // Fallback to simple 10-question set in case of any errors
+          // Fallback to exactly 10 questions in case of any errors
           const defaultQuestions = [
             {
               id: 1,

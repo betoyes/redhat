@@ -510,13 +510,31 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
                .text(`Potential Improvement: ${metric.potentialImprovement}`)
                .moveDown(0.4);
                
-            // Add industry references if available
+            // Add industry references with clickable links if available
             if (metric.industryReference) {
-              doc.fontSize(11)
-                 .font('Helvetica-Oblique')
-                 .fillColor(colors.secondary)
-                 .text(`Industry Research: ${metric.industryReference}`)
-                 .moveDown(0.3);
+              const refText = `Industry Research: ${metric.industryReference}`;
+              // Extract URL pattern from the text if it exists
+              const urlMatch = metric.industryReference.match(/(https?:\/\/[^\s]+)/g);
+              if (urlMatch && urlMatch.length > 0) {
+                const url = urlMatch[0];
+                const displayText = metric.industryReference.replace(url, '').trim();
+                doc.fontSize(11)
+                   .font('Helvetica-Oblique')
+                   .fillColor(colors.secondary)
+                   .text('Industry Research: ', { continued: true })
+                   .fillColor('#0000FF') // Blue for hyperlinks
+                   .text(displayText, { 
+                     link: url,
+                     underline: true
+                   })
+                   .moveDown(0.3);
+              } else {
+                doc.fontSize(11)
+                   .font('Helvetica-Oblique')
+                   .fillColor(colors.secondary)
+                   .text(refText)
+                   .moveDown(0.3);
+              }
             }
             
             // Add KPIs for measurement if available
