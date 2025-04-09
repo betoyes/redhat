@@ -175,16 +175,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
           - description: A 1-2 sentence description of the recommendation
           - detail: Implementation details for the recommendation
           
-          ALWAYS INCLUDE A DETAILED ACTION PLAN with SHORT TERM (3-6 months) and MEDIUM TERM (6-12 months) actions.
-          Each action in the action plan must include:
-          - action: The specific action to take
-          - details: Detailed steps for implementation
-          - timeline: Expected timeline for completion
-          - expectedOutcome: The expected outcome of this action
-          - caseStudy: A relevant case study with company name, industry, outcome, and ROI
-          - detail: Additional implementation details (1-2 sentences)
+          THE MOST IMPORTANT PART: YOU MUST ALWAYS INCLUDE A COMPREHENSIVE DETAILED ACTION PLAN with the following components:
           
-          Return the response as a valid JSON array of 3 recommendation objects, without any additional text. The response must be parseable JSON.`;
+          1. SHORT TERM ACTIONS (3-6 months):
+          At least 3 specific actions, each containing:
+          - action: The specific action to take
+          - details: Comprehensive steps for implementation (at least 2 sentences)
+          - timeline: Expected timeline for completion
+          - expectedOutcome: The specific measurable outcome of this action
+          - caseStudy: A relevant case study with company name, industry, specific outcome metrics, and ROI with dollar amounts when possible
+          
+          2. MEDIUM TERM ACTIONS (6-12 months):
+          At least 3 specific actions with the same detailed structure as short-term actions
+          
+          3. POTENTIAL ROI IMPACT:
+          - A summary of potential ROI
+          - At least 4 specific metrics with descriptions, potential improvement percentages, industry references, and measurement KPIs
+          
+          4. KEY METRICS TO TRACK IMPLEMENTATION:
+          Specific KPIs for each category (Technology, People, Process, Strategy)
+          
+          Return the response as a valid JSON array of 3 recommendation objects with all the above components. The response must be parseable JSON with no explanatory text.`;
           
           // Generate content with Gemini
           const result = await model.generateContent(prompt);
