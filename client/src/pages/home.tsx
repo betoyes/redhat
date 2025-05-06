@@ -1,11 +1,12 @@
 import { useState, useContext } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { AssessmentContext } from "@/contexts/AssessmentContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import ProgressTracker from "@/components/progress-tracker";
 import { AILoadingOverlay } from "@/components/loading-indicators";
 
@@ -19,6 +20,8 @@ const steps = [
 export default function Home() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [termsError, setTermsError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
@@ -27,9 +30,15 @@ export default function Home() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setTermsError("");
 
     if (!email) {
       setError("Email is required");
+      return;
+    }
+
+    if (!acceptTerms) {
+      setTermsError("You must accept the privacy terms to continue");
       return;
     }
 
@@ -135,6 +144,32 @@ export default function Home() {
                 <p className="mt-2 text-xs text-neutral-500">
                   Enter your email address to begin the assessment.
                 </p>
+              </div>
+
+              <div className="flex items-start space-x-2">
+                <Checkbox 
+                  id="terms" 
+                  checked={acceptTerms}
+                  onCheckedChange={(checked) => setAcceptTerms(checked as boolean)}
+                />
+                <div className="grid gap-1.5 leading-none">
+                  <label
+                    htmlFor="terms"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    Accept Privacy Terms
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    I agree to the{" "}
+                    <Link to="/privacy-terms" className="text-primary hover:underline">
+                      privacy policy & terms
+                    </Link>{" "}
+                    and consent to the collection and processing of my data.
+                  </p>
+                  {termsError && (
+                    <div className="text-sm text-red-600">{termsError}</div>
+                  )}
+                </div>
               </div>
 
               <div className="pt-2">

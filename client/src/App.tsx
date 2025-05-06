@@ -10,6 +10,7 @@ import Industry from "@/pages/industry";
 import Assessment from "@/pages/assessment";
 import Results from "@/pages/results";
 import NotFound from "@/pages/not-found";
+import PrivacyTerms from "@/pages/privacy-terms";
 
 // Components
 import Header from "@/components/header";
@@ -41,6 +42,7 @@ function AppContent() {
           <Route path="/industry" component={Industry} />
           <Route path="/assessment" component={Assessment} />
           <Route path="/results" component={Results} />
+          <Route path="/privacy-terms" component={PrivacyTerms} />
           <Route component={NotFound} />
         </Switch>
       </main>
