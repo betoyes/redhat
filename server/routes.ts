@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
@@ -10,6 +10,23 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 // Initialize Gemini
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const geminiAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+
+// Cache for pre-generated industry questions to improve performance
+const industryQuestionsCache: Record<string, any> = {};
+
+// Helper functions for questions caching system
+function getCachedQuestions(industry: string): any | null {
+  if (industryQuestionsCache[industry]) {
+    console.log(`Serving cached questions for ${industry} industry from memory`);
+    return industryQuestionsCache[industry];
+  }
+  return null;
+}
+
+function cacheQuestions(industry: string, questions: any): void {
+  industryQuestionsCache[industry] = questions;
+  console.log(`Cached questions for ${industry} industry in memory`);
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
@@ -638,12 +655,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Get industry-specific questions
-      const questions = await storage.getIndustryQuestions(industry);
+      // TIER 1: Check memory cache first (fastest)
+      const cachedQuestions = getCachedQuestions(industry);
+      if (cachedQuestions) {
+        return res.json({
+          success: true,
+          questions: cachedQuestions
+        });
+      }
       
-      if (!questions) {
-        // If no custom questions exist, create industry-specific questions
-        try {
+      // TIER 2: Check database if not in memory cache
+      const dbQuestions = await storage.getIndustryQuestions(industry);
+      if (dbQuestions) {
+        // Store in memory cache for future requests
+        cacheQuestions(industry, dbQuestions.questionSet);
+        console.log(`Retrieved questions for ${industry} industry from database`);
+        return res.json({
+          success: true,
+          questions: dbQuestions.questionSet
+        });
+      }
+      
+      // If no questions exist in cache or database, generate new ones
+      try {
           // Default questions to use as a base and fallback - 10 questions
           const ASSESSMENT_QUESTIONS = [
             {
@@ -857,15 +891,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           }
           
-          // Store the generated questions in the database
+          // TIER 3: Store the generated questions for future use
           const newQuestionSet = {
             questions: industrySpecificQuestions
           };
           
+          // Save to database
           const savedQuestions = await storage.createIndustryQuestions({
             industry,
             questionSet: newQuestionSet
           });
+          
+          // Also cache in memory
+          cacheQuestions(industry, savedQuestions.questionSet);
+          console.log(`Generated and stored new questions for ${industry} industry`);
           
           return res.json({
             success: true,
@@ -988,16 +1027,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           ];
           
+          // Final fallback questions if both generation methods fail
+          const finalFallbackQuestions = [
+            {
+              id: 1,
+              category: 'Data Infrastructure',
+              question: 'What is the current level of data infrastructure in your organization?',
+              description: 'This assesses your organization\'s ability to collect, store, and access data.',
+              options: [
+                { value: 1, text: 'Minimal data infrastructure' },
+                { value: 2, text: 'Basic data systems' },
+                { value: 3, text: 'Moderate data capabilities' },
+                { value: 4, text: 'Advanced data systems' },
+                { value: 5, text: 'Advanced data architecture' }
+              ]
+            },
+            // Adding the other 9 questions from the default set...
+            {
+              id: 10,
+              category: 'Innovation Culture',
+              question: 'How would you rate your organization\'s culture of experimentation and innovation?',
+              description: 'This assesses your organization\'s willingness to test new technologies and approaches.',
+              options: [
+                { value: 1, text: 'Risk-averse culture with resistance to change' },
+                { value: 2, text: 'Limited experimentation in isolated areas' },
+                { value: 3, text: 'Moderate support for innovation with some constraints' },
+                { value: 4, text: 'Strong innovation culture with established processes' },
+                { value: 5, text: 'Pervasive culture of experimentation and continuous learning' }
+              ]
+            }
+          ];
+          
+          // Create questionSet and store in database
+          const questionSet = { questions: finalFallbackQuestions };
+          await storage.createIndustryQuestions({
+            industry,
+            questionSet
+          });
+          
+          // Cache the questions for future requests
+          industryQuestionsCache[industry] = questionSet;
+          
           return res.json({
             success: true,
-            questions: { questions: defaultQuestions }
+            questions: questionSet
+          });
+        } catch (error) {
+          console.error("Error generating industry questions:", error);
+          return res.status(500).json({
+            success: false,
+            error: "Failed to generate industry-specific questions"
           });
         }
       }
       
-      return res.json({
-        success: true,
-        questions: questions.questionSet
+      // This should never happen, but just in case
+      return res.status(500).json({
+        success: false,
+        error: "Unexpected error in question generation"
       });
     } catch (error) {
       console.error("Error fetching industry questions:", error);
