@@ -232,7 +232,7 @@ export class SupabaseStorage implements IStorage {
         const { data, error } = await supabase
           .from('industry_questions')
           .update({
-            questions: questionsData.questions,
+            questionSet: questionsData.questionSet, // This matches the schema field
             updatedAt: new Date().toISOString()
           })
           .eq('industry', questionsData.industry)
@@ -273,7 +273,7 @@ export class SupabaseStorage implements IStorage {
       const { data, error } = await supabase
         .from('industry_questions')
         .update({ 
-          questions: questionSet,
+          questionSet: questionSet,
           updatedAt: new Date().toISOString() 
         })
         .eq('industry', industry)

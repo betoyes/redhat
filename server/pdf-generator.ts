@@ -33,10 +33,16 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       };
       
       // Define available fonts - only use standard fonts
-      const fonts = {
-        normal: fonts.normal,
-        bold: fonts.bold,
-        italic: fonts.normal  // Use regular Helvetica for italic text
+      interface FontSet {
+        normal: string;
+        bold: string;
+        italic: string;
+      }
+      
+      const fonts: FontSet = {
+        normal: 'Helvetica',
+        bold: 'Helvetica-Bold', 
+        italic: 'Helvetica'  // Use regular Helvetica for italic text
       };
 
       // Title page
