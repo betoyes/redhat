@@ -31,6 +31,13 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         process: '#3a0ca3',
         strategy: '#7209b7'
       };
+      
+      // Define available fonts - only use standard fonts
+      const fonts = {
+        normal: fonts.normal,
+        bold: fonts.bold,
+        italic: fonts.normal  // Use regular Helvetica for italic text
+      };
 
       // Title page
       const logoPath = path.join(process.cwd(), 'assets/logo.png');
@@ -41,12 +48,12 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       }
 
       doc.fontSize(24)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .text('AI Readiness Assessment Report', { align: 'center' })
          .moveDown(0.5);
 
       doc.fontSize(16)
-         .font('Helvetica')
+         .font(fonts.normal)
          .fillColor(colors.dark)
          .text(`Industry: ${assessment.industry}`, { align: 'center' })
          .moveDown(0.2);
@@ -74,14 +81,14 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
       // Overall score
       doc.fontSize(18)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.primary)
          .text('Overall AI Readiness Score', { align: 'center' })
          .moveDown(0.5);
 
       const scoreText = `${recommendations.overallScore}/100`;
       doc.fontSize(42)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(getScoreColor(recommendations.overallScore))
          .text(scoreText, { align: 'center' })
          .moveDown(1);
@@ -99,7 +106,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       }
 
       doc.fontSize(14)
-         .font('Helvetica')
+         .font(fonts.normal)
          .fillColor(colors.dark)
          .text(scoreInterpretation, { align: 'center' })
          .moveDown(2);
@@ -107,13 +114,13 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Table of contents
       doc.addPage();
       doc.fontSize(20)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.dark)
          .text('Table of Contents', { align: 'center' })
          .moveDown(1);
 
       doc.fontSize(12)
-         .font('Helvetica')
+         .font(fonts.normal)
          .text('1. Executive Summary')
          .moveDown(0.5);
       
@@ -138,13 +145,13 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Executive Summary
       doc.addPage();
       doc.fontSize(20)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.primary)
          .text('1. Executive Summary')
          .moveDown(1);
 
       doc.fontSize(12)
-         .font('Helvetica')
+         .font(fonts.normal)
          .fillColor(colors.dark)
          .text(`This report provides a comprehensive assessment of your organization's AI readiness based on a structured evaluation across four key dimensions: Technology, People, Process, and Strategy. Your organization achieved an overall readiness score of ${recommendations.overallScore}/100.`)
          .moveDown(1);
@@ -161,13 +168,13 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Assessment Results - Quadrant Scores
       doc.addPage();
       doc.fontSize(20)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.primary)
          .text('2. Assessment Results')
          .moveDown(1);
 
       doc.fontSize(16)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .text('Quadrant Scores')
          .moveDown(0.5);
 
@@ -191,7 +198,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         
         // Label
         doc.fontSize(12)
-           .font('Helvetica-Bold')
+           .font(fonts.bold)
            .fillColor(colors.dark)
            .text(item.label, 50, currentY, { width: 150 });
         
@@ -207,7 +214,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         
         // Score text
         doc.fontSize(12)
-           .font('Helvetica-Bold')
+           .font(fonts.bold)
            .fillColor(colors.light)
            .text(`${score}%`, 200 + (barWidth * score) / 100 - 40, currentY + barHeight / 2 - 6, {
               width: 35,
@@ -221,13 +228,13 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
       // Interpretation of scores
       doc.fontSize(14)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.dark)
          .text('Interpretation')
          .moveDown(0.5);
 
       doc.fontSize(12)
-         .font('Helvetica')
+         .font(fonts.normal)
          .text('This assessment evaluates your organization across four key dimensions of AI readiness:')
          .moveDown(0.5);
 
@@ -242,7 +249,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Strengths & Areas for Improvement
       doc.addPage();
       doc.fontSize(20)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.primary)
          .text('3. Strengths & Areas for Improvement')
          .moveDown(1);
@@ -254,7 +261,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
          .moveDown(0.5);
 
       doc.fontSize(12)
-         .font('Helvetica')
+         .font(fonts.normal)
          .fillColor(colors.dark)
          .text('Your organization demonstrates particular strength in the following areas:')
          .moveDown(0.5);
@@ -274,13 +281,13 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
       // Areas for Improvement
       doc.fontSize(16)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.warning)
          .text('Areas for Improvement')
          .moveDown(0.5);
 
       doc.fontSize(12)
-         .font('Helvetica')
+         .font(fonts.normal)
          .fillColor(colors.dark)
          .text('Your organization should focus on improving these areas:')
          .moveDown(0.5);
@@ -299,13 +306,13 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Specific Recommendations
       doc.addPage();
       doc.fontSize(20)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.primary)
          .text('4. Specific Recommendations')
          .moveDown(1);
 
       doc.fontSize(12)
-         .font('Helvetica')
+         .font(fonts.normal)
          .fillColor(colors.dark)
          .text('Based on your assessment results, we recommend the following strategic initiatives:')
          .moveDown(1);
@@ -314,14 +321,14 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         recommendations.specificRecommendations.forEach((rec: any, index: number) => {
           // Recommendation title
           doc.fontSize(14)
-             .font('Helvetica-Bold')
+             .font(fonts.bold)
              .fillColor(colors.primary)
              .text(`${index + 1}. ${rec.title}`)
              .moveDown(0.5);
           
           // Description
           doc.fontSize(12)
-             .font('Helvetica')
+             .font(fonts.normal)
              .fillColor(colors.dark)
              .text(rec.description)
              .moveDown(0.5);
@@ -329,7 +336,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
           // Implementation details
           if (rec.detail) {
             doc.fontSize(12)
-               .font('Helvetica-Oblique')
+               .font(fonts.italic)
                .text(`Implementation: ${rec.detail}`)
                .moveDown(1);
           }
@@ -342,7 +349,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Action Plan
       doc.addPage();
       doc.fontSize(20)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.primary)
          .text('5. Action Plan')
          .moveDown(1);
@@ -357,14 +364,14 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         recommendations.actionPlan.shortTerm.forEach((action: any, index: number) => {
           // Action title
           doc.fontSize(14)
-             .font('Helvetica-Bold')
+             .font(fonts.bold)
              .fillColor(colors.dark)
              .text(`${index + 1}. ${action.action}`)
              .moveDown(0.3);
           
           // Details
           doc.fontSize(12)
-             .font('Helvetica')
+             .font(fonts.normal)
              .text(action.details)
              .moveDown(0.3);
           
@@ -379,7 +386,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
           // Case study if available
           if (action.caseStudy) {
             doc.fontSize(12)
-               .font('Helvetica-Oblique')
+               .font(fonts.italic)
                .fillColor(colors.secondary)
                .text('Case Reference:')
                .moveDown(0.2);
@@ -396,7 +403,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         // Fallback to legacy format
         recommendations.shortTermActions.forEach((action: string, index: number) => {
           doc.fontSize(12)
-             .font('Helvetica')
+             .font(fonts.normal)
              .text(`${index + 1}. ${action}`)
              .moveDown(0.5);
         });
@@ -409,7 +416,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
       // Medium-term actions
       doc.fontSize(16)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.secondary)
          .text('Medium-term Actions (4-12 months)')
          .moveDown(0.5);
@@ -418,14 +425,14 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         recommendations.actionPlan.mediumTerm.forEach((action: any, index: number) => {
           // Action title
           doc.fontSize(14)
-             .font('Helvetica-Bold')
+             .font(fonts.bold)
              .fillColor(colors.dark)
              .text(`${index + 1}. ${action.action}`)
              .moveDown(0.3);
           
           // Details
           doc.fontSize(12)
-             .font('Helvetica')
+             .font(fonts.normal)
              .text(action.details)
              .moveDown(0.3);
           
@@ -440,7 +447,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
           // Case study if available
           if (action.caseStudy) {
             doc.fontSize(12)
-               .font('Helvetica-Oblique')
+               .font(fonts.italic)
                .fillColor(colors.secondary)
                .text('Case Reference:')
                .moveDown(0.2);
@@ -457,7 +464,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         // Fallback to legacy format
         recommendations.mediumTermActions.forEach((action: string, index: number) => {
           doc.fontSize(12)
-             .font('Helvetica')
+             .font(fonts.normal)
              .text(`${index + 1}. ${action}`)
              .moveDown(0.5);
         });
@@ -469,7 +476,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Expected ROI
       doc.addPage();
       doc.fontSize(20)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.primary)
          .text('6. Expected ROI')
          .moveDown(1);
@@ -477,36 +484,36 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       if (recommendations.roi) {
         // ROI Summary
         doc.fontSize(14)
-           .font('Helvetica-Bold')
+           .font(fonts.bold)
            .fillColor(colors.dark)
            .text('Summary')
            .moveDown(0.5);
 
         doc.fontSize(12)
-           .font('Helvetica')
+           .font(fonts.normal)
            .text(recommendations.roi.summary || 'No ROI summary available.')
            .moveDown(1);
 
         // ROI Metrics
         if (recommendations.roi.metrics && recommendations.roi.metrics.length > 0) {
           doc.fontSize(14)
-             .font('Helvetica-Bold')
+             .font(fonts.bold)
              .text('Key Metrics')
              .moveDown(0.5);
 
           recommendations.roi.metrics.forEach((metric: any, index: number) => {
             doc.fontSize(12)
-               .font('Helvetica-Bold')
+               .font(fonts.bold)
                .text(metric.name)
                .moveDown(0.2);
             
             doc.fontSize(12)
-               .font('Helvetica')
+               .font(fonts.normal)
                .text(metric.description)
                .moveDown(0.2);
             
             doc.fontSize(12)
-               .font('Helvetica-Bold')
+               .font(fonts.bold)
                .text(`Potential Improvement: ${metric.potentialImprovement}`)
                .moveDown(0.4);
                
@@ -519,7 +526,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
                 const url = urlMatch[0];
                 const displayText = metric.industryReference.replace(url, '').trim();
                 doc.fontSize(11)
-                   .font('Helvetica-Oblique')
+                   .font(fonts.italic)
                    .fillColor(colors.secondary)
                    .text('Industry Research: ', { continued: true })
                    .fillColor('#0000FF') // Blue for hyperlinks
@@ -530,7 +537,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
                    .moveDown(0.3);
               } else {
                 doc.fontSize(11)
-                   .font('Helvetica-Oblique')
+                   .font(fonts.italic)
                    .fillColor(colors.secondary)
                    .text(refText)
                    .moveDown(0.3);
@@ -540,7 +547,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
             // Add KPIs for measurement if available
             if (metric.measurementKPIs && metric.measurementKPIs.length > 0) {
               doc.fontSize(11)
-                 .font('Helvetica')
+                 .font(fonts.normal)
                  .fillColor(colors.dark)
                  .text('Measurement KPIs:')
                  .moveDown(0.2);
@@ -557,20 +564,20 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         if (recommendations.roi.implementationKPIs && recommendations.roi.implementationKPIs.length > 0) {
           doc.addPage();
           doc.fontSize(20)
-             .font('Helvetica-Bold')
+             .font(fonts.bold)
              .fillColor(colors.primary)
              .text('7. Implementation KPIs')
              .moveDown(1);
              
           doc.fontSize(14)
-             .font('Helvetica')
+             .font(fonts.normal)
              .fillColor(colors.dark)
              .text('Key Performance Indicators for Measuring AI Adoption Success')
              .moveDown(1);
              
           recommendations.roi.implementationKPIs.forEach((kpiCategory: any) => {
             doc.fontSize(14)
-               .font('Helvetica-Bold')
+               .font(fonts.bold)
                .fillColor(colors.secondary)
                .text(kpiCategory.category)
                .moveDown(0.5);
@@ -582,27 +589,27 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
           });
           
           doc.fontSize(12)
-             .font('Helvetica-Italic')
+             .font(fonts.italic)
              .fillColor(colors.dark)
              .text('Note: These KPIs should be customized to your specific organization\'s goals and industry context. We recommend selecting 3-5 key metrics to focus on initially.')
              .moveDown(1);
         }
       } else {
         doc.fontSize(12)
-           .font('Helvetica')
+           .font(fonts.normal)
            .text('No ROI information was generated for this assessment.')
            .moveDown(1);
       }
 
       // Final note
       doc.fontSize(14)
-         .font('Helvetica-Bold')
+         .font(fonts.bold)
          .fillColor(colors.primary)
          .text('Next Steps')
          .moveDown(0.5);
 
       doc.fontSize(12)
-         .font('Helvetica')
+         .font(fonts.normal)
          .fillColor(colors.dark)
          .text('We recommend reviewing this report with key stakeholders and developing an implementation plan based on the recommendations provided. For further assistance or to discuss these findings in detail, please contact our team.')
          .moveDown(1);
