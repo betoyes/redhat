@@ -18,7 +18,8 @@ const steps = [
 ];
 
 export default function Industry() {
-  const [selectedIndustry, setSelectedIndustry] = useState('');
+  // Set default industry to the first one in the list
+  const [selectedIndustry, setSelectedIndustry] = useState(INDUSTRIES[0].id);
   const [isLoading, setIsLoading] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
