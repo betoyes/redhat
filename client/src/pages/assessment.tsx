@@ -63,19 +63,59 @@ export default function Assessment() {
         if (!response.ok) throw new Error('Failed to fetch questions');
         
         const data = await response.json();
+        let questionSet = [];
+        
         if (data.success && data.questions && data.questions.questions) {
-          setQuestions(data.questions.questions);
-          return data.questions;
+          questionSet = data.questions.questions;
+          setQuestions(questionSet);
         } else {
           // Fallback to default questions
-          setQuestions(ASSESSMENT_QUESTIONS);
-          return { questions: ASSESSMENT_QUESTIONS };
+          questionSet = ASSESSMENT_QUESTIONS;
+          setQuestions(questionSet);
         }
+        
+        // Set default answers for all questions (first option for each question)
+        const defaultAnswers: Record<string, number> = {};
+        questionSet.forEach((q: Question) => {
+          if (q.options && q.options.length > 0) {
+            defaultAnswers[`q${q.id}`] = q.options[0].value;
+          }
+          
+          // Also set default answers for sub-questions if they exist
+          if (q.subQuestions && q.subQuestions.length > 0) {
+            q.subQuestions.forEach(subQ => {
+              if (subQ.options && subQ.options.length > 0) {
+                setSubAnswers(prev => ({
+                  ...prev,
+                  [subQ.id]: subQ.options[0].value
+                }));
+              }
+            });
+          }
+        });
+        
+        // Set the default answers
+        setAnswers(defaultAnswers);
+        
+        return { questions: questionSet };
       } catch (error) {
         console.error('Error fetching questions:', error);
         // Fallback to default questions
-        setQuestions(ASSESSMENT_QUESTIONS);
-        return { questions: ASSESSMENT_QUESTIONS };
+        const questionSet = ASSESSMENT_QUESTIONS;
+        setQuestions(questionSet);
+        
+        // Set default answers for all questions (first option for each question)
+        const defaultAnswers: Record<string, number> = {};
+        questionSet.forEach((q: Question) => {
+          if (q.options && q.options.length > 0) {
+            defaultAnswers[`q${q.id}`] = q.options[0].value;
+          }
+        });
+        
+        // Set the default answers
+        setAnswers(defaultAnswers);
+        
+        return { questions: questionSet };
       }
     },
     enabled: !!assessmentData.industry
