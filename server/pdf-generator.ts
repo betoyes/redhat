@@ -114,25 +114,25 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
       doc.fontSize(12)
          .font('Helvetica')
-         .text('1. Executive Summary', { link: 3 })
+         .text('1. Executive Summary')
          .moveDown(0.5);
       
-      doc.text('2. Assessment Results', { link: 4 })
+      doc.text('2. Assessment Results')
          .moveDown(0.5);
       
-      doc.text('3. Strengths & Areas for Improvement', { link: 5 })
+      doc.text('3. Strengths & Areas for Improvement')
          .moveDown(0.5);
       
-      doc.text('4. Specific Recommendations', { link: 6 })
+      doc.text('4. Specific Recommendations')
          .moveDown(0.5);
       
-      doc.text('5. Action Plan', { link: 7 })
+      doc.text('5. Action Plan')
          .moveDown(0.5);
       
-      doc.text('6. Expected ROI', { link: 9 })
+      doc.text('6. Expected ROI')
          .moveDown(0.5);
          
-      doc.text('7. Implementation KPIs', { link: 10 })
+      doc.text('7. Implementation KPIs')
          .moveDown(0.5);
       
       // Executive Summary

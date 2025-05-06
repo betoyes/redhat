@@ -384,5 +384,25 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Using MemStorage since we're having issues with the database connection
-export const storage = new MemStorage();
+import { SupabaseStorage } from './supabase-storage';
+import { isSupabaseConfigured } from './supabase';
+
+// Create appropriate storage based on configuration
+let storageInstance: IStorage;
+
+// Try to use Supabase storage if environment variables are set
+if (isSupabaseConfigured()) {
+  try {
+    console.log('Using Supabase for data storage');
+    storageInstance = new SupabaseStorage();
+  } catch (error) {
+    console.warn('Failed to initialize Supabase storage:', error);
+    console.log('Falling back to in-memory storage');
+    storageInstance = new MemStorage();
+  }
+} else {
+  console.log('Supabase not configured. Using in-memory storage');
+  storageInstance = new MemStorage();
+}
+
+export const storage = storageInstance;
