@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { 
   Download, Check, ChevronDown, ChevronUp, Linkedin,
   MessageSquareText, BarChart4, LightbulbIcon, Mail
@@ -49,6 +50,7 @@ export default function Results() {
   const [linkedinError, setLinkedinError] = useState<string>("");
   const [isSubmittingLinkedin, setIsSubmittingLinkedin] = useState<boolean>(false);
   const [canDownload, setCanDownload] = useState<boolean>(false);
+  const [joinMailingList, setJoinMailingList] = useState<boolean>(false);
   const [benchmarkData, setBenchmarkData] = useState<any[]>([]);
   const [industryInsights, setIndustryInsights] = useState<{title: string; insights: string[]}>({title: '', insights: []});
   const [isBenchmarkLoading, setIsBenchmarkLoading] = useState<boolean>(false);
@@ -168,14 +170,20 @@ export default function Results() {
       return;
     }
     
+    const mailingListMessage = joinMailingList 
+      ? "You've been added to our mailing list for updates." 
+      : "";
+    
     toast({
       title: "Report Sent",
-      description: `Your assessment report has been sent to ${assessmentData.email}`,
+      description: `Your assessment report has been sent to ${assessmentData.email}. ${mailingListMessage}`,
     });
     
-    // In a real implementation, this would make an API call to send the email
-    // For now, we'll just show a success toast
-    console.log(`Email report to ${assessmentData.email}`);
+    // In a real implementation, this would make an API call to send the email and handle mailing list opt-in
+    console.log(`Email report to ${assessmentData.email}, Mailing list opt-in: ${joinMailingList}`);
+    
+    // If this was a real implementation, we would add this to the API call:
+    // mailingListOptIn: joinMailingList
   };
   
   const handleSubmitLinkedin = async () => {
@@ -715,6 +723,28 @@ export default function Results() {
                   {canDownload && (
                     <div className="mt-2 text-sm text-green-600 flex items-center">
                       <Check className="h-4 w-4 mr-1" /> LinkedIn profile verified
+                    </div>
+                  )}
+
+                  {/* Add mailing list opt-in when verified */}
+                  {canDownload && (
+                    <div className="flex items-start space-x-2 mt-4">
+                      <Checkbox 
+                        id="mailing-list" 
+                        checked={joinMailingList}
+                        onCheckedChange={(checked) => setJoinMailingList(checked as boolean)}
+                      />
+                      <div className="grid gap-1">
+                        <label
+                          htmlFor="mailing-list"
+                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        >
+                          Join our mailing list
+                        </label>
+                        <p className="text-xs text-muted-foreground">
+                          I'd like to receive updates about AI assessment tools, insights, and industry benchmarks
+                        </p>
+                      </div>
                     </div>
                   )}
                 </div>
