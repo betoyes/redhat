@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { useLocation, Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { AssessmentContext } from "@/contexts/AssessmentContext";
@@ -19,7 +19,9 @@ const steps = [
 
 export default function Home() {
   const [email, setEmail] = useState("");
+  const [confirmEmail, setConfirmEmail] = useState("");
   const [error, setError] = useState("");
+  const [confirmError, setConfirmError] = useState("");
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [termsError, setTermsError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -30,10 +32,21 @@ export default function Home() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setConfirmError("");
     setTermsError("");
 
     if (!email) {
       setError("Email is required");
+      return;
+    }
+
+    if (!confirmEmail) {
+      setConfirmError("Please confirm your email");
+      return;
+    }
+
+    if (email !== confirmEmail) {
+      setConfirmError("Emails do not match");
       return;
     }
 
@@ -144,6 +157,27 @@ export default function Home() {
                 <p className="mt-2 text-xs text-neutral-500">
                   Enter your email address to begin the assessment.
                 </p>
+              </div>
+              
+              <div>
+                <Label
+                  htmlFor="confirm-email"
+                  className="block text-sm font-medium text-neutral-700 mb-1"
+                >
+                  Confirm Email
+                </Label>
+                <Input
+                  id="confirm-email"
+                  type="email"
+                  value={confirmEmail}
+                  onChange={(e) => setConfirmEmail(e.target.value)}
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  placeholder="Confirm your email"
+                  required
+                />
+                {confirmError && (
+                  <div className="mt-2 text-sm text-red-600">{confirmError}</div>
+                )}
               </div>
 
               <div className="flex items-start space-x-2">
