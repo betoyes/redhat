@@ -18,12 +18,12 @@ const steps = [
 ];
 
 export default function Industry() {
-  // Set default industry to the first one in the list
-  const [selectedIndustry, setSelectedIndustry] = useState(INDUSTRIES[0].id);
+  // Set default industry to the first one in the list or preserve from context
+  const { assessmentData, setAssessmentData } = useContext(AssessmentContext);
+  const [selectedIndustry, setSelectedIndustry] = useState(assessmentData.industry || INDUSTRIES[0].id);
   const [isLoading, setIsLoading] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const { assessmentData, setAssessmentData } = useContext(AssessmentContext);
 
   // If email is not set, redirect to home
   useEffect(() => {

@@ -11,6 +11,9 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const geminiAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
+// Cache for industry-specific questions to improve performance
+const questionsCache: Record<string, any> = {};
+
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
 
