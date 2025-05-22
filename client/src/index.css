@@ -10,6 +10,19 @@
   --gradient-text: linear-gradient(90deg, hsl(200, 95%, 35%), hsl(280, 80%, 55%));
 }
 
+@keyframes pulse-width {
+  0%, 100% {
+    width: 35%;
+  }
+  50% {
+    width: 85%;
+  }
+}
+
+.animate-pulse-width {
+  animation: pulse-width 2s ease-in-out infinite;
+}
+
 @layer base {
   * {
     @apply border-border;
