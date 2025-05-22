@@ -67,8 +67,8 @@ export function LoadingIndicators({
         {showQuote && quote && (
           <div className="mt-4 max-w-md w-full px-6">
             <Separator className="my-4 bg-gray-700" />
-            <div className="p-5 rounded-xl border border-gray-800">
-              <p className="text-sm italic text-white mb-2 leading-relaxed">"{quote.quote}"</p>
+            <div className="p-5 rounded-xl bg-gray-800 border border-gray-700 shadow-md">
+              <p className="text-sm italic text-gray-300 mb-2 leading-relaxed">"{quote.quote}"</p>
               <p className="text-xs text-right text-gray-400 font-medium">— {quote.author}</p>
             </div>
           </div>
@@ -90,21 +90,21 @@ export function AILoadingOverlay({
   if (!isLoading) return null;
 
   return (
-    <div className="fixed inset-0 bg-black z-50 flex items-center justify-center">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center">
       <div className="max-w-sm w-full mx-6">
-        <div className="border border-gray-800 rounded-xl p-8">
+        <div className="bg-gray-900/90 border border-gray-700 rounded-xl p-8 shadow-2xl">
           <div className="flex flex-col items-center gap-6">
             <div className="w-16 h-16 mb-2">
               <AISpinner type={spinnerType} size="lg" />
             </div>
             <div className="space-y-2 text-center">
-              <h3 className="text-xl font-bold text-white">Processing</h3>
-              <p className="text-white">{message}</p>
+              <h3 className="text-xl font-bold gradient-text">Processing</h3>
+              <p className="text-gray-300">{message}</p>
             </div>
             
             <div className="w-full pt-2">
               <div className="h-1.5 w-full bg-gray-800 rounded-full overflow-hidden">
-                <div className="h-full bg-white rounded-full animate-pulse-width"></div>
+                <div className="h-full bg-gradient-to-r from-primary to-blue-400 rounded-full animate-pulse-width"></div>
               </div>
             </div>
           </div>
