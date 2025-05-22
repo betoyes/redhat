@@ -12,26 +12,30 @@
 }
 
 /* Forçar fundo totalmente preto */
-html, body {
+html, body, #root, main, div {
   background-color: #000000 !important;
   color: #ffffff;
 }
 
-/* Override backgrounds */
-.bg-background, .bg-white, [class*="bg-gray"], [class*="bg-neutral"] {
+/* Override todos os backgrounds */
+.bg-background, .bg-white, [class*="bg-gray"], [class*="bg-neutral"],
+header, footer, .card, .gradient-card, [class*="bg-card"],
+[class*="bg-slate"], [class*="bg-zinc"], [class*="bg-stone"],
+[class*="bg-gradient"], section, article, aside {
   background-color: #000000 !important;
+  background-image: none !important;
 }
 
 /* Redefinir cores de texto */
-[class*="text-gray"], [class*="text-neutral"] {
-  color: rgba(255, 255, 255, 0.7) !important;
+body, p, span, h1, h2, h3, h4, h5, h6, a, li, label, [class*="text-gray"], [class*="text-neutral"] {
+  color: rgba(255, 255, 255, 0.9) !important;
 }
 
 /* Cartões e contêineres */
-.card, .gradient-card, [class*="bg-card"] {
+.card, .gradient-card, [class*="bg-card"], div[class*="rounded"] {
   background-color: #000000 !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 30, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  box-shadow: none !important;
 }
 
 /* Texto gradiente (azul como AVOH.AI) */
