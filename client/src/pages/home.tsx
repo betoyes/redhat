@@ -127,7 +127,7 @@ export default function Home() {
             <div className="lg:w-1/2 space-y-6">
               <h1 className="text-4xl md:text-5xl font-bold leading-tight">
                 Assess Your Organization's 
-                <span className="text-white"> AI Readiness</span>
+                <span className="gradient-text"> AI Readiness</span>
               </h1>
               
               <p className="text-lg text-gray-600 max-w-2xl">
@@ -138,46 +138,46 @@ export default function Home() {
               
               <div className="flex flex-wrap gap-4 pt-4">
                 <div className="flex items-center gap-2">
-                  <div className="h-10 w-10 rounded-full bg-blue-700 border border-blue-600 flex items-center justify-center text-white">
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-primary flex items-center justify-center text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                   </div>
-                  <span className="text-sm font-medium text-white">Industry-specific insights</span>
+                  <span className="text-sm font-medium">Industry-specific insights</span>
                 </div>
                 
                 <div className="flex items-center gap-2">
-                  <div className="h-10 w-10 rounded-full bg-blue-700 border border-blue-600 flex items-center justify-center text-white">
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 2v4M12 18v4M4 12H2M22 12h-2M19.07 4.93l-2.83 2.83M19.07 19.07l-2.83-2.83M4.93 19.07l2.83-2.83M4.93 4.93l2.83 2.83"></path>
                     </svg>
                   </div>
-                  <span className="text-sm font-medium text-white">AI readiness benchmarks</span>
+                  <span className="text-sm font-medium">AI readiness benchmarks</span>
                 </div>
                 
                 <div className="flex items-center gap-2">
-                  <div className="h-10 w-10 rounded-full bg-blue-700 border border-blue-600 flex items-center justify-center text-white">
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                       <circle cx="9" cy="7" r="4"></circle>
                       <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
                     </svg>
                   </div>
-                  <span className="text-sm font-medium text-white">Expert recommendations</span>
+                  <span className="text-sm font-medium">Expert recommendations</span>
                 </div>
               </div>
             </div>
 
             {/* Form Card */}
             <div className="lg:w-1/2 w-full max-w-md">
-              <div className="bg-black border border-gray-800 rounded-lg p-6">
+              <div className="gradient-card gradient-border">
                 <AILoadingOverlay
                   isLoading={isLoading}
                   message="Validating your email..."
                   spinnerType="brain"
                 />
 
-                <h2 className="text-2xl font-bold mb-6 text-blue-500">
+                <h2 className="text-2xl font-bold mb-6 gradient-text">
                   Start Your AI Assessment
                 </h2>
                 
@@ -259,7 +259,7 @@ export default function Home() {
                   <div className="pt-4">
                     <button 
                       type="submit" 
-                      className="bg-blue-700 hover:bg-blue-800 text-white w-full" 
+                      className="btn-gradient w-full" 
                       disabled={isLoading}
                     >
                       {isLoading ? "Validating..." : "Start Assessment"}
