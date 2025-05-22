@@ -62,14 +62,14 @@ export function LoadingIndicators({
       <div className="flex flex-col items-center justify-center gap-5 py-8">
         <h3 className="text-xl font-bold gradient-text text-center">{title}</h3>
         <AISpinner type={type} size={size} />
-        <p className="text-center text-gray-600 max-w-md px-4">{message}</p>
+        <p className="text-center text-gray-300 max-w-md px-4">{message}</p>
         
         {showQuote && quote && (
           <div className="mt-4 max-w-md w-full px-6">
-            <Separator className="my-4" />
-            <div className="p-5 rounded-xl bg-gradient-to-r from-gray-50 to-white border border-gray-100 shadow-sm">
-              <p className="text-sm italic text-gray-700 mb-2 leading-relaxed">"{quote.quote}"</p>
-              <p className="text-xs text-right text-gray-500 font-medium">— {quote.author}</p>
+            <Separator className="my-4 bg-gray-700" />
+            <div className="p-5 rounded-xl bg-gray-800 border border-gray-700 shadow-md">
+              <p className="text-sm italic text-gray-300 mb-2 leading-relaxed">"{quote.quote}"</p>
+              <p className="text-xs text-right text-gray-400 font-medium">— {quote.author}</p>
             </div>
           </div>
         )}
@@ -90,20 +90,20 @@ export function AILoadingOverlay({
   if (!isLoading) return null;
 
   return (
-    <div className="fixed inset-0 bg-white/70 backdrop-blur-md z-50 flex items-center justify-center">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center">
       <div className="max-w-sm w-full mx-6">
-        <div className="gradient-card gradient-border p-8 shadow-xl">
+        <div className="bg-gray-900/90 border border-gray-700 rounded-xl p-8 shadow-2xl">
           <div className="flex flex-col items-center gap-6">
             <div className="w-16 h-16 mb-2">
               <AISpinner type={spinnerType} size="lg" />
             </div>
             <div className="space-y-2 text-center">
               <h3 className="text-xl font-bold gradient-text">Processing</h3>
-              <p className="text-gray-600">{message}</p>
+              <p className="text-gray-300">{message}</p>
             </div>
             
             <div className="w-full pt-2">
-              <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-gray-800 rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-primary to-blue-400 rounded-full animate-pulse-width"></div>
               </div>
             </div>

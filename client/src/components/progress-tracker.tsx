@@ -15,7 +15,7 @@ export default function ProgressTracker({ steps, currentStep }: ProgressTrackerP
     <div className="mb-10">
       <div className="w-full max-w-4xl mx-auto px-4 relative">
         {/* Progress line that sits underneath the steps */}
-        <div className="absolute top-5 left-0 w-full h-1 bg-gray-100 -z-10"></div>
+        <div className="absolute top-5 left-0 w-full h-1 bg-gray-700 -z-10"></div>
         
         {/* Completed progress line */}
         <div 
@@ -34,7 +34,7 @@ export default function ProgressTracker({ steps, currentStep }: ProgressTrackerP
                   "w-10 h-10 rounded-full flex items-center justify-center mb-3 font-medium text-sm transition-all duration-300",
                   currentStep === step.id && "bg-gradient-to-r from-primary to-blue-400 text-white shadow-md",
                   currentStep > step.id && "bg-gradient-to-r from-green-400 to-teal-500 text-white",
-                  currentStep < step.id && "bg-white border-2 border-gray-200 text-gray-400"
+                  currentStep < step.id && "bg-gray-800 border-2 border-gray-700 text-gray-400"
                 )}
               >
                 {currentStep > step.id ? (
@@ -48,8 +48,8 @@ export default function ProgressTracker({ steps, currentStep }: ProgressTrackerP
               <span className={cn(
                 "text-sm font-medium",
                 currentStep === step.id && "text-primary",
-                currentStep > step.id && "text-green-600",
-                currentStep < step.id && "text-gray-400"
+                currentStep > step.id && "text-green-400",
+                currentStep < step.id && "text-gray-500"
               )}>
                 {step.name}
               </span>
