@@ -5,42 +5,74 @@
 @tailwind utilities;
 
 :root {
-  --gradient-primary: linear-gradient(135deg, hsl(200, 95%, 35%), hsl(190, 85%, 45%));
-  --gradient-secondary: linear-gradient(135deg, hsl(240, 80%, 60%), hsl(280, 80%, 55%));
-  --gradient-text: linear-gradient(90deg, hsl(200, 95%, 35%), hsl(280, 80%, 55%));
+  --blue-gradient: linear-gradient(135deg, #4e7ae0, #6ba7ff);
+  --gradient-primary: linear-gradient(135deg, #4e7ae0, #6ba7ff);
+  --gradient-secondary: linear-gradient(135deg, #4e7ae0, #6ba7ff);
+  --gradient-text: linear-gradient(90deg, #4e7ae0, #6ba7ff);
 }
 
-body {
-  background-color: #000000;
+/* Forçar fundo totalmente preto */
+html, body {
+  background-color: #000000 !important;
   color: #ffffff;
 }
 
-.bg-background {
+/* Override backgrounds */
+.bg-background, .bg-white, [class*="bg-gray"], [class*="bg-neutral"] {
   background-color: #000000 !important;
 }
 
-.card, .gradient-card {
-  background-color: #000000;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+/* Redefinir cores de texto */
+[class*="text-gray"], [class*="text-neutral"] {
+  color: rgba(255, 255, 255, 0.7) !important;
 }
 
+/* Cartões e contêineres */
+.card, .gradient-card, [class*="bg-card"] {
+  background-color: #000000 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 30, 0.1) !important;
+}
+
+/* Texto gradiente (azul como AVOH.AI) */
 .gradient-text {
-  background-image: var(--gradient-text);
+  background-image: var(--blue-gradient);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
+/* Bordas gradiente */
 .gradient-border {
   border: 1px solid;
   border-image-slice: 1;
-  border-image-source: var(--gradient-primary);
+  border-image-source: var(--blue-gradient);
 }
 
+/* Botões gradiente */
+.gradient-button {
+  background-image: var(--blue-gradient);
+  color: white;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.gradient-button:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Arredondamento de cartões */
 .gradient-card {
   border-radius: 0.75rem;
 }
 
+/* Separadores */
+.separator, hr, .border-t, .border-b {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Animação de largura de pulso */
 @keyframes pulse-width {
   0%, 100% {
     width: 35%;
