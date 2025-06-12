@@ -114,33 +114,21 @@ export default function Industry() {
   };
 
   return (
-    <div className="hero-container min-h-screen">
-      <div className="floating-shapes">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="pt-8 pb-10">
-            <ProgressTracker steps={steps} currentStep={2} />
-          </div>
-          
-          <AILoadingOverlay
-            isLoading={isLoading}
-            message="Preparing your assessment..."
-            spinnerType="pulse"
-          />
-          
-          <div className="flex flex-col items-center mb-10 max-w-3xl mx-auto text-center">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">
-              Select Your <span className="gradient-text">Industry</span>
-            </h1>
-            <p className="text-lg text-gray-600 mb-2 max-w-2xl">
-              To provide you with tailored AI recommendations, we need to understand your specific sector.
-            </p>
-            <p className="text-sm text-gray-500">
-              Each industry has unique AI opportunities and challenges that we'll address in your assessment.
-            </p>
-          </div>
-          
-          <div className="gradient-card gradient-border max-w-4xl mx-auto mb-16">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <>
+      <ProgressTracker steps={steps} currentStep={2} />
+      <AILoadingOverlay
+        isLoading={isLoading}
+        message="Preparing your assessment..."
+        spinnerType="pulse"
+      />
+      
+      <div className="form-screen">
+        <Card className="max-w-2xl mx-auto">
+          <CardContent className="pt-6">
+            <h2 className="text-2xl font-semibold mb-6 text-neutral-900">Select Your Industry</h2>
+            <p className="mb-6 text-neutral-700">To provide personalized recommendations, we need to understand your sector.</p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {INDUSTRIES.map((industry) => {
                 // Dynamically get the icon component
                 const IconComponent = (Icons as any)[industry.icon] || Icons.Building;
@@ -149,49 +137,40 @@ export default function Industry() {
                   <div 
                     key={industry.id}
                     className={cn(
-                      "cursor-pointer border-2 rounded-xl p-5 transition-all duration-300 hover:shadow-md transform hover:-translate-y-1",
-                      selectedIndustry === industry.id 
-                        ? "border-primary bg-primary/5" 
-                        : "border-gray-100 bg-white hover:border-gray-200"
+                      "cursor-pointer border-2 rounded-lg p-4 hover:bg-neutral-50 transition duration-200",
+                      selectedIndustry === industry.id ? "border-primary bg-primary/5" : "border-neutral-200"
                     )}
                     onClick={() => setSelectedIndustry(industry.id)}
                   >
-                    <div className="flex items-center mb-3">
-                      <div className={cn(
-                        "w-10 h-10 rounded-lg flex items-center justify-center text-white mr-3 transition-all",
-                        selectedIndustry === industry.id
-                          ? "bg-gradient-to-r from-primary to-blue-400"
-                          : "bg-gradient-to-r from-gray-400 to-gray-500"
-                      )}>
+                    <div className="flex items-center mb-2">
+                      <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white mr-3">
                         <IconComponent className="h-5 w-5" />
                       </div>
-                      <h3 className="font-semibold text-lg">{industry.name}</h3>
+                      <h3 className="font-medium text-lg text-neutral-900">{industry.name}</h3>
                     </div>
-                    <p className="text-sm text-gray-600 pl-[3.25rem]">{industry.description}</p>
+                    <p className="text-sm text-neutral-500 pl-11">{industry.description}</p>
                   </div>
                 );
               })}
             </div>
             
-            <div className="mt-10 flex justify-between items-center">
-              <button
+            <div className="mt-8 flex justify-between">
+              <Button 
+                variant="outline"
                 onClick={handleBack}
-                className="px-6 py-2 border-2 border-gray-200 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 Back
-              </button>
-              
-              <button
+              </Button>
+              <Button 
                 onClick={handleContinue}
                 disabled={!selectedIndustry || isLoading}
-                className="btn-gradient"
               >
-                {isLoading ? "Processing..." : "Continue to Assessment"}
-              </button>
+                {isLoading ? "Processing..." : "Continue"}
+              </Button>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
-    </div>
+    </>
   );
 }

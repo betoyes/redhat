@@ -367,73 +367,34 @@ export default function Results() {
       <div className="space-y-6">
         <Card>
           <CardContent className="pt-6">
-            <h2 className="text-3xl font-bold gradient-text mb-2">Assessment Results</h2>
-            <p className="text-gray-600 mb-8">Complete analysis of your organization's AI readiness</p>
+            <h2 className="text-2xl font-semibold mb-2 text-neutral-900">Assessment Results</h2>
+            <p className="text-neutral-500 mb-6">Complete analysis based on your responses.</p>
             
             {/* Overall Score Section */}
-            <div className="mb-10 overflow-hidden relative gradient-card gradient-border">
-              <div className="absolute -top-24 -right-24 w-48 h-48 bg-blue-50 rounded-full opacity-30 blur-3xl"></div>
-              <div className="absolute -bottom-24 -left-12 w-48 h-48 bg-purple-50 rounded-full opacity-20 blur-3xl"></div>
-              
-              <div className="p-8 relative z-10">
-                <div className="flex flex-col md:flex-row items-center justify-between">
-                  <div className="mb-6 md:mb-0">
-                    <h3 className="text-xl font-bold gradient-text mb-2">Overall Score</h3>
-                    <p className="text-gray-600">AI Adoption Readiness Level</p>
-                    
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <div className="px-3 py-1.5 bg-purple-50 rounded-full text-xs font-medium text-purple-700 border border-purple-100">
-                        {overallScore < 40 ? 'Beginning' : overallScore < 70 ? 'Intermediate' : 'Advanced'} 
-                      </div>
-                      <div className="px-3 py-1.5 bg-blue-50 rounded-full text-xs font-medium text-blue-700 border border-blue-100">
-                        {getIndustryName(assessmentData.industry)}
-                      </div>
+            <div className="mb-10 bg-neutral-50 rounded-lg p-6 border border-neutral-200">
+              <div className="flex flex-col md:flex-row items-center justify-between">
+                <div className="mb-4 md:mb-0">
+                  <h3 className="text-lg font-medium mb-1 text-neutral-900">Overall Score</h3>
+                  <p className="text-neutral-500">AI Adoption Readiness Level</p>
+                </div>
+                <div className="flex items-center">
+                  <ScoreChart score={overallScore} />
+                  <div className="ml-4 md:ml-8">
+                    <div className="text-sm font-medium text-green-600">
+                      <span>Strengths:</span>
+                      <ul className="mt-1 list-disc list-inside">
+                        {strengths.map((strength, index) => (
+                          <li key={`strength-${index}`}>{strength}</li>
+                        ))}
+                      </ul>
                     </div>
-                  </div>
-                  
-                  <div className="flex flex-col md:flex-row items-center gap-8">
-                    <div className="relative">
-                      <ScoreChart score={overallScore} />
-                      <div className="absolute inset-0 flex items-center justify-center flex-col">
-                        <span className="text-3xl font-bold text-primary">{overallScore}</span>
-                        <span className="text-xs text-gray-500">/ 100</span>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-4">
-                      <div className="p-4 bg-gradient-to-r from-green-50 to-white rounded-lg border border-green-100">
-                        <h4 className="text-sm font-semibold text-green-700 mb-2 flex items-center">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clipRule="evenodd" />
-                          </svg>
-                          Strengths
-                        </h4>
-                        <ul className="space-y-1">
-                          {strengths.map((strength, index) => (
-                            <li key={`strength-${index}`} className="text-sm text-gray-700 flex items-start">
-                              <span className="inline-block w-4 h-4 mr-2 mt-0.5 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs">✓</span>
-                              {strength}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      
-                      <div className="p-4 bg-gradient-to-r from-red-50 to-white rounded-lg border border-red-100">
-                        <h4 className="text-sm font-semibold text-red-700 mb-2 flex items-center">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
-                          </svg>
-                          Areas to Improve
-                        </h4>
-                        <ul className="space-y-1">
-                          {improvements.map((improvement, index) => (
-                            <li key={`improvement-${index}`} className="text-sm text-gray-700 flex items-start">
-                              <span className="inline-block w-4 h-4 mr-2 mt-0.5 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xs">→</span>
-                              {improvement}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                    <div className="text-sm font-medium text-red-600 mt-3">
+                      <span>Areas to Improve:</span>
+                      <ul className="mt-1 list-disc list-inside">
+                        {improvements.map((improvement, index) => (
+                          <li key={`improvement-${index}`}>{improvement}</li>
+                        ))}
+                      </ul>
                     </div>
                   </div>
                 </div>

@@ -115,162 +115,106 @@ export default function Home() {
   };
 
   return (
-    <div className="hero-container min-h-screen">
-      <div className="floating-shapes">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="pt-8 pb-12">
-            <ProgressTracker steps={steps} currentStep={1} />
-          </div>
+    <>
+      <ProgressTracker steps={steps} currentStep={1} />
+      <AILoadingOverlay
+        isLoading={isLoading}
+        message="Validating your email..."
+        spinnerType="brain"
+      />
 
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-12 py-12">
-            {/* Hero Content */}
-            <div className="lg:w-1/2 space-y-6">
-              <h1 className="text-4xl md:text-5xl font-bold leading-tight">
-                Assess Your Organization's 
-                <span className="gradient-text"> AI Readiness</span>
-              </h1>
-              
-              <p className="text-lg text-gray-600 max-w-2xl">
-                Our comprehensive assessment analyzes your company's AI maturity across technology, 
-                people, processes, and strategy dimensions, providing tailored recommendations 
-                to accelerate your AI journey.
-              </p>
-              
-              <div className="flex flex-wrap gap-4 pt-4">
-                <div className="flex items-center gap-2">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-500 to-primary flex items-center justify-center text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </div>
-                  <span className="text-sm font-medium">Industry-specific insights</span>
-                </div>
-                
-                <div className="flex items-center gap-2">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 2v4M12 18v4M4 12H2M22 12h-2M19.07 4.93l-2.83 2.83M19.07 19.07l-2.83-2.83M4.93 19.07l2.83-2.83M4.93 4.93l2.83 2.83"></path>
-                    </svg>
-                  </div>
-                  <span className="text-sm font-medium">AI readiness benchmarks</span>
-                </div>
-                
-                <div className="flex items-center gap-2">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="9" cy="7" r="4"></circle>
-                      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                  </div>
-                  <span className="text-sm font-medium">Expert recommendations</span>
-                </div>
-              </div>
-            </div>
+      <div className="form-screen">
+        <Card className="max-w-md mx-auto">
+          <CardContent className="pt-6">
+            <h2 className="text-2xl font-semibold mb-6 text-neutral-900">
+              Welcome to AI Adoption Assessment
+            </h2>
+            <p className="mb-6 text-neutral-700">
+              To start your personalized assessment, please enter your corporate
+              email below.
+            </p>
 
-            {/* Form Card */}
-            <div className="lg:w-1/2 w-full max-w-md">
-              <div className="gradient-card gradient-border">
-                <AILoadingOverlay
-                  isLoading={isLoading}
-                  message="Validating your email..."
-                  spinnerType="brain"
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label
+                  htmlFor="email"
+                  className="block text-sm font-medium text-neutral-700 mb-1"
+                >
+                  Corporate Email
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  placeholder="your.name@company.com"
+                  required
                 />
-
-                <h2 className="text-2xl font-bold mb-6 gradient-text">
-                  Start Your AI Assessment
-                </h2>
-                
-                <p className="mb-6 text-gray-600">
-                  Enter your corporate email to generate a personalized AI readiness assessment
-                  tailored to your industry and organization.
+                {error && (
+                  <div className="mt-2 text-sm text-red-600">{error}</div>
+                )}
+                <p className="mt-2 text-xs text-neutral-500">
+                  Enter your email address to begin the assessment.
                 </p>
-
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div>
-                    <Label
-                      htmlFor="email"
-                      className="block text-sm font-medium text-gray-700 mb-1"
-                    >
-                      Corporate Email
-                    </Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                      placeholder="your.name@company.com"
-                      required
-                    />
-                    {error && (
-                      <div className="mt-2 text-sm text-red-600">{error}</div>
-                    )}
-                  </div>
-                  
-                  <div>
-                    <Label
-                      htmlFor="confirm-email"
-                      className="block text-sm font-medium text-gray-700 mb-1"
-                    >
-                      Confirm Email
-                    </Label>
-                    <Input
-                      id="confirm-email"
-                      type="email"
-                      value={confirmEmail}
-                      onChange={(e) => setConfirmEmail(e.target.value)}
-                      className="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                      placeholder="Confirm your email"
-                      required
-                    />
-                    {confirmError && (
-                      <div className="mt-2 text-sm text-red-600">{confirmError}</div>
-                    )}
-                  </div>
-
-                  <div className="flex items-start space-x-2 pt-2">
-                    <Checkbox 
-                      id="terms" 
-                      checked={acceptTerms}
-                      onCheckedChange={(checked) => setAcceptTerms(checked as boolean)}
-                      className="mt-1"
-                    />
-                    <div className="grid gap-1.5 leading-none">
-                      <label
-                        htmlFor="terms"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                      >
-                        Accept Privacy Terms
-                      </label>
-                      <p className="text-xs text-gray-500 leading-relaxed">
-                        I agree to the{" "}
-                        <Link to="/privacy-terms" className="text-primary hover:underline">
-                          privacy policy & terms
-                        </Link>{" "}
-                        and consent to the collection and processing of my data.
-                      </p>
-                      {termsError && (
-                        <div className="text-sm text-red-600">{termsError}</div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="pt-4">
-                    <button 
-                      type="submit" 
-                      className="btn-gradient w-full" 
-                      disabled={isLoading}
-                    >
-                      {isLoading ? "Validating..." : "Start Assessment"}
-                    </button>
-                  </div>
-                </form>
               </div>
-            </div>
-          </div>
-        </div>
+              
+              <div>
+                <Label
+                  htmlFor="confirm-email"
+                  className="block text-sm font-medium text-neutral-700 mb-1"
+                >
+                  Confirm Email
+                </Label>
+                <Input
+                  id="confirm-email"
+                  type="email"
+                  value={confirmEmail}
+                  onChange={(e) => setConfirmEmail(e.target.value)}
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  placeholder="Confirm your email"
+                  required
+                />
+                {confirmError && (
+                  <div className="mt-2 text-sm text-red-600">{confirmError}</div>
+                )}
+              </div>
+
+              <div className="flex items-start space-x-2">
+                <Checkbox 
+                  id="terms" 
+                  checked={acceptTerms}
+                  onCheckedChange={(checked) => setAcceptTerms(checked as boolean)}
+                />
+                <div className="grid gap-1.5 leading-none">
+                  <label
+                    htmlFor="terms"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    Accept Privacy Terms
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    I agree to the{" "}
+                    <Link to="/privacy-terms" className="text-primary hover:underline">
+                      privacy policy & terms
+                    </Link>{" "}
+                    and consent to the collection and processing of my data.
+                  </p>
+                  {termsError && (
+                    <div className="text-sm text-red-600">{termsError}</div>
+                  )}
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading ? "Validating..." : "Continue"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       </div>
-    </div>
+    </>
   );
 }
