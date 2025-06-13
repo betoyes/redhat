@@ -8,7 +8,7 @@ import { fileURLToPath } from "url";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 // Initialize Gemini
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
 const geminiAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 // Cache for industry-specific questions to improve performance
@@ -271,36 +271,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (GEMINI_API_KEY && GEMINI_API_KEY.length > 0) {
         try {
           // Use Gemini to adapt questions to the industry
-          const model = geminiAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+          const model = geminiAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
           
-          const prompt = `Adapt these general AI assessment questions to be HIGHLY SPECIFIC to the ${industry} industry. 
-          Focus on AI use cases, challenges, and opportunities unique to the ${industry} sector.
-          
-          IMPORTANT REQUIREMENTS:
-          1. Make ALL questions industry-specific with actual ${industry} terminology and use cases
-          2. Include at least 3 questions specifically about Agentic AI and Autonomous AI systems relevant to the ${industry} industry
-          3. Include questions about AI maturity and readiness specific to ${industry}
-          4. Include questions about regulatory and compliance considerations in ${industry}
-          5. Reference specific ${industry} processes and workflows in questions
-          
-          DEFINITIONS:
-          - Agentic AI refers to systems that can act with agency on behalf of users, making decisions and executing tasks autonomously
-          - Autonomous AI refers to systems that can operate independently without human intervention
-          
-          GOOD EXAMPLES:
-          - For healthcare: "How prepared is your hospital for implementing autonomous diagnostic AI that can operate without physician oversight to analyze medical imaging for early disease detection?"
-          - For retail: "What is your organization's readiness level for deploying agentic AI shopping assistants that can complete entire purchase journeys for customers, from product recommendation to checkout?"
-          - For banking: "To what extent has your bank implemented AI-powered fraud detection systems that can autonomously flag suspicious transactions and take preventative actions?"
-          
-          BAD EXAMPLES (too generic):
-          - "How would you rate your organization's AI strategy?"
-          - "What is your company's data quality level?"
-          
-          Keep the same structure but make questions, descriptions, and options HIGHLY SPECIFIC to ${industry}-related AI use cases, using industry terminology and referencing actual industry processes.
-          
-          Original questions: ${JSON.stringify(defaultQuestions, null, 2)}
-          
-          Return just the JSON object with the adapted questions in the 'questions' field, maintaining the exact same structure as the original. The response must be JSON data that can be parsed directly.`;
+          const prompt = `Transform these generic AI assessment questions into highly specialized ${industry}-specific questions that reflect real-world implementation challenges and opportunities in the ${industry} sector.
+
+INDUSTRY CONTEXT: ${industry}
+REQUIREMENTS:
+1. Use authentic ${industry} terminology, systems, and processes
+2. Reference actual ${industry} regulations, compliance requirements, and standards
+3. Include questions about Agentic AI and Autonomous AI systems specific to ${industry} operations
+4. Address ${industry}-specific data types, workflows, and operational challenges
+5. Consider ${industry} customer interactions, business models, and value chains
+
+MANDATORY STRUCTURE:
+Return exactly 10 questions in this JSON format:
+
+{
+  "questions": [
+    {
+      "id": 1,
+      "category": "${industry}-specific category name",
+      "question": "Question using actual ${industry} terminology and processes",
+      "description": "Assessment explanation with ${industry} context and specific use cases",
+      "options": [
+        {"value": 1, "text": "Lowest maturity level with ${industry} context"},
+        {"value": 2, "text": "Basic level with ${industry} specifics"},
+        {"value": 3, "text": "Intermediate level with ${industry} processes"},
+        {"value": 4, "text": "Advanced level with ${industry} integration"},
+        {"value": 5, "text": "Leading-edge ${industry} implementation"}
+      ]
+    }
+  ]
+}
+
+CRITICAL REQUIREMENTS:
+- Questions must address real ${industry} operational scenarios
+- Include regulatory/compliance considerations specific to ${industry}
+- Reference actual ${industry} technologies, platforms, and systems
+- Address customer-facing, operational, and strategic AI applications in ${industry}
+- Questions should evaluate readiness for implementing AI in actual ${industry} workflows
+- Include questions about autonomous decision-making systems relevant to ${industry}
+- Ensure questions assess both technical and organizational readiness for ${industry}-specific AI adoption
+
+Original structure to adapt: ${JSON.stringify(defaultQuestions, null, 2)}
+
+Return ONLY valid JSON with no explanatory text.`;
           
           const result = await model.generateContent(prompt);
           const response = await result.response;
@@ -440,45 +455,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         if (GEMINI_API_KEY) {
           // Initialize Gemini model
-          const model = geminiAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+          const model = geminiAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
           
-          const prompt = `You are an AI adoption consultant. Generate 3 specific, actionable recommendations for a company in the ${industry} industry looking to adopt AI. 
-          Their overall AI readiness score is ${normalizedScore}/100.
-          Their quadrant scores are:
-          - Technology and Data: ${quadrants.technology}%
-          - People and Culture: ${quadrants.people}%
-          - Processes and Governance: ${quadrants.process}%
-          - Strategy and Leadership: ${quadrants.strategy}%
-          
-          Their strengths are: ${strengths.join(', ')}
-          Areas they need to improve: ${improvements.join(', ')}
-          
-          Format each recommendation as a JSON object with these fields:
-          - title: A short, specific title for the recommendation
-          - description: A 1-2 sentence description of the recommendation
-          - detail: Implementation details for the recommendation
-          
-          THE MOST IMPORTANT PART: YOU MUST ALWAYS INCLUDE A COMPREHENSIVE DETAILED ACTION PLAN with the following components:
-          
-          1. SHORT TERM ACTIONS (3-6 months):
-          At least 3 specific actions, each containing:
-          - action: The specific action to take
-          - details: Comprehensive steps for implementation (at least 2 sentences)
-          - timeline: Expected timeline for completion
-          - expectedOutcome: The specific measurable outcome of this action
-          - caseStudy: A relevant case study with company name, industry, specific outcome metrics, and ROI with dollar amounts when possible
-          
-          2. MEDIUM TERM ACTIONS (6-12 months):
-          At least 3 specific actions with the same detailed structure as short-term actions
-          
-          3. POTENTIAL ROI IMPACT:
-          - A summary of potential ROI
-          - At least 4 specific metrics with descriptions, potential improvement percentages, industry references, and measurement KPIs
-          
-          4. KEY METRICS TO TRACK IMPLEMENTATION:
-          Specific KPIs for each category (Technology, People, Process, Strategy)
-          
-          Return the response as a valid JSON array of 3 recommendation objects with all the above components. The response must be parseable JSON with no explanatory text.`;
+          const prompt = `You are a senior AI transformation consultant specializing in ${industry} industry implementations. Generate exactly 3 highly specific, actionable recommendations for a ${industry} organization seeking AI adoption.
+
+ORGANIZATION PROFILE:
+- Industry: ${industry}
+- Overall AI Readiness Score: ${normalizedScore}/100
+- Technology & Data Maturity: ${quadrants.technology}%
+- People & Culture Readiness: ${quadrants.people}%
+- Process & Governance Capability: ${quadrants.process}%
+- Strategy & Leadership Commitment: ${quadrants.strategy}%
+- Primary Strengths: ${strengths.join(', ')}
+- Key Improvement Areas: ${improvements.join(', ')}
+
+REQUIREMENTS:
+Generate 3 recommendations that directly address their weakness areas while leveraging their strengths. Each recommendation must be industry-specific with actual ${industry} terminology, processes, and use cases.
+
+MANDATORY STRUCTURE - Return valid JSON array with this exact format:
+
+[
+  {
+    "title": "Industry-specific recommendation title",
+    "description": "1-2 sentence description using ${industry} terminology",
+    "detail": "Detailed implementation approach with ${industry}-specific processes",
+    "actionPlan": {
+      "shortTerm": [
+        {
+          "action": "Specific action with ${industry} context",
+          "details": "Step-by-step implementation plan with industry processes and systems. Include specific technologies, platforms, or methodologies relevant to ${industry}. Mention regulatory considerations if applicable.",
+          "timeline": "X-Y months",
+          "expectedOutcome": "Measurable result with specific metrics and ${industry} KPIs",
+          "caseStudy": {
+            "company": "Real company name",
+            "industry": "${industry}",
+            "outcome": "Specific quantified results",
+            "roi": "Dollar amount or percentage improvement"
+          }
+        }
+      ],
+      "mediumTerm": [
+        {
+          "action": "Advanced ${industry}-specific initiative",
+          "details": "Comprehensive implementation strategy addressing ${industry} challenges. Include integration with existing ${industry} systems and workflows.",
+          "timeline": "X-Y months", 
+          "expectedOutcome": "Transformational outcome with industry-relevant metrics",
+          "caseStudy": {
+            "company": "Real company name",
+            "industry": "${industry}",
+            "outcome": "Specific quantified results",
+            "roi": "Dollar amount or percentage improvement"
+          }
+        }
+      ]
+    },
+    "roi": {
+      "summary": "${industry}-specific ROI summary with realistic projections",
+      "metrics": [
+        {
+          "name": "${industry}-relevant metric name",
+          "description": "How this metric applies to ${industry} operations", 
+          "potentialImprovement": "X-Y% improvement range",
+          "industryReference": "Benchmark from ${industry} leaders",
+          "measurementKPIs": ["KPI1", "KPI2", "KPI3"]
+        }
+      ]
+    }
+  }
+]
+
+CRITICAL REQUIREMENTS:
+1. Use ONLY authentic ${industry} terminology, processes, and systems
+2. Reference real ${industry} regulations, standards, and compliance requirements
+3. Include genuine case studies from actual ${industry} companies
+4. Provide realistic ROI projections based on ${industry} benchmarks
+5. Address specific ${industry} challenges (e.g., regulatory, operational, customer-facing)
+6. Ensure all recommendations directly improve their weak quadrants: ${improvements.join(', ')}
+7. Return ONLY valid JSON - no explanatory text, markdown, or formatting
+
+Focus on practical, implementable solutions that ${industry} organizations have successfully deployed.`;
           
           // Generate content with Gemini
           const result = await model.generateContent(prompt);
@@ -683,13 +738,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let assessment;
       
-      if (existingAssessment) {
-        // Update existing assessment
-        assessment = await storage.updateAssessment(email, assessmentData);
-      } else {
-        // Create new assessment
-        assessment = await storage.createAssessment(assessmentData);
-      }
+      // Always create new assessment (overwrite if exists)
+      assessment = await storage.createAssessment(assessmentData);
       
       return res.json({
         success: true,
@@ -845,47 +895,122 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Industry benchmark comparison endpoint
   app.post("/api/industry-benchmarks", async (req: Request, res: Response) => {
     try {
-      const { industry, score } = req.body;
+      const { industry, userScores } = req.body;
       
       // Validate industry
       industrySchema.parse({ industry });
       
-      // Validate score (should be between 0-100)
-      if (typeof score !== 'number' || score < 0 || score > 100) {
+      // Validate userScores object
+      if (!userScores || typeof userScores !== 'object') {
         return res.status(400).json({
           success: false,
-          error: "Invalid score. Score must be a number between 0 and 100."
+          error: "Invalid userScores. Expected an object with quadrant scores."
         });
       }
       
-      // Industry benchmark data
+      const { technology, people, process, strategy } = userScores;
+      
+      // Validate individual scores (should be between 0-100)
+      if ([technology, people, process, strategy].some(score => 
+        typeof score !== 'number' || score < 0 || score > 100
+      )) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid quadrant scores. All scores must be numbers between 0 and 100."
+        });
+      }
+      
+      // Industry benchmark data for each quadrant
       type IndustryKey = 'retail' | 'government' | 'banking' | 'insurance' | 'healthplans' | 'hospitals' | 'laboratories';
       
-      const benchmarks: Record<IndustryKey, { average: number, leaders: number, laggards: number }> = {
-        retail: { average: 47, leaders: 72, laggards: 28 },
-        government: { average: 39, leaders: 65, laggards: 24 },
-        banking: { average: 56, leaders: 78, laggards: 35 },
-        insurance: { average: 52, leaders: 76, laggards: 32 },
-        healthplans: { average: 45, leaders: 70, laggards: 28 },
-        hospitals: { average: 43, leaders: 68, laggards: 26 },
-        laboratories: { average: 51, leaders: 76, laggards: 34 }
+      const benchmarks: Record<IndustryKey, {
+        technology: { average: number, leaders: number },
+        people: { average: number, leaders: number },
+        process: { average: number, leaders: number },
+        strategy: { average: number, leaders: number }
+      }> = {
+        retail: {
+          technology: { average: 45, leaders: 75 },
+          people: { average: 42, leaders: 68 },
+          process: { average: 38, leaders: 65 },
+          strategy: { average: 48, leaders: 72 }
+        },
+        government: {
+          technology: { average: 35, leaders: 62 },
+          people: { average: 40, leaders: 65 },
+          process: { average: 45, leaders: 70 },
+          strategy: { average: 38, leaders: 60 }
+        },
+        banking: {
+          technology: { average: 58, leaders: 82 },
+          people: { average: 52, leaders: 76 },
+          process: { average: 60, leaders: 85 },
+          strategy: { average: 55, leaders: 78 }
+        },
+        insurance: {
+          technology: { average: 50, leaders: 78 },
+          people: { average: 48, leaders: 72 },
+          process: { average: 55, leaders: 80 },
+          strategy: { average: 52, leaders: 75 }
+        },
+        healthplans: {
+          technology: { average: 42, leaders: 70 },
+          people: { average: 45, leaders: 68 },
+          process: { average: 48, leaders: 75 },
+          strategy: { average: 44, leaders: 67 }
+        },
+        hospitals: {
+          technology: { average: 40, leaders: 68 },
+          people: { average: 43, leaders: 65 },
+          process: { average: 46, leaders: 72 },
+          strategy: { average: 42, leaders: 65 }
+        },
+        laboratories: {
+          technology: { average: 55, leaders: 80 },
+          people: { average: 48, leaders: 72 },
+          process: { average: 52, leaders: 78 },
+          strategy: { average: 50, leaders: 75 }
+        }
       };
       
       // Get benchmark for the specified industry, defaulting to retail if not found
-      const benchmark = benchmarks[industry as IndustryKey] || benchmarks.retail;
+      const industryBenchmark = benchmarks[industry as IndustryKey] || benchmarks.retail;
       
-      // Compare user's score with industry benchmarks
-      const comparison = {
-        yourScore: score,
-        industryAverage: benchmark.average,
-        industryLeaders: benchmark.leaders,
-        industryLaggards: benchmark.laggards,
-        percentileEstimate: calculatePercentile(score, benchmark)
-      };
+      // Create benchmark comparison data for each quadrant
+      const benchmarkData = [
+        {
+          category: 'Technology & Data',
+          userScore: technology,
+          industryAvg: industryBenchmark.technology.average,
+          topPerformers: industryBenchmark.technology.leaders,
+          description: 'Data infrastructure, technical expertise, and AI/ML capabilities'
+        },
+        {
+          category: 'People & Culture',
+          userScore: people,
+          industryAvg: industryBenchmark.people.average,
+          topPerformers: industryBenchmark.people.leaders,
+          description: 'Organizational culture, AI literacy, and change readiness'
+        },
+        {
+          category: 'Process & Governance',
+          userScore: process,
+          industryAvg: industryBenchmark.process.average,
+          topPerformers: industryBenchmark.process.leaders,
+          description: 'AI governance, ethics frameworks, and process integration'
+        },
+        {
+          category: 'Strategy & Leadership',
+          userScore: strategy,
+          industryAvg: industryBenchmark.strategy.average,
+          topPerformers: industryBenchmark.strategy.leaders,
+          description: 'Executive support, strategic vision, and investment commitment'
+        }
+      ];
       
       return res.json({
         success: true,
-        comparison
+        benchmarks: benchmarkData
       });
     } catch (error) {
       console.error("Error generating industry benchmark comparison:", error);
@@ -903,23 +1028,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
-
-  // Helper function to calculate percentile
-  function calculatePercentile(score: number, benchmark: { average: number, leaders: number, laggards: number }): number {
-    if (score >= benchmark.leaders) {
-      // Score is at or above leaders
-      return 90 + ((score - benchmark.leaders) / (100 - benchmark.leaders)) * 10;
-    } else if (score >= benchmark.average) {
-      // Score is between average and leaders
-      return 50 + ((score - benchmark.average) / (benchmark.leaders - benchmark.average)) * 40;
-    } else if (score >= benchmark.laggards) {
-      // Score is between laggards and average
-      return 10 + ((score - benchmark.laggards) / (benchmark.average - benchmark.laggards)) * 40;
-    } else {
-      // Score is below laggards
-      return (score / benchmark.laggards) * 10;
-    }
-  }
 
   // Gemini memory endpoints for chat history persistence
   app.post("/api/gemini-memory", async (req: Request, res: Response) => {
