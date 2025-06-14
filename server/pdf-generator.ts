@@ -79,7 +79,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
       if (assessment.linkedinUrl) {
         doc.fontSize(10)
-           .fillColor(colors.primary)
+           .fillColor(colors.dark)
            .text(`LinkedIn: ${assessment.linkedinUrl}`, { align: 'center', link: assessment.linkedinUrl })
            .moveDown(0.5);
       }
@@ -97,7 +97,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Overall score
       doc.fontSize(18)
          .font(fonts.bold)
-         .fillColor(colors.primary)
+         .fillColor(colors.dark)
          .text('Overall AI Readiness Score', { align: 'center' })
          .moveDown(0.5);
 
@@ -161,7 +161,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       doc.addPage();
       doc.fontSize(20)
          .font(fonts.bold)
-         .fillColor(colors.primary)
+         .fillColor(colors.dark)
          .text('1. Executive Summary')
          .moveDown(1);
 
@@ -190,7 +190,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       doc.addPage();
       doc.fontSize(20)
          .font(fonts.bold)
-         .fillColor(colors.primary)
+         .fillColor(colors.dark)
          .text('2. Assessment Results')
          .moveDown(1);
 
@@ -215,7 +215,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
       quadrantLabels.forEach((item, index) => {
         const score = quadrants[item.key];
-        const quadrantColor = colors[item.key as keyof typeof colors] || colors.primary;
+        const quadrantColor = colors.dark;
         
         // Label
         doc.fontSize(12)
@@ -236,7 +236,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         // Score text
         doc.fontSize(12)
            .font(fonts.bold)
-           .fillColor(colors.light)
+           .fillColor(colors.dark)
            .text(`${score}%`, 200 + (barWidth * score) / 100 - 40, currentY + barHeight / 2 - 6, {
               width: 35,
               align: 'center'
@@ -271,7 +271,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       doc.addPage();
       doc.fontSize(20)
          .font(fonts.bold)
-         .fillColor(colors.primary)
+         .fillColor(colors.dark)
          .text('3. Strengths & Areas for Improvement')
          .moveDown(1);
 
@@ -328,7 +328,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       doc.addPage();
       doc.fontSize(20)
          .font(fonts.bold)
-         .fillColor(colors.primary)
+         .fillColor(colors.dark)
          .text('4. Specific Recommendations')
          .moveDown(1);
 
@@ -371,7 +371,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       doc.addPage();
       doc.fontSize(20)
          .font(fonts.bold)
-         .fillColor(colors.primary)
+         .fillColor(colors.dark)
          .text('5. Action Plan')
          .moveDown(1);
 
@@ -408,7 +408,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
           if (action.caseStudy) {
             doc.fontSize(12)
                .font(fonts.italic)
-               .fillColor(colors.secondary)
+               .fillColor(colors.dark)
                .text('Case Reference:')
                .moveDown(0.2);
             
@@ -469,7 +469,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
           if (action.caseStudy) {
             doc.fontSize(12)
                .font(fonts.italic)
-               .fillColor(colors.secondary)
+               .fillColor(colors.dark)
                .text('Case Reference:')
                .moveDown(0.2);
             
@@ -498,7 +498,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       doc.addPage();
       doc.fontSize(20)
          .font(fonts.bold)
-         .fillColor(colors.primary)
+         .fillColor(colors.dark)
          .text('6. Expected ROI')
          .moveDown(1);
 
@@ -548,7 +548,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
                 const displayText = metric.industryReference.replace(url, '').trim();
                 doc.fontSize(11)
                    .font(fonts.italic)
-                   .fillColor(colors.secondary)
+                   .fillColor(colors.dark)
                    .text('Industry Research: ', { continued: true })
                    .fillColor('#0000FF') // Blue for hyperlinks
                    .text(displayText, { 
@@ -559,7 +559,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
               } else {
                 doc.fontSize(11)
                    .font(fonts.italic)
-                   .fillColor(colors.secondary)
+                   .fillColor(colors.dark)
                    .text(refText)
                    .moveDown(0.3);
               }
@@ -586,7 +586,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
           doc.addPage();
           doc.fontSize(20)
              .font(fonts.bold)
-             .fillColor(colors.primary)
+             .fillColor(colors.dark)
              .text('7. Implementation KPIs')
              .moveDown(1);
              
