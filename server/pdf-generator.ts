@@ -17,19 +17,19 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         }
       });
 
-      // Define color scheme
+      // Define color scheme - only black colors
       const colors = {
-        primary: '#4361ee',
-        secondary: '#3a0ca3',
-        accent: '#7209b7',
-        light: '#f8f9fa',
-        dark: '#212529',
-        success: '#4cc9f0',
-        warning: '#f72585',
-        technology: '#4cc9f0',
-        people: '#4361ee',
-        process: '#3a0ca3',
-        strategy: '#7209b7'
+        primary: '#000000',
+        secondary: '#000000',
+        accent: '#000000',
+        light: '#ffffff',
+        dark: '#000000',
+        success: '#000000',
+        warning: '#000000',
+        technology: '#000000',
+        people: '#000000',
+        process: '#000000',
+        strategy: '#000000'
       };
       
       // Define available fonts - only use standard fonts
@@ -45,12 +45,21 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         italic: 'Helvetica'  // Use regular Helvetica for italic text
       };
 
-      // Title page
-      const logoPath = path.join(process.cwd(), 'assets/logo.png');
-      if (fs.existsSync(logoPath)) {
-        doc.image(logoPath, 50, 50, { width: 150 });
-      } else {
-        console.warn('Logo not found at path:', logoPath);
+      // Title page with Skalena logo
+      try {
+        // Add Skalena logo at the top
+        doc.fontSize(16)
+           .font(fonts.bold)
+           .fillColor(colors.dark)
+           .text('SKALENA', 50, 50)
+           .moveDown(0.5);
+        
+        doc.fontSize(10)
+           .font(fonts.normal)
+           .text('Transforming Business Through AI Innovation', 50, 75)
+           .moveDown(2);
+      } catch (error) {
+        console.warn('Error adding logo section:', error);
       }
 
       doc.fontSize(24)
@@ -95,7 +104,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       const scoreText = `${recommendations.overallScore}/100`;
       doc.fontSize(42)
          .font(fonts.bold)
-         .fillColor(getScoreColor(recommendations.overallScore))
+         .fillColor(colors.dark)
          .text(scoreText, { align: 'center' })
          .moveDown(1);
 
@@ -159,16 +168,22 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       doc.fontSize(12)
          .font(fonts.normal)
          .fillColor(colors.dark)
-         .text(`This report provides a comprehensive assessment of your organization's AI readiness based on a structured evaluation across four key dimensions: Technology, People, Process, and Strategy. Your organization achieved an overall readiness score of ${recommendations.overallScore}/100.`)
+         .text(`This comprehensive AI readiness assessment has been conducted by Skalena, a leading AI transformation consultancy specializing in enterprise artificial intelligence adoption across multiple industries. Our proprietary evaluation framework analyzes your organization's capabilities across four critical dimensions: Technology & Data Infrastructure, People & Culture, Process & Governance, and Strategy & Leadership.`)
          .moveDown(1);
 
-      doc.text(`Key strengths identified include: ${recommendations.strengths.join(', ')}.`)
+      doc.text(`Your organization achieved an overall AI readiness score of ${recommendations.overallScore}/100, positioning you within the ${scoreInterpretation.split(' - ')[0]} maturity level for AI adoption in the ${assessment.industry} sector.`)
+         .moveDown(1);
+
+      doc.text(`Key organizational strengths identified include: ${recommendations.strengths.join(', ')}. These foundational capabilities provide a solid platform for accelerated AI implementation and should be leveraged to drive transformation initiatives.`)
          .moveDown(0.5);
 
-      doc.text(`Primary areas for improvement include: ${recommendations.improvements.join(', ')}.`)
+      doc.text(`Primary development opportunities include: ${recommendations.improvements.join(', ')}. Addressing these areas will be critical for achieving AI maturity and realizing the full potential of artificial intelligence within your organization.`)
+         .moveDown(1);
+
+      doc.text(`Skalena's assessment methodology draws from our extensive experience implementing AI solutions across Fortune 500 companies and emerging enterprises. This report provides industry-specific recommendations, proven implementation frameworks, and strategic guidance to accelerate your AI transformation journey while mitigating common adoption risks.`)
          .moveDown(0.5);
 
-      doc.text('This assessment offers tailored recommendations and a strategic action plan to enhance your AI capabilities and maximize return on investment. Implementation of these recommendations could yield significant operational efficiencies and competitive advantages in your industry.')
+      doc.text(`The strategic roadmap outlined in this assessment is designed to deliver measurable business value, enhance operational efficiency, and establish sustainable competitive advantages through intelligent automation and data-driven decision making.`)
          .moveDown(2);
 
       // Assessment Results - Quadrant Scores
@@ -210,12 +225,12 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         
         // Background bar
         doc.rect(200, currentY, barWidth, barHeight)
-           .fillColor('#e9ecef')
+           .fillColor('#f0f0f0')
            .fill();
         
         // Score bar
         doc.rect(200, currentY, (barWidth * score) / 100, barHeight)
-           .fillColor(quadrantColor)
+           .fillColor(colors.dark)
            .fill();
         
         // Score text
@@ -262,7 +277,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
       // Strengths
       doc.fontSize(16)
-         .fillColor(colors.success)
+         .fillColor(colors.dark)
          .text('Strengths')
          .moveDown(0.5);
 
@@ -288,7 +303,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Areas for Improvement
       doc.fontSize(16)
          .font(fonts.bold)
-         .fillColor(colors.warning)
+         .fillColor(colors.dark)
          .text('Areas for Improvement')
          .moveDown(0.5);
 
@@ -328,7 +343,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
           // Recommendation title
           doc.fontSize(14)
              .font(fonts.bold)
-             .fillColor(colors.primary)
+             .fillColor(colors.dark)
              .text(`${index + 1}. ${rec.title}`)
              .moveDown(0.5);
           
