@@ -377,7 +377,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
       // Short-term actions
       doc.fontSize(16)
-         .fillColor(colors.secondary)
+         .fillColor(colors.dark)
          .text('Short-term Actions (1-3 months)')
          .moveDown(0.5);
 
@@ -438,7 +438,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Medium-term actions
       doc.fontSize(16)
          .font(fonts.bold)
-         .fillColor(colors.secondary)
+         .fillColor(colors.dark)
          .text('Medium-term Actions (4-12 months)')
          .moveDown(0.5);
 
@@ -599,7 +599,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
           recommendations.roi.implementationKPIs.forEach((kpiCategory: any) => {
             doc.fontSize(14)
                .font(fonts.bold)
-               .fillColor(colors.secondary)
+               .fillColor(colors.dark)
                .text(kpiCategory.category)
                .moveDown(0.5);
                
@@ -625,7 +625,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Final note
       doc.fontSize(14)
          .font(fonts.bold)
-         .fillColor(colors.primary)
+         .fillColor(colors.dark)
          .text('Next Steps')
          .moveDown(0.5);
 
@@ -657,8 +657,5 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
 
 // Helper function to get color based on score
 function getScoreColor(score: number): string {
-  if (score >= 80) return '#4cc9f0'; // High score - success
-  if (score >= 60) return '#4361ee'; // Good score - primary
-  if (score >= 40) return '#7209b7'; // Medium score - accent
-  return '#f72585'; // Low score - warning
+  return '#000000'; // Always black for professional appearance
 }
