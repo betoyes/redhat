@@ -18,11 +18,6 @@ export default function Header({ userEmail }: HeaderProps) {
             />
           </Link>
         </div>
-        <div className="hidden md:flex items-center space-x-4">
-          {userEmail && (
-            <span className="text-sm text-neutral-500 italic">{userEmail}</span>
-          )}
-        </div>
       </div>
     </header>
   );
