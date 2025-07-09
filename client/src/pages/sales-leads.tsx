@@ -7,7 +7,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar, Mail, Building, TrendingUp, Users, Target, Lock } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { Calendar, Mail, Building, TrendingUp, Users, Target, Lock, ChevronDown, ChevronUp, LightbulbIcon, BarChart4, Download } from "lucide-react";
+import RadarChart from "@/components/ui/radar-chart";
+import ScoreChart from "@/components/ui/score-chart";
+import BenchmarkComparison from "@/components/ui/benchmark-comparison";
+import { getIndustryName } from "@/lib/utils";
+import { RecommendationData } from "@shared/schema";
 
 interface SalesLead {
   id: number;
@@ -22,15 +29,8 @@ interface SalesLead {
     process: number;
     strategy: number;
   };
-  overallScore: number;
-  strengths: string[];
-  improvements: string[];
-  leadSummary: {
-    readinessLevel: string;
-    primaryInterest: string;
-    keyOpportunity: string;
-    industryContext: string;
-  };
+  strengths: string;
+  improvements: string;
 }
 
 interface SalesLeadsData {
@@ -43,6 +43,204 @@ interface SalesLeadsData {
     averageScore: number;
     recentLeads: SalesLead[];
   };
+}
+
+// Component for detailed view of a lead's assessment
+function DetailedLeadView({ lead }: { lead: SalesLead }) {
+  const [expandedRecommendation, setExpandedRecommendation] = useState<number | null>(null);
+  
+  // Fetch the full assessment data to get recommendations
+  const { data: assessmentData, isLoading } = useQuery({
+    queryKey: [`/api/assessment/${lead.email}`],
+    enabled: true,
+  });
+
+  if (isLoading) {
+    return <div className="p-6 text-center">Loading assessment details...</div>;
+  }
+
+  if (!assessmentData?.assessment) {
+    return <div className="p-6 text-center text-red-600">Unable to load assessment details</div>;
+  }
+
+  const assessment = assessmentData.assessment;
+  const recommendations = assessment.recommendations;
+
+  // Convert comma-separated strings to arrays
+  const strengthsArray = lead.strengths.split(', ').filter(s => s.trim());
+  const improvementsArray = lead.improvements.split(', ').filter(s => s.trim());
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="text-center space-y-2">
+        <h2 className="text-2xl font-bold text-gray-900">AI Readiness Assessment Results</h2>
+        <p className="text-gray-600">{lead.email} • {getIndustryName(lead.industry)}</p>
+      </div>
+
+      {/* Score Overview */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Overall Score */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart4 className="h-5 w-5" />
+              Overall AI Readiness Score
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-center">
+              <div className="text-4xl font-bold text-blue-600 mb-2">{lead.score}/100</div>
+              <ScoreChart score={lead.score} />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Quadrant Analysis */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Readiness Quadrants</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RadarChart data={lead.quadrants} />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Strengths and Improvements */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-green-700">Key Strengths</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2">
+              {strengthsArray.map((strength, index) => (
+                <li key={index} className="flex items-start gap-2">
+                  <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                  <span className="text-sm">{strength}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-amber-700">Areas for Improvement</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2">
+              {improvementsArray.map((improvement, index) => (
+                <li key={index} className="flex items-start gap-2">
+                  <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
+                  <span className="text-sm">{improvement}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recommendations */}
+      {recommendations?.specificRecommendations && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <LightbulbIcon className="h-5 w-5" />
+              Personalized Recommendations
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {recommendations.specificRecommendations.map((rec: any, index: number) => (
+                <div key={index} className="border rounded-lg p-4">
+                  <div className="flex items-center justify-between cursor-pointer"
+                       onClick={() => setExpandedRecommendation(expandedRecommendation === index ? null : index)}>
+                    <h4 className="font-medium text-gray-900">{rec.title}</h4>
+                    {expandedRecommendation === index ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </div>
+                  
+                  <p className="text-sm text-gray-600 mt-2">{rec.description}</p>
+                  
+                  {expandedRecommendation === index && (
+                    <div className="mt-4 pt-4 border-t">
+                      <div className="prose prose-sm max-w-none">
+                        <p className="text-gray-700">{rec.detail}</p>
+                      </div>
+                      
+                      {rec.actionPlan && (
+                        <div className="mt-4 space-y-4">
+                          {rec.actionPlan.shortTerm && (
+                            <div>
+                              <h5 className="font-medium text-gray-900 mb-2">Short-term Actions</h5>
+                              <div className="space-y-2">
+                                {rec.actionPlan.shortTerm.map((action: any, actionIndex: number) => (
+                                  <div key={actionIndex} className="bg-blue-50 p-3 rounded-md">
+                                    <div className="font-medium text-blue-900">{action.action}</div>
+                                    <div className="text-sm text-blue-800 mt-1">{action.details}</div>
+                                    <div className="text-xs text-blue-600 mt-1">Timeline: {action.timeline}</div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          
+                          {rec.actionPlan.mediumTerm && (
+                            <div>
+                              <h5 className="font-medium text-gray-900 mb-2">Medium-term Actions</h5>
+                              <div className="space-y-2">
+                                {rec.actionPlan.mediumTerm.map((action: any, actionIndex: number) => (
+                                  <div key={actionIndex} className="bg-green-50 p-3 rounded-md">
+                                    <div className="font-medium text-green-900">{action.action}</div>
+                                    <div className="text-sm text-green-800 mt-1">{action.details}</div>
+                                    <div className="text-xs text-green-600 mt-1">Timeline: {action.timeline}</div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* ROI Information */}
+      {recommendations?.roi && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Expected ROI & Impact</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-700 mb-4">{recommendations.roi.summary}</p>
+            
+            {recommendations.roi.metrics && (
+              <div className="space-y-4">
+                <h4 className="font-medium">Key Metrics</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {recommendations.roi.metrics.map((metric: any, index: number) => (
+                    <div key={index} className="border rounded-lg p-4">
+                      <div className="font-medium text-gray-900">{metric.name}</div>
+                      <div className="text-sm text-gray-600 mt-1">{metric.description}</div>
+                      <div className="text-sm font-medium text-green-600 mt-2">
+                        Potential Improvement: {metric.potentialImprovement}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
 }
 
 export default function SalesLeads() {
@@ -240,7 +438,7 @@ export default function SalesLeads() {
                       <TableHead>Industry</TableHead>
                       <TableHead>Readiness Level</TableHead>
                       <TableHead>Score</TableHead>
-                      <TableHead>Key Opportunity</TableHead>
+                      <TableHead>Improvement Areas</TableHead>
                       <TableHead>Submitted</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
@@ -266,15 +464,15 @@ export default function SalesLeads() {
                           <Badge variant="outline">{lead.industry}</Badge>
                         </TableCell>
                         <TableCell>
-                          <Badge className={getReadinessColor(lead.leadSummary.readinessLevel)}>
-                            {lead.leadSummary.readinessLevel}
+                          <Badge className={getReadinessColor(lead.score >= 80 ? 'Advanced' : lead.score >= 60 ? 'Progressing' : lead.score >= 40 ? 'Developing' : 'Emerging')}>
+                            {lead.score >= 80 ? 'Advanced' : lead.score >= 60 ? 'Progressing' : lead.score >= 40 ? 'Developing' : 'Emerging'}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <span className="font-medium">{lead.score}/100</span>
                         </TableCell>
                         <TableCell>
-                          <span className="text-sm text-gray-600">{lead.leadSummary.keyOpportunity}</span>
+                          <span className="text-sm text-gray-600">{lead.improvements || 'View details for more information'}</span>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center space-x-2">
@@ -283,9 +481,19 @@ export default function SalesLeads() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Button variant="outline" size="sm">
-                            View Details
-                          </Button>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button variant="outline" size="sm">
+                                View Details
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+                              <DialogHeader>
+                                <DialogTitle>Assessment Details - {lead.email}</DialogTitle>
+                              </DialogHeader>
+                              <DetailedLeadView lead={lead} />
+                            </DialogContent>
+                          </Dialog>
                         </TableCell>
                       </TableRow>
                     ))}
