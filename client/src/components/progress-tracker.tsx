@@ -38,7 +38,7 @@ export default function ProgressTracker({ steps, currentStep }: ProgressTrackerP
             {index < steps.length - 1 && (
               <div className={cn(
                 "flex-grow mx-2 border-t-2 absolute w-20",
-                currentStep > step.id ? "border-green-500" : "border-neutral-200"
+                currentStep > step.id ? "border-green-500" : "border-black"
               )} 
               style={{
                 left: `calc(50% + 5rem + ${index * (100 / (steps.length - 1))}%)`,
