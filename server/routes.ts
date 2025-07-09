@@ -724,13 +724,19 @@ Focus on practical, implementable solutions that ${industry} organizations have 
         }
       };
       
-      // Save assessment to database with proper structure
+      // Save assessment to database with complete data structure
       const assessmentData = {
         email,
         industry,
         score: normalizedScore,
         answers,
-        recommendations: recommendationData
+        recommendations: {
+          ...recommendationData,
+          quadrants, // Include quadrants in recommendations
+          strengths, // Include processed strengths
+          improvements, // Include processed improvements  
+          pdfPath // Include PDF path
+        }
       };
       
       // Check if assessment already exists
@@ -751,6 +757,9 @@ Focus on practical, implementable solutions that ${industry} organizations have 
         // Update assessment with PDF path
         await storage.updateAssessmentPdfPath(email, pdfPath);
         console.log(`PDF generated and saved for assessment: ${email} at ${pdfPath}`);
+        
+        // Update the assessment data to include PDF path
+        assessmentData.recommendations.pdfPath = pdfPath;
       } catch (pdfError) {
         console.error("Error generating PDF:", pdfError);
         // Don't fail the assessment if PDF generation fails
@@ -763,9 +772,16 @@ Focus on practical, implementable solutions that ${industry} organizations have 
           industry,
           score: normalizedScore,
           quadrants,
-          strengths: strengths.join(', '),
-          improvements: improvements.join(', '),
-          pdfPath // Include PDF path in sales lead data
+          overallScore: normalizedScore,
+          strengths: strengths,
+          improvements: improvements,
+          pdfPath, // Include PDF path in sales lead data
+          leadSummary: {
+            readinessLevel: normalizedScore >= 80 ? 'Advanced' : normalizedScore >= 60 ? 'Intermediate' : normalizedScore >= 40 ? 'Basic' : 'Beginner',
+            primaryInterest: strengths[0] || 'General AI Implementation',
+            keyOpportunity: improvements[0] || 'AI Strategy Development',
+            industryContext: `${industry} sector AI adoption`
+          }
         };
         
         await storage.createSalesLead(salesLeadData);
@@ -1173,23 +1189,27 @@ Focus on practical, implementable solutions that ${industry} organizations have 
     }
   });
 
-  // Get all assessments as sales leads (for admin/sales team)
+  // Get all assessments as sales leads (for admin/sales team) with search functionality
   app.get("/api/sales-leads", async (req: Request, res: Response) => {
     try {
+      const { search, industry, email, domain } = req.query;
+      
       const assessments = await storage.getAllAssessments();
       
       // Format assessments as sales leads with key information
-      const salesLeads = assessments.map(assessment => ({
+      let salesLeads = assessments.map(assessment => ({
         id: assessment.id,
         email: assessment.email,
         industry: assessment.industry,
         score: assessment.score,
         submittedAt: assessment.createdAt,
         linkedinUrl: assessment.linkedinUrl,
+        pdfPath: assessment.pdfPath, // Include PDF path
         quadrants: assessment.recommendations.quadrants,
         overallScore: assessment.recommendations.overallScore,
         strengths: assessment.recommendations.strengths,
         improvements: assessment.recommendations.improvements,
+        recommendations: assessment.recommendations, // Include full recommendations for View Details
         // Summary for sales team
         leadSummary: {
           readinessLevel: assessment.score >= 80 ? 'Advanced' : 
@@ -1200,6 +1220,32 @@ Focus on practical, implementable solutions that ${industry} organizations have 
           industryContext: assessment.industry
         }
       }));
+      
+      // Apply search filters
+      if (search) {
+        const searchTerm = (search as string).toLowerCase();
+        salesLeads = salesLeads.filter(lead => 
+          lead.email.toLowerCase().includes(searchTerm) ||
+          lead.industry.toLowerCase().includes(searchTerm) ||
+          lead.strengths.some(strength => strength.toLowerCase().includes(searchTerm)) ||
+          lead.improvements.some(improvement => improvement.toLowerCase().includes(searchTerm))
+        );
+      }
+      
+      if (industry) {
+        salesLeads = salesLeads.filter(lead => lead.industry.toLowerCase() === (industry as string).toLowerCase());
+      }
+      
+      if (email) {
+        salesLeads = salesLeads.filter(lead => lead.email.toLowerCase().includes((email as string).toLowerCase()));
+      }
+      
+      if (domain) {
+        salesLeads = salesLeads.filter(lead => {
+          const emailDomain = lead.email.split('@')[1];
+          return emailDomain && emailDomain.toLowerCase().includes((domain as string).toLowerCase());
+        });
+      }
       
       // Sort by submission date (newest first)
       salesLeads.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());

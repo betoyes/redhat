@@ -23,14 +23,16 @@ interface SalesLead {
   score: number;
   submittedAt: string;
   linkedinUrl: string | null;
+  pdfPath?: string;
   quadrants: {
     technology: number;
     people: number;
     process: number;
     strategy: number;
   };
-  strengths: string;
-  improvements: string;
+  strengths: string[];
+  improvements: string[];
+  recommendations: RecommendationData;
 }
 
 interface SalesLeadsData {
@@ -49,40 +51,56 @@ interface SalesLeadsData {
 function DetailedLeadView({ lead }: { lead: SalesLead }) {
   const [expandedRecommendation, setExpandedRecommendation] = useState<number | null>(null);
   
-  // Fetch the full assessment data to get recommendations
-  const { data: assessmentData, isLoading, error } = useQuery({
-    queryKey: [`/api/assessment/${lead.email}`],
+  // Use the recommendations data directly from the lead object
+  const recommendations = lead.recommendations;
+  
+  // Get benchmark comparison data
+  const { data: benchmarkData } = useQuery({
+    queryKey: [`/api/industry-benchmarks`],
     enabled: true,
     retry: 1,
   });
 
-  // Show basic information from lead data while loading or if assessment isn't available
-  const assessment = assessmentData?.assessment;
-  const recommendations = assessment?.recommendations;
-
-  // Convert comma-separated strings to arrays safely
-  const strengthsArray = typeof lead.strengths === 'string' 
-    ? lead.strengths.split(', ').filter(s => s.trim())
-    : [];
-  const improvementsArray = typeof lead.improvements === 'string' 
-    ? lead.improvements.split(', ').filter(s => s.trim())
-    : [];
+  const downloadPDF = async () => {
+    try {
+      const response = await fetch(`/api/assessment/${lead.email}/pdf`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to download PDF');
+      }
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ai-assessment-${lead.email}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* Loading indicator */}
-      {isLoading && (
-        <div className="text-center py-4">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-2 text-sm text-gray-600">Loading full assessment data...</p>
-        </div>
-      )}
-
       {/* Header */}
       <div className="text-center space-y-2">
         <h2 className="text-2xl font-bold text-gray-900">AI Readiness Assessment Results</h2>
         <p className="text-gray-600">{lead.email} • {getIndustryName(lead.industry)}</p>
         <p className="text-sm text-gray-500">Submitted: {new Date(lead.submittedAt).toLocaleDateString()}</p>
+        
+        {/* PDF Download Button */}
+        <div className="flex justify-center">
+          <Button 
+            onClick={downloadPDF}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md flex items-center gap-2"
+          >
+            <Download className="h-4 w-4" />
+            Download PDF Report
+          </Button>
+        </div>
       </div>
 
       {/* Score Overview */}
@@ -146,9 +164,9 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
             <CardTitle className="text-green-700">Key Strengths</CardTitle>
           </CardHeader>
           <CardContent>
-            {strengthsArray.length > 0 ? (
+            {lead.strengths && lead.strengths.length > 0 ? (
               <ul className="space-y-2">
-                {strengthsArray.map((strength, index) => (
+                {lead.strengths.map((strength, index) => (
                   <li key={index} className="flex items-start gap-2">
                     <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
                     <span className="text-sm">{strength}</span>
@@ -166,9 +184,9 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
             <CardTitle className="text-amber-700">Areas for Improvement</CardTitle>
           </CardHeader>
           <CardContent>
-            {improvementsArray.length > 0 ? (
+            {lead.improvements && lead.improvements.length > 0 ? (
               <ul className="space-y-2">
-                {improvementsArray.map((improvement, index) => (
+                {lead.improvements.map((improvement, index) => (
                   <li key={index} className="flex items-start gap-2">
                     <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
                     <span className="text-sm">{improvement}</span>
@@ -329,9 +347,26 @@ export default function SalesLeads() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [industryFilter, setIndustryFilter] = useState("");
+  const [emailFilter, setEmailFilter] = useState("");
+  const [domainFilter, setDomainFilter] = useState("");
 
   const { data: salesData, isLoading, error } = useQuery<SalesLeadsData>({
-    queryKey: ["/api/sales-leads"],
+    queryKey: ["/api/sales-leads", searchTerm, industryFilter, emailFilter, domainFilter],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (searchTerm) params.append('search', searchTerm);
+      if (industryFilter) params.append('industry', industryFilter);
+      if (emailFilter) params.append('email', emailFilter);
+      if (domainFilter) params.append('domain', domainFilter);
+      
+      const response = await fetch(`/api/sales-leads?${params.toString()}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch sales leads');
+      }
+      return response.json();
+    },
     refetchInterval: 30000, // Refresh every 30 seconds
     enabled: isAuthenticated, // Only fetch data when authenticated
   });
@@ -498,6 +533,77 @@ export default function SalesLeads() {
         </Card>
       </div>
 
+      {/* Search and Filter Section */}
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle>Search and Filter Leads</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <Label htmlFor="search">Search</Label>
+              <Input
+                id="search"
+                type="text"
+                placeholder="Search by email, industry, or strengths..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="industry">Industry</Label>
+              <Input
+                id="industry"
+                type="text"
+                placeholder="Filter by industry..."
+                value={industryFilter}
+                onChange={(e) => setIndustryFilter(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="text"
+                placeholder="Filter by email..."
+                value={emailFilter}
+                onChange={(e) => setEmailFilter(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="domain">Company Domain</Label>
+              <Input
+                id="domain"
+                type="text"
+                placeholder="Filter by domain..."
+                value={domainFilter}
+                onChange={(e) => setDomainFilter(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSearchTerm("");
+                setIndustryFilter("");
+                setEmailFilter("");
+                setDomainFilter("");
+              }}
+            >
+              Clear Filters
+            </Button>
+            <div className="text-sm text-gray-600 flex items-center">
+              Showing {leads.length} of {summary.totalAssessments} leads
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Main Content */}
       <Tabs defaultValue="all-leads" className="space-y-6">
         <TabsList>
@@ -563,19 +669,45 @@ export default function SalesLeads() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button variant="outline" size="sm">
-                                View Details
-                              </Button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-                              <DialogHeader>
-                                <DialogTitle>Assessment Details - {lead.email}</DialogTitle>
-                              </DialogHeader>
-                              <DetailedLeadView lead={lead} />
-                            </DialogContent>
-                          </Dialog>
+                          <div className="flex gap-2">
+                            <Dialog>
+                              <DialogTrigger asChild>
+                                <Button variant="outline" size="sm">
+                                  View Details
+                                </Button>
+                              </DialogTrigger>
+                              <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+                                <DialogHeader>
+                                  <DialogTitle>Assessment Details - {lead.email}</DialogTitle>
+                                </DialogHeader>
+                                <DetailedLeadView lead={lead} />
+                              </DialogContent>
+                            </Dialog>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={async () => {
+                                try {
+                                  const response = await fetch(`/api/assessment/${lead.email}/pdf`);
+                                  if (!response.ok) throw new Error('Failed to download PDF');
+                                  const blob = await response.blob();
+                                  const url = window.URL.createObjectURL(blob);
+                                  const a = document.createElement('a');
+                                  a.href = url;
+                                  a.download = `ai-assessment-${lead.email}.pdf`;
+                                  document.body.appendChild(a);
+                                  a.click();
+                                  window.URL.revokeObjectURL(url);
+                                  document.body.removeChild(a);
+                                } catch (error) {
+                                  console.error('Error downloading PDF:', error);
+                                }
+                              }}
+                            >
+                              <Download className="h-4 w-4 mr-1" />
+                              PDF
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
