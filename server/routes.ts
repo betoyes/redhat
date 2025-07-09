@@ -723,13 +723,12 @@ Focus on practical, implementable solutions that ${industry} organizations have 
         }
       };
       
-      // Save assessment to database
+      // Save assessment to database with proper structure
       const assessmentData = {
         email,
         industry,
         score: normalizedScore,
         answers,
-        quadrants,
         recommendations: recommendationData
       };
       
@@ -738,8 +737,11 @@ Focus on practical, implementable solutions that ${industry} organizations have 
       
       let assessment;
       
-      // Always create new assessment (overwrite if exists)
+      // Always create new assessment (overwrite if exists) - each submission creates a new lead record
       assessment = await storage.createAssessment(assessmentData);
+      
+      // Log the new lead for sales tracking
+      console.log(`New sales lead captured: ${email} from ${industry} industry with score ${normalizedScore}/100 at ${new Date().toISOString()}`);
       
       return res.json({
         success: true,
@@ -1124,6 +1126,57 @@ Focus on practical, implementable solutions that ${industry} organizations have 
       return res.status(500).json({
         success: false,
         error: "Failed to fetch chat memories"
+      });
+    }
+  });
+
+  // Get all assessments as sales leads (for admin/sales team)
+  app.get("/api/sales-leads", async (req: Request, res: Response) => {
+    try {
+      const assessments = await storage.getAllAssessments();
+      
+      // Format assessments as sales leads with key information
+      const salesLeads = assessments.map(assessment => ({
+        id: assessment.id,
+        email: assessment.email,
+        industry: assessment.industry,
+        score: assessment.score,
+        submittedAt: assessment.createdAt,
+        linkedinUrl: assessment.linkedinUrl,
+        quadrants: assessment.recommendations.quadrants,
+        overallScore: assessment.recommendations.overallScore,
+        strengths: assessment.recommendations.strengths,
+        improvements: assessment.recommendations.improvements,
+        // Summary for sales team
+        leadSummary: {
+          readinessLevel: assessment.score >= 80 ? 'Advanced' : 
+                         assessment.score >= 60 ? 'Progressing' : 
+                         assessment.score >= 40 ? 'Developing' : 'Emerging',
+          primaryInterest: assessment.recommendations.strengths[0] || 'General AI adoption',
+          keyOpportunity: assessment.recommendations.improvements[0] || 'Comprehensive AI strategy',
+          industryContext: assessment.industry
+        }
+      }));
+      
+      // Sort by submission date (newest first)
+      salesLeads.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+      
+      return res.json({
+        success: true,
+        leads: salesLeads,
+        totalLeads: salesLeads.length,
+        summary: {
+          totalAssessments: salesLeads.length,
+          industriesRepresented: [...new Set(salesLeads.map(l => l.industry))],
+          averageScore: salesLeads.reduce((sum, l) => sum + l.score, 0) / salesLeads.length || 0,
+          recentLeads: salesLeads.slice(0, 10) // Last 10 submissions
+        }
+      });
+    } catch (error) {
+      console.error("Error getting sales leads:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to get sales leads"
       });
     }
   });
