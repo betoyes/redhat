@@ -7,7 +7,7 @@ interface HeaderProps {
 
 export default function Header({ userEmail }: HeaderProps) {
   return (
-    <header className="bg-white shadow-sm py-4">
+    <header className="bg-white py-4">
       <div className="container mx-auto px-4 flex justify-between items-center">
         <div className="flex items-center">
           <Link href="/">
