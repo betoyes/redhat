@@ -19,11 +19,6 @@ export default function Header({ userEmail }: HeaderProps) {
           </Link>
         </div>
         <div className="hidden md:flex items-center space-x-4">
-          <Link href="/sales-leads">
-            <button className="text-sm text-neutral-600 hover:text-neutral-900 px-3 py-2 rounded-md hover:bg-neutral-100 transition-colors">
-              Sales Leads
-            </button>
-          </Link>
           {userEmail && (
             <span className="text-sm text-neutral-500 italic">{userEmail}</span>
           )}
