@@ -740,8 +740,23 @@ Focus on practical, implementable solutions that ${industry} organizations have 
       // Always create new assessment (overwrite if exists) - each submission creates a new lead record
       assessment = await storage.createAssessment(assessmentData);
       
-      // Log the new lead for sales tracking
-      console.log(`New sales lead captured: ${email} from ${industry} industry with score ${normalizedScore}/100 at ${new Date().toISOString()}`);
+      // Create sales lead record
+      try {
+        const salesLeadData = {
+          email,
+          industry,
+          score: normalizedScore,
+          quadrants,
+          strengths: strengths.join(', '),
+          improvements: improvements.join(', ')
+        };
+        
+        await storage.createSalesLead(salesLeadData);
+        console.log(`Sales lead created and stored in database: ${email} from ${industry} industry with score ${normalizedScore}/100`);
+      } catch (leadError) {
+        console.error("Error creating sales lead:", leadError);
+        // Don't fail the assessment if sales lead creation fails
+      }
       
       return res.json({
         success: true,

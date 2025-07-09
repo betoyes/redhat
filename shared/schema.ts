@@ -172,6 +172,40 @@ export const geminiMemorySchema = createInsertSchema(geminiMemory).omit({
 
 export const insertGeminiMemorySchema = geminiMemorySchema;
 
+// Sales leads table for tracking assessment respondents
+export const salesLeads = pgTable("sales_leads", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull(),
+  industry: text("industry").notNull(),
+  score: integer("score").notNull(),
+  quadrants: json("quadrants").notNull().$type<{
+    technology: number;
+    people: number;
+    process: number;
+    strategy: number;
+  }>(),
+  overallScore: integer("overall_score").notNull(),
+  strengths: json("strengths").notNull().$type<string[]>(),
+  improvements: json("improvements").notNull().$type<string[]>(),
+  linkedinUrl: text("linkedin_url"),
+  leadSummary: json("lead_summary").notNull().$type<{
+    readinessLevel: string;
+    primaryInterest: string;
+    keyOpportunity: string;
+    industryContext: string;
+  }>(),
+  submittedAt: timestamp("submitted_at").notNull().defaultNow(),
+});
+
+export const salesLeadsSchema = createInsertSchema(salesLeads).omit({
+  id: true,
+  submittedAt: true,
+});
+
+export const insertSalesLeadsSchema = salesLeadsSchema;
+
+export type SalesLead = typeof salesLeads.$inferSelect;
+export type InsertSalesLead = z.infer<typeof insertSalesLeadsSchema>;
 export type GeminiMemory = typeof geminiMemory.$inferSelect;
 export type InsertGeminiMemory = z.infer<typeof insertGeminiMemorySchema>;
 export type Assessment = typeof assessments.$inferSelect;

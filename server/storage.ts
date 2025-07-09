@@ -3,6 +3,7 @@ import {
   users, 
   industryQuestions,
   geminiMemory,
+  salesLeads,
   type Assessment, 
   type InsertAssessment, 
   type User, 
@@ -11,10 +12,12 @@ import {
   type InsertIndustryQuestions,
   type RecommendationData,
   type GeminiMemory,
-  type InsertGeminiMemory
+  type InsertGeminiMemory,
+  type SalesLead,
+  type InsertSalesLead
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -35,6 +38,12 @@ export interface IStorage {
   createGeminiMemory(memoryData: InsertGeminiMemory): Promise<GeminiMemory>;
   updateGeminiMemory(email: string, chatId: string, messages: any): Promise<GeminiMemory | undefined>;
   getAllGeminiMemoriesByEmail(email: string): Promise<GeminiMemory[]>;
+  
+  // Sales leads methods
+  createSalesLead(salesLead: InsertSalesLead): Promise<SalesLead>;
+  getAllSalesLeads(): Promise<SalesLead[]>;
+  getSalesLeadByEmail(email: string): Promise<SalesLead | undefined>;
+  updateSalesLeadLinkedin(email: string, linkedinUrl: string): Promise<SalesLead | undefined>;
 }
 
 // Database storage implementation
@@ -192,6 +201,36 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date()
       })
       .where(eq(industryQuestions.industry, industry))
+      .returning();
+    return updated || undefined;
+  }
+
+  // Sales leads methods
+  async createSalesLead(salesLead: InsertSalesLead): Promise<SalesLead> {
+    const [result] = await db
+      .insert(salesLeads)
+      .values(salesLead)
+      .returning();
+    return result;
+  }
+
+  async getAllSalesLeads(): Promise<SalesLead[]> {
+    return await db.select().from(salesLeads).orderBy(desc(salesLeads.submittedAt));
+  }
+
+  async getSalesLeadByEmail(email: string): Promise<SalesLead | undefined> {
+    const [lead] = await db
+      .select()
+      .from(salesLeads)
+      .where(eq(salesLeads.email, email));
+    return lead || undefined;
+  }
+
+  async updateSalesLeadLinkedin(email: string, linkedinUrl: string): Promise<SalesLead | undefined> {
+    const [updated] = await db
+      .update(salesLeads)
+      .set({ linkedinUrl })
+      .where(eq(salesLeads.email, email))
       .returning();
     return updated || undefined;
   }
@@ -382,6 +421,42 @@ export class MemStorage implements IStorage {
     this.industryQuestionsData.set(existingQuestions.id, updatedQuestions);
     return updatedQuestions;
   }
+
+  // Sales leads methods (for in-memory storage)
+  private salesLeadsData: Map<number, SalesLead> = new Map();
+  private salesLeadsIdCounter: number = 1;
+
+  async createSalesLead(salesLead: InsertSalesLead): Promise<SalesLead> {
+    const id = this.salesLeadsIdCounter++;
+    const newSalesLead: SalesLead = {
+      ...salesLead,
+      id,
+      submittedAt: new Date()
+    };
+    this.salesLeadsData.set(id, newSalesLead);
+    return newSalesLead;
+  }
+
+  async getAllSalesLeads(): Promise<SalesLead[]> {
+    return Array.from(this.salesLeadsData.values()).sort((a, b) => 
+      a.submittedAt.getTime() - b.submittedAt.getTime()
+    );
+  }
+
+  async getSalesLeadByEmail(email: string): Promise<SalesLead | undefined> {
+    return Array.from(this.salesLeadsData.values()).find(
+      (lead) => lead.email === email
+    );
+  }
+
+  async updateSalesLeadLinkedin(email: string, linkedinUrl: string): Promise<SalesLead | undefined> {
+    const lead = await this.getSalesLeadByEmail(email);
+    if (!lead) return undefined;
+    
+    const updatedLead = { ...lead, linkedinUrl };
+    this.salesLeadsData.set(lead.id, updatedLead);
+    return updatedLead;
+  }
 }
 
 import { SupabaseStorage } from './supabase-storage';
@@ -390,19 +465,27 @@ import { isSupabaseConfigured } from './supabase';
 // Create appropriate storage based on configuration
 let storageInstance: IStorage;
 
-// Try to use Supabase storage if environment variables are set
-if (isSupabaseConfigured()) {
-  try {
-    console.log('Using Supabase for data storage');
-    storageInstance = new SupabaseStorage();
-  } catch (error) {
-    console.warn('Failed to initialize Supabase storage:', error);
-    console.log('Falling back to in-memory storage');
+// Try database storage first, then fallback to others
+try {
+  console.log('Using PostgreSQL database for data storage');
+  storageInstance = new DatabaseStorage();
+} catch (error) {
+  console.warn('Failed to initialize database storage:', error);
+  
+  // Try to use Supabase storage if environment variables are set
+  if (isSupabaseConfigured()) {
+    try {
+      console.log('Using Supabase for data storage');
+      storageInstance = new SupabaseStorage();
+    } catch (error) {
+      console.warn('Failed to initialize Supabase storage:', error);
+      console.log('Falling back to in-memory storage');
+      storageInstance = new MemStorage();
+    }
+  } else {
+    console.log('Supabase not configured. Using in-memory storage');
     storageInstance = new MemStorage();
   }
-} else {
-  console.log('Supabase not configured. Using in-memory storage');
-  storageInstance = new MemStorage();
 }
 
 export const storage = storageInstance;
