@@ -50,32 +50,39 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
   const [expandedRecommendation, setExpandedRecommendation] = useState<number | null>(null);
   
   // Fetch the full assessment data to get recommendations
-  const { data: assessmentData, isLoading } = useQuery({
+  const { data: assessmentData, isLoading, error } = useQuery({
     queryKey: [`/api/assessment/${lead.email}`],
     enabled: true,
+    retry: 1,
   });
 
-  if (isLoading) {
-    return <div className="p-6 text-center">Loading assessment details...</div>;
-  }
+  // Show basic information from lead data while loading or if assessment isn't available
+  const assessment = assessmentData?.assessment;
+  const recommendations = assessment?.recommendations;
 
-  if (!assessmentData?.assessment) {
-    return <div className="p-6 text-center text-red-600">Unable to load assessment details</div>;
-  }
-
-  const assessment = assessmentData.assessment;
-  const recommendations = assessment.recommendations;
-
-  // Convert comma-separated strings to arrays
-  const strengthsArray = lead.strengths.split(', ').filter(s => s.trim());
-  const improvementsArray = lead.improvements.split(', ').filter(s => s.trim());
+  // Convert comma-separated strings to arrays safely
+  const strengthsArray = typeof lead.strengths === 'string' 
+    ? lead.strengths.split(', ').filter(s => s.trim())
+    : [];
+  const improvementsArray = typeof lead.improvements === 'string' 
+    ? lead.improvements.split(', ').filter(s => s.trim())
+    : [];
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
+      {/* Loading indicator */}
+      {isLoading && (
+        <div className="text-center py-4">
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-2 text-sm text-gray-600">Loading full assessment data...</p>
+        </div>
+      )}
+
       {/* Header */}
       <div className="text-center space-y-2">
         <h2 className="text-2xl font-bold text-gray-900">AI Readiness Assessment Results</h2>
         <p className="text-gray-600">{lead.email} • {getIndustryName(lead.industry)}</p>
+        <p className="text-sm text-gray-500">Submitted: {new Date(lead.submittedAt).toLocaleDateString()}</p>
       </div>
 
       {/* Score Overview */}
@@ -91,7 +98,15 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
           <CardContent>
             <div className="text-center">
               <div className="text-4xl font-bold text-blue-600 mb-2">{lead.score}/100</div>
-              <ScoreChart score={lead.score} />
+              <div className="w-full bg-gray-200 rounded-full h-2.5">
+                <div 
+                  className="bg-blue-600 h-2.5 rounded-full transition-all duration-500" 
+                  style={{ width: `${lead.score}%` }}
+                ></div>
+              </div>
+              <p className="text-sm text-gray-600 mt-2">
+                {lead.score >= 80 ? 'Advanced' : lead.score >= 60 ? 'Progressing' : lead.score >= 40 ? 'Developing' : 'Emerging'}
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -102,7 +117,24 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
             <CardTitle>Readiness Quadrants</CardTitle>
           </CardHeader>
           <CardContent>
-            <RadarChart data={lead.quadrants} />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-600">{lead.quadrants.technology}%</div>
+                <div className="text-sm text-gray-600">Technology</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-green-600">{lead.quadrants.people}%</div>
+                <div className="text-sm text-gray-600">People</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-orange-600">{lead.quadrants.process}%</div>
+                <div className="text-sm text-gray-600">Process</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-purple-600">{lead.quadrants.strategy}%</div>
+                <div className="text-sm text-gray-600">Strategy</div>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -114,14 +146,18 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
             <CardTitle className="text-green-700">Key Strengths</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
-              {strengthsArray.map((strength, index) => (
-                <li key={index} className="flex items-start gap-2">
-                  <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
-                  <span className="text-sm">{strength}</span>
-                </li>
-              ))}
-            </ul>
+            {strengthsArray.length > 0 ? (
+              <ul className="space-y-2">
+                {strengthsArray.map((strength, index) => (
+                  <li key={index} className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                    <span className="text-sm">{strength}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-gray-500 text-sm">No strengths data available</p>
+            )}
           </CardContent>
         </Card>
 
@@ -130,14 +166,18 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
             <CardTitle className="text-amber-700">Areas for Improvement</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
-              {improvementsArray.map((improvement, index) => (
-                <li key={index} className="flex items-start gap-2">
-                  <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
-                  <span className="text-sm">{improvement}</span>
-                </li>
-              ))}
-            </ul>
+            {improvementsArray.length > 0 ? (
+              <ul className="space-y-2">
+                {improvementsArray.map((improvement, index) => (
+                  <li key={index} className="flex items-start gap-2">
+                    <div className="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
+                    <span className="text-sm">{improvement}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-gray-500 text-sm">No improvement areas data available</p>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -206,6 +246,48 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
                   )}
                 </div>
               ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Assessment Status */}
+      {!recommendations && !isLoading && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <LightbulbIcon className="h-5 w-5" />
+              Assessment Status
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-600">
+              {error 
+                ? "Unable to load detailed recommendations. The assessment data may not be available."
+                : "Basic assessment information is shown above. Detailed recommendations are not available at this time."
+              }
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* LinkedIn Information */}
+      {lead.linkedinUrl && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Contact Information</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-blue-600" />
+              <a 
+                href={lead.linkedinUrl} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                LinkedIn Profile
+              </a>
             </div>
           </CardContent>
         </Card>
@@ -518,8 +600,8 @@ export default function SalesLeads() {
                         <h4 className="font-medium">{lead.email}</h4>
                         <p className="text-sm text-gray-600">{lead.industry} • {lead.score}/100</p>
                       </div>
-                      <Badge className={getReadinessColor(lead.leadSummary.readinessLevel)}>
-                        {lead.leadSummary.readinessLevel}
+                      <Badge className={getReadinessColor(lead.score >= 80 ? 'Advanced' : lead.score >= 60 ? 'Progressing' : lead.score >= 40 ? 'Developing' : 'Emerging')}>
+                        {lead.score >= 80 ? 'Advanced' : lead.score >= 60 ? 'Progressing' : lead.score >= 40 ? 'Developing' : 'Emerging'}
                       </Badge>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
@@ -567,8 +649,8 @@ export default function SalesLeads() {
                       <Badge className="bg-green-100 text-green-800">High Potential</Badge>
                     </div>
                     <div className="mt-2">
-                      <p className="text-sm"><span className="font-medium">Strengths:</span> {lead.strengths.join(", ")}</p>
-                      <p className="text-sm mt-1"><span className="font-medium">Opportunities:</span> {lead.improvements.join(", ")}</p>
+                      <p className="text-sm"><span className="font-medium">Strengths:</span> {typeof lead.strengths === 'string' ? lead.strengths : lead.strengths.join(", ")}</p>
+                      <p className="text-sm mt-1"><span className="font-medium">Opportunities:</span> {typeof lead.improvements === 'string' ? lead.improvements : lead.improvements.join(", ")}</p>
                     </div>
                   </div>
                 ))}
