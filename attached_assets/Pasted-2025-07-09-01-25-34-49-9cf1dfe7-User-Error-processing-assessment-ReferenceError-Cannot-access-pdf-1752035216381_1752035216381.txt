@@ -1,0 +1,241 @@
+2025-07-09 01:25:34.49
+9cf1dfe7
+User
+Error processing assessment: ReferenceError: Cannot access 'pdfPath' before initialization
+2025-07-09 01:25:34.49
+9cf1dfe7
+User
+at file:///home/runner/workspace/dist/index.js:1685:11
+2025-07-09 01:25:34.49
+9cf1dfe7
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-07-09 01:25:34.50
+9cf1dfe7
+User
+4:25:34 AM [express] POST /api/submit-assessment 500 in 15551ms :: {"success":false,"error":"An erro…
+2025-07-09 01:25:58.26
+9cf1dfe7
+User
+Error processing assessment: ReferenceError: Cannot access 'pdfPath' before initialization
+2025-07-09 01:25:58.26
+9cf1dfe7
+User
+at file:///home/runner/workspace/dist/index.js:1685:11
+2025-07-09 01:25:58.26
+9cf1dfe7
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-07-09 01:25:58.26
+9cf1dfe7
+User
+4:25:58 AM [express] POST /api/submit-assessment 500 in 15404ms :: {"success":false,"error":"An erro…
+
+Wrap
+
+Colors
+/sales-leads
+
+Remote Updates
+origin/main•upstream
+last fetched 2 months ago
+58 commits to push
+Commit
+Summary of your commit...
+1 changed file
+image_1752035179628.png
+Added
+Committing will automatically stage your changes.
+Extensions
+Make your workspace more powerful with new tools, commands, and integrations.
+Search by title or keyword
+Find a creator
+
+
+Verified
+
+All
+
+Random
+Featured Extensions
+Our top picks to get you started
+
+Icon Generator
+
+theflowingsky
+theflowingsky
+Easily create a beautiful icon for your Replit Extension!
+6665
+
+API Request Tester
+Replit
+A simple UI for making requests to REST and GraphQL APIs
+6284
+
+Perplexity
+
+ArnavBansal
+ArnavBansal
+Search perplexity.ai directly from the editor
+4411
+Verified Extensions
+Extensions that have been reviewed by Replit
+
+Hex Editor
+
+ArnavBansal
+ArnavBansal
+Hex editor is a tool for editing binary files one byte at a time
+1888
+
+ReplDB Export and Import
+
+Zavexeon
+Zavexeon
+ReplDB exporter and importer.
+2369
+
+GPT-Replit - ChatGPT in your Repl.
+
+Raadsel
+Raadsel
+A little ChatGPT in your Replit editor that can view your files (if you want).
+14875
+
+Sanity Studio Toolkit
+
+theflowingsky
+theflowingsky
+Authenticate Sanity CLI, query datasets, and more
+418
+
+Meme Generator
+
+ReplitIronclad
+ReplitIronclad
+The Meme Generator Extension allows you to add captions and images to memes directly from the workspace from imgflip
+2741
+
+manim
+
+ArnavBansal
+ArnavBansal
+A viewer for manim generated videos, meant for rapid development
+361
+
+SnippetVault - Store Snippets
+
+Raadsel
+Raadsel
+Store code snippets in your Repl, easily and without taking up space in your repl!
+1545
+
+Icon Generator
+
+theflowingsky
+theflowingsky
+Easily create a beautiful icon for your Replit Extension!
+6665
+
+UI Sketcher
+
+yleflour
+yleflour
+Draw your projects to life
+3068
+
+repl.tv
+
+repltv
+repltv
+Stream editing your repl to everyone and anyone.
+2493
+
+Run in Shell
+
+ArnavBansal
+ArnavBansal
+Run .sh files directly from the filetree
+635
+
+Disk Usage
+
+ryantm
+ryantm
+Explore the Disk Usage of your Repl
+903
+
+CSS Gradient Generator
+
+Bedrockminer
+Bedrockminer
+A Gradient generator I put into an extension
+2206
+
+AI Playground
+
+ReplitIronclad
+ReplitIronclad
+Chat, experiment, and compare thirteen different AI models.
+17385
+
+API Request Tester
+Replit
+A simple UI for making requests to REST and GraphQL APIs
+6284
+
+Perplexity
+
+ArnavBansal
+ArnavBansal
+Search perplexity.ai directly from the editor
+4411
+
+CSV Editor
+
+LuisAFK
+LuisAFK
+An extension for editing CSV files.
+1840
+
+ZIP Extractor
+
+7heMech
+7heMech
+The fastest zip extractor.
+2387
+
+SQL console
+
+schema:
+public
+Search...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Powered by
+
+
+
+
+
+
+Add record
+
+
+50
+0
+
+
+

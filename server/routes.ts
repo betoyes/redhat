@@ -734,8 +734,7 @@ Focus on practical, implementable solutions that ${industry} organizations have 
           ...recommendationData,
           quadrants, // Include quadrants in recommendations
           strengths, // Include processed strengths
-          improvements, // Include processed improvements  
-          pdfPath // Include PDF path
+          improvements // Include processed improvements  
         }
       };
       
@@ -757,9 +756,6 @@ Focus on practical, implementable solutions that ${industry} organizations have 
         // Update assessment with PDF path
         await storage.updateAssessmentPdfPath(email, pdfPath);
         console.log(`PDF generated and saved for assessment: ${email} at ${pdfPath}`);
-        
-        // Update the assessment data to include PDF path
-        assessmentData.recommendations.pdfPath = pdfPath;
       } catch (pdfError) {
         console.error("Error generating PDF:", pdfError);
         // Don't fail the assessment if PDF generation fails
