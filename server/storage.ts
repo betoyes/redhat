@@ -26,6 +26,7 @@ export interface IStorage {
   createAssessment(assessment: InsertAssessment): Promise<Assessment>;
   getAssessmentByEmail(email: string): Promise<Assessment | undefined>;
   updateAssessmentLinkedin(email: string, linkedinUrl: string): Promise<Assessment | undefined>;
+  updateAssessmentPdfPath(email: string, pdfPath: string): Promise<Assessment | undefined>;
   getAllAssessments(): Promise<Assessment[]>;
   
   // Industry questions methods
@@ -44,6 +45,7 @@ export interface IStorage {
   getAllSalesLeads(): Promise<SalesLead[]>;
   getSalesLeadByEmail(email: string): Promise<SalesLead | undefined>;
   updateSalesLeadLinkedin(email: string, linkedinUrl: string): Promise<SalesLead | undefined>;
+  updateSalesLeadPdfPath(email: string, pdfPath: string): Promise<SalesLead | undefined>;
 }
 
 // Database storage implementation
@@ -152,6 +154,15 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
+  async updateAssessmentPdfPath(email: string, pdfPath: string): Promise<Assessment | undefined> {
+    const [updated] = await db
+      .update(assessments)
+      .set({ pdfPath })
+      .where(eq(assessments.email, email))
+      .returning();
+    return updated || undefined;
+  }
+
   async getAllAssessments(): Promise<Assessment[]> {
     return await db.select().from(assessments);
   }
@@ -230,6 +241,15 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db
       .update(salesLeads)
       .set({ linkedinUrl })
+      .where(eq(salesLeads.email, email))
+      .returning();
+    return updated || undefined;
+  }
+
+  async updateSalesLeadPdfPath(email: string, pdfPath: string): Promise<SalesLead | undefined> {
+    const [updated] = await db
+      .update(salesLeads)
+      .set({ pdfPath })
       .where(eq(salesLeads.email, email))
       .returning();
     return updated || undefined;
@@ -365,6 +385,15 @@ export class MemStorage implements IStorage {
     this.assessmentData.set(assessment.id, updatedAssessment);
     return updatedAssessment;
   }
+
+  async updateAssessmentPdfPath(email: string, pdfPath: string): Promise<Assessment | undefined> {
+    const assessment = await this.getAssessmentByEmail(email);
+    if (!assessment) return undefined;
+    
+    const updatedAssessment = { ...assessment, pdfPath };
+    this.assessmentData.set(assessment.id, updatedAssessment);
+    return updatedAssessment;
+  }
   
   async getAllAssessments(): Promise<Assessment[]> {
     return Array.from(this.assessmentData.values());
@@ -454,6 +483,15 @@ export class MemStorage implements IStorage {
     if (!lead) return undefined;
     
     const updatedLead = { ...lead, linkedinUrl };
+    this.salesLeadsData.set(lead.id, updatedLead);
+    return updatedLead;
+  }
+
+  async updateSalesLeadPdfPath(email: string, pdfPath: string): Promise<SalesLead | undefined> {
+    const lead = await this.getSalesLeadByEmail(email);
+    if (!lead) return undefined;
+    
+    const updatedLead = { ...lead, pdfPath };
     this.salesLeadsData.set(lead.id, updatedLead);
     return updatedLead;
   }

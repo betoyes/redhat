@@ -3,6 +3,35 @@ import { Assessment } from '@shared/schema';
 import path from 'path';
 import fs from 'fs';
 
+// Enhanced function that saves PDF to disk and returns both buffer and file path
+export async function generateAndSaveAssessmentPDF(assessment: Assessment): Promise<{ buffer: Buffer; filePath: string }> {
+  // Create unique filename based on email and timestamp
+  const timestamp = new Date().getTime();
+  const safeEmail = assessment.email.replace(/[^a-zA-Z0-9]/g, '_');
+  const filename = `assessment_${safeEmail}_${timestamp}.pdf`;
+  const uploadsDir = path.join(process.cwd(), 'uploads', 'assessments');
+  const filePath = path.join(uploadsDir, filename);
+  
+  // Ensure the uploads directory exists
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+  
+  // Generate PDF buffer
+  const buffer = await generateAssessmentPDF(assessment);
+  
+  // Save to file
+  fs.writeFileSync(filePath, buffer);
+  
+  // Return relative path for database storage
+  const relativePath = path.join('uploads', 'assessments', filename);
+  
+  return {
+    buffer,
+    filePath: relativePath
+  };
+}
+
 export async function generateAssessmentPDF(assessment: Assessment): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     try {

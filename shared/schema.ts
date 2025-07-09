@@ -83,6 +83,7 @@ export const assessments = pgTable("assessments", {
   answers: json("answers").notNull().$type<Record<string, number>>(),
   score: integer("score").notNull(),
   recommendations: json("recommendations").notNull().$type<RecommendationData>(),
+  pdfPath: text("pdf_path"), // Store the path to the generated PDF file
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -188,6 +189,7 @@ export const salesLeads = pgTable("sales_leads", {
   strengths: json("strengths").notNull().$type<string[]>(),
   improvements: json("improvements").notNull().$type<string[]>(),
   linkedinUrl: text("linkedin_url"),
+  pdfPath: text("pdf_path"), // Store the path to the generated PDF file
   leadSummary: json("lead_summary").notNull().$type<{
     readinessLevel: string;
     primaryInterest: string;

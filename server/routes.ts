@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { z } from "zod";
 import { emailSchema, industrySchema, answersSchema, linkedinSchema } from "@shared/schema";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from "url";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
@@ -740,6 +741,21 @@ Focus on practical, implementable solutions that ${industry} organizations have 
       // Always create new assessment (overwrite if exists) - each submission creates a new lead record
       assessment = await storage.createAssessment(assessmentData);
       
+      // Generate and save PDF
+      let pdfPath: string | null = null;
+      try {
+        const { generateAndSaveAssessmentPDF } = await import('./pdf-generator');
+        const { buffer, filePath } = await generateAndSaveAssessmentPDF(assessment);
+        pdfPath = filePath;
+        
+        // Update assessment with PDF path
+        await storage.updateAssessmentPdfPath(email, pdfPath);
+        console.log(`PDF generated and saved for assessment: ${email} at ${pdfPath}`);
+      } catch (pdfError) {
+        console.error("Error generating PDF:", pdfError);
+        // Don't fail the assessment if PDF generation fails
+      }
+      
       // Create sales lead record
       try {
         const salesLeadData = {
@@ -748,7 +764,8 @@ Focus on practical, implementable solutions that ${industry} organizations have 
           score: normalizedScore,
           quadrants,
           strengths: strengths.join(', '),
-          improvements: improvements.join(', ')
+          improvements: improvements.join(', '),
+          pdfPath // Include PDF path in sales lead data
         };
         
         await storage.createSalesLead(salesLeadData);
@@ -840,7 +857,18 @@ Focus on practical, implementable solutions that ${industry} organizations have 
         });
       }
       
-      // Generate PDF
+      // Check if PDF file exists on disk
+      if (assessment.pdfPath) {
+        const fullPath = path.join(process.cwd(), assessment.pdfPath);
+        if (fs.existsSync(fullPath)) {
+          // Serve the existing PDF file
+          res.setHeader('Content-Type', 'application/pdf');
+          res.setHeader('Content-Disposition', `attachment; filename=ai-assessment-${email}.pdf`);
+          return res.sendFile(fullPath);
+        }
+      }
+      
+      // Generate PDF if no file exists
       const generatePDF = await import('./pdf-generator');
       const pdfBuffer = await generatePDF.generateAssessmentPDF(assessment);
       
