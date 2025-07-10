@@ -74,6 +74,14 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         italic: 'Helvetica'  // Use regular Helvetica for italic text
       };
 
+      // Helper function for properly wrapped text
+      const addWrappedText = (text: string, fontSize = 12, fontType = fonts.normal, x = 50, width = 500) => {
+        doc.fontSize(fontSize)
+           .font(fontType)
+           .fillColor(colors.dark)
+           .text(text, x, doc.y, { width, align: 'left' });
+      };
+
       // Title page with Skalena logo
       try {
         // Add Skalena logo at the top
@@ -288,13 +296,23 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
          .text('This assessment evaluates your organization across four key dimensions of AI readiness:')
          .moveDown(0.5);
 
-      doc.list([
+      // Use manual bullet points with proper text wrapping
+      const bulletPoints = [
         'Technology & Data: Infrastructure, data quality, and technical readiness',
         'People & Culture: Skills, expertise, and organizational culture',
         'Process & Governance: Workflows, ethics, and governance frameworks',
         'Strategy & Leadership: Vision, leadership support, and strategic alignment'
-      ], { bulletRadius: 2, textIndent: 20 })
-         .moveDown(1);
+      ];
+      
+      bulletPoints.forEach((item, index) => {
+        doc.fontSize(12)
+           .font(fonts.normal)
+           .fillColor(colors.dark)
+           .text(`• ${item}`, 50, doc.y, { width: 500, align: 'left' })
+           .moveDown(0.5);
+      });
+      
+      doc.moveDown(1);
 
       // Strengths & Areas for Improvement
       doc.addPage();
@@ -319,11 +337,16 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       if (recommendations.strengths && recommendations.strengths.length > 0) {
         recommendations.strengths.forEach((strength: string, index: number) => {
           doc.fontSize(12)
-             .text(`${index + 1}. ${strength}`)
+             .font(fonts.normal)
+             .fillColor(colors.dark)
+             .text(`${index + 1}. ${strength}`, 50, doc.y, { width: 500, align: 'left' })
              .moveDown(0.5);
         });
       } else {
-        doc.text('No specific strengths were identified in this assessment.')
+        doc.fontSize(12)
+           .font(fonts.normal)
+           .fillColor(colors.dark)
+           .text('No specific strengths were identified in this assessment.', 50, doc.y, { width: 500, align: 'left' })
            .moveDown(0.5);
       }
       
@@ -345,11 +368,16 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       if (recommendations.improvements && recommendations.improvements.length > 0) {
         recommendations.improvements.forEach((improvement: string, index: number) => {
           doc.fontSize(12)
-             .text(`${index + 1}. ${improvement}`)
+             .font(fonts.normal)
+             .fillColor(colors.dark)
+             .text(`${index + 1}. ${improvement}`, 50, doc.y, { width: 500, align: 'left' })
              .moveDown(0.5);
         });
       } else {
-        doc.text('No specific improvement areas were identified in this assessment.')
+        doc.fontSize(12)
+           .font(fonts.normal)
+           .fillColor(colors.dark)
+           .text('No specific improvement areas were identified in this assessment.', 50, doc.y, { width: 500, align: 'left' })
            .moveDown(0.5);
       }
 
@@ -377,18 +405,13 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
              .moveDown(0.5);
           
           // Description
-          doc.fontSize(12)
-             .font(fonts.normal)
-             .fillColor(colors.dark)
-             .text(rec.description)
-             .moveDown(0.5);
+          addWrappedText(rec.description, 12, fonts.normal);
+          doc.moveDown(0.5);
           
           // Implementation details
           if (rec.detail) {
-            doc.fontSize(12)
-               .font(fonts.italic)
-               .text(`Implementation: ${rec.detail}`)
-               .moveDown(1);
+            addWrappedText(`Implementation: ${rec.detail}`, 12, fonts.italic);
+            doc.moveDown(1);
           }
         });
       } else {
@@ -420,18 +443,15 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
              .moveDown(0.3);
           
           // Details
-          doc.fontSize(12)
-             .font(fonts.normal)
-             .text(action.details)
-             .moveDown(0.3);
+          addWrappedText(action.details, 12, fonts.normal);
+          doc.moveDown(0.3);
           
           // Timeline and expected outcome
-          doc.fontSize(12)
-             .text(`Timeline: ${action.timeline}`)
-             .moveDown(0.3);
+          addWrappedText(`Timeline: ${action.timeline}`, 12, fonts.normal);
+          doc.moveDown(0.3);
           
-          doc.text(`Expected Outcome: ${action.expectedOutcome}`)
-             .moveDown(0.3);
+          addWrappedText(`Expected Outcome: ${action.expectedOutcome}`, 12, fonts.normal);
+          doc.moveDown(0.3);
           
           // Case study if available
           if (action.caseStudy) {
@@ -441,21 +461,18 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
                .text('Case Reference:')
                .moveDown(0.2);
             
-            doc.fontSize(11)
-               .text(`${action.caseStudy.company} (${action.caseStudy.industry}): ${action.caseStudy.outcome}`)
-               .moveDown(0.2);
+            addWrappedText(`${action.caseStudy.company} (${action.caseStudy.industry}): ${action.caseStudy.outcome}`, 11, fonts.normal);
+            doc.moveDown(0.2);
             
-            doc.text(`ROI: ${action.caseStudy.roi}`)
-               .moveDown(0.8);
+            addWrappedText(`ROI: ${action.caseStudy.roi}`, 11, fonts.normal);
+            doc.moveDown(0.8);
           }
         });
       } else if (recommendations.shortTermActions && recommendations.shortTermActions.length > 0) {
         // Fallback to legacy format
         recommendations.shortTermActions.forEach((action: string, index: number) => {
-          doc.fontSize(12)
-             .font(fonts.normal)
-             .text(`${index + 1}. ${action}`)
-             .moveDown(0.5);
+          addWrappedText(`${index + 1}. ${action}`, 12, fonts.normal);
+          doc.moveDown(0.5);
         });
       } else {
         doc.text('No short-term actions were identified in this assessment.')
@@ -481,18 +498,15 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
              .moveDown(0.3);
           
           // Details
-          doc.fontSize(12)
-             .font(fonts.normal)
-             .text(action.details)
-             .moveDown(0.3);
+          addWrappedText(action.details, 12, fonts.normal);
+          doc.moveDown(0.3);
           
           // Timeline and expected outcome
-          doc.fontSize(12)
-             .text(`Timeline: ${action.timeline}`)
-             .moveDown(0.3);
+          addWrappedText(`Timeline: ${action.timeline}`, 12, fonts.normal);
+          doc.moveDown(0.3);
           
-          doc.text(`Expected Outcome: ${action.expectedOutcome}`)
-             .moveDown(0.3);
+          addWrappedText(`Expected Outcome: ${action.expectedOutcome}`, 12, fonts.normal);
+          doc.moveDown(0.3);
           
           // Case study if available
           if (action.caseStudy) {
@@ -502,21 +516,18 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
                .text('Case Reference:')
                .moveDown(0.2);
             
-            doc.fontSize(11)
-               .text(`${action.caseStudy.company} (${action.caseStudy.industry}): ${action.caseStudy.outcome}`)
-               .moveDown(0.2);
+            addWrappedText(`${action.caseStudy.company} (${action.caseStudy.industry}): ${action.caseStudy.outcome}`, 11, fonts.normal);
+            doc.moveDown(0.2);
             
-            doc.text(`ROI: ${action.caseStudy.roi}`)
-               .moveDown(0.8);
+            addWrappedText(`ROI: ${action.caseStudy.roi}`, 11, fonts.normal);
+            doc.moveDown(0.8);
           }
         });
       } else if (recommendations.mediumTermActions && recommendations.mediumTermActions.length > 0) {
         // Fallback to legacy format
         recommendations.mediumTermActions.forEach((action: string, index: number) => {
-          doc.fontSize(12)
-             .font(fonts.normal)
-             .text(`${index + 1}. ${action}`)
-             .moveDown(0.5);
+          addWrappedText(`${index + 1}. ${action}`, 12, fonts.normal);
+          doc.moveDown(0.5);
         });
       } else {
         doc.text('No medium-term actions were identified in this assessment.')
@@ -539,10 +550,8 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
            .text('Summary')
            .moveDown(0.5);
 
-        doc.fontSize(12)
-           .font(fonts.normal)
-           .text(recommendations.roi.summary || 'No ROI summary available.')
-           .moveDown(1);
+        addWrappedText(recommendations.roi.summary || 'No ROI summary available.', 12, fonts.normal);
+        doc.moveDown(1);
 
         // ROI Metrics
         if (recommendations.roi.metrics && recommendations.roi.metrics.length > 0) {
@@ -557,15 +566,11 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
                .text(metric.name)
                .moveDown(0.2);
             
-            doc.fontSize(12)
-               .font(fonts.normal)
-               .text(metric.description)
-               .moveDown(0.2);
+            addWrappedText(metric.description, 12, fonts.normal);
+            doc.moveDown(0.2);
             
-            doc.fontSize(12)
-               .font(fonts.bold)
-               .text(`Potential Improvement: ${metric.potentialImprovement}`)
-               .moveDown(0.4);
+            addWrappedText(`Potential Improvement: ${metric.potentialImprovement}`, 12, fonts.bold);
+            doc.moveDown(0.4);
                
             // Add industry references with clickable links if available
             if (metric.industryReference) {

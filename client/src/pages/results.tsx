@@ -132,6 +132,15 @@ export default function Results() {
       return;
     }
     
+    if (!joinMailingList) {
+      toast({
+        title: "Mailing List Required",
+        description: "Please accept to join our mailing list to download the report",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     toast({
       title: "Report Download",
       description: "Your report is being generated and will download shortly...",
@@ -755,7 +764,7 @@ export default function Results() {
                     onClick={handleDownloadReport}
                     className="flex-1 py-6 flex items-center justify-center"
                     variant="default"
-                    disabled={!canDownload}
+                    disabled={!canDownload || !joinMailingList}
                   >
                     <Download className="h-5 w-5 mr-2" />
                     Download PDF Report
@@ -765,7 +774,7 @@ export default function Results() {
                     onClick={handleEmailReport}
                     className="flex-1 py-6 flex items-center justify-center"
                     variant="outline"
-                    disabled={!canDownload}
+                    disabled={!canDownload || !joinMailingList}
                   >
                     <Mail className="h-5 w-5 mr-2" />
                     Email Report to Me
