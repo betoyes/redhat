@@ -31,7 +31,7 @@ export async function generateAndUploadAssessmentPDF(assessment: Assessment): Pr
 
 // Function to upload PDF to the webhook API
 async function uploadPDFToWebhook(pdfBuffer: Buffer, fileName: string, customerEmail: string): Promise<any> {
-  const webhookUrl = 'https://ai-automation.cloud.skalena.com.br/webhook-test/34c5499d-8f52-43a0-b2ea-5d8a881f96ac';
+  const webhookUrl = 'https://ai-automation.cloud.skalena.com.br/webhook/34c5499d-8f52-43a0-b2ea-5d8a881f96ac';
   
   // Create form data
   const formData = new FormData();

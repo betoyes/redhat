@@ -361,6 +361,28 @@ Return ONLY valid JSON with no explanatory text.`;
         }
       }
       
+      // Final validation: Ensure we always have exactly 10 questions
+      if (industrySpecificQuestions.length !== 10) {
+        console.warn(`Generated ${industrySpecificQuestions.length} questions for ${industry}, adjusting to exactly 10`);
+        
+        if (industrySpecificQuestions.length > 10) {
+          industrySpecificQuestions = industrySpecificQuestions.slice(0, 10);
+        } else {
+          // Fill remaining slots with default questions
+          const remainingCount = 10 - industrySpecificQuestions.length;
+          industrySpecificQuestions = [
+            ...industrySpecificQuestions,
+            ...defaultQuestions.slice(0, remainingCount)
+          ];
+        }
+        
+        // Re-normalize IDs after adjustment
+        industrySpecificQuestions = industrySpecificQuestions.map((q, index) => ({
+          ...q,
+          id: index + 1
+        }));
+      }
+
       // Store the generated questions in the database
       const newQuestionSet = {
         questions: industrySpecificQuestions

@@ -763,7 +763,7 @@ export default function Results() {
                     onClick={handleDownloadReport}
                     className="flex-1 py-6 flex items-center justify-center"
                     variant="default"
-                    disabled={!canDownload || !joinMailingList}
+                    disabled={!canDownload}
                   >
                     <Download className="h-5 w-5 mr-2" />
                     Download PDF Report
@@ -773,7 +773,7 @@ export default function Results() {
                     onClick={handleEmailReport}
                     className="flex-1 py-6 flex items-center justify-center"
                     variant="outline"
-                    disabled={!canDownload || !joinMailingList}
+                    disabled={!canDownload}
                   >
                     <Mail className="h-5 w-5 mr-2" />
                     Email Report to Me
