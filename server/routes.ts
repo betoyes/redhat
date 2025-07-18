@@ -409,6 +409,35 @@ Return ONLY valid JSON with no explanatory text.`;
     }
   });
 
+  // Clear cached industry questions (for regeneration)
+  app.delete("/api/industry-questions/:industry", async (req: Request, res: Response) => {
+    try {
+      const { industry } = req.params;
+      
+      // Clear from cache
+      delete questionsCache[industry];
+      
+      // Try to delete from database storage as well
+      try {
+        await storage.deleteIndustryQuestions(industry);
+        console.log(`Cleared cached questions for industry: ${industry}`);
+      } catch (error) {
+        console.log(`Cache cleared, but no database record found for industry: ${industry}`);
+      }
+      
+      return res.json({
+        success: true,
+        message: `Cached questions cleared for ${industry} industry`
+      });
+    } catch (error) {
+      console.error("Error clearing industry questions cache:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to clear questions cache"
+      });
+    }
+  });
+
   // Calculate assessment score and generate recommendations
   app.post("/api/submit-assessment", async (req: Request, res: Response) => {
     try {

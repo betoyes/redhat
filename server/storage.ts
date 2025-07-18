@@ -33,6 +33,7 @@ export interface IStorage {
   getIndustryQuestions(industry: string): Promise<IndustryQuestions | undefined>;
   createIndustryQuestions(industryQuestions: InsertIndustryQuestions): Promise<IndustryQuestions>;
   updateIndustryQuestions(industry: string, questionSet: any): Promise<IndustryQuestions | undefined>;
+  deleteIndustryQuestions(industry: string): Promise<boolean>;
   
   // Gemini memory methods
   getGeminiMemory(email: string, chatId: string): Promise<GeminiMemory | undefined>;
@@ -214,6 +215,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(industryQuestions.industry, industry))
       .returning();
     return updated || undefined;
+  }
+
+  async deleteIndustryQuestions(industry: string): Promise<boolean> {
+    const result = await db
+      .delete(industryQuestions)
+      .where(eq(industryQuestions.industry, industry));
+    return result.rowCount > 0;
   }
 
   // Sales leads methods
@@ -449,6 +457,13 @@ export class MemStorage implements IStorage {
     
     this.industryQuestionsData.set(existingQuestions.id, updatedQuestions);
     return updatedQuestions;
+  }
+
+  async deleteIndustryQuestions(industry: string): Promise<boolean> {
+    const existingQuestions = await this.getIndustryQuestions(industry);
+    if (!existingQuestions) return false;
+    
+    return this.industryQuestionsData.delete(existingQuestions.id);
   }
 
   // Sales leads methods (for in-memory storage)
