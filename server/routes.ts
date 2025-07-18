@@ -746,18 +746,21 @@ Focus on practical, implementable solutions that ${industry} organizations have 
       // Always create new assessment (overwrite if exists) - each submission creates a new lead record
       assessment = await storage.createAssessment(assessmentData);
       
-      // Generate and save PDF
+      // Generate and upload PDF to webhook
       let pdfPath: string | null = null;
       try {
-        const { generateAndSaveAssessmentPDF } = await import('./pdf-generator');
-        const { buffer, filePath } = await generateAndSaveAssessmentPDF(assessment);
-        pdfPath = filePath;
+        const { generateAndUploadAssessmentPDF } = await import('./pdf-generator');
+        const { buffer, webhookResponse } = await generateAndUploadAssessmentPDF(assessment);
+        
+        // Use webhook response or generate a reference path
+        pdfPath = webhookResponse?.fileUrl || `webhook-upload-${email}-${Date.now()}.pdf`;
         
         // Update assessment with PDF path
         await storage.updateAssessmentPdfPath(email, pdfPath);
-        console.log(`PDF generated and saved for assessment: ${email} at ${pdfPath}`);
+        console.log(`PDF generated and uploaded to webhook for assessment: ${email}`);
+        console.log(`Webhook response:`, webhookResponse);
       } catch (pdfError) {
-        console.error("Error generating PDF:", pdfError);
+        console.error("Error generating or uploading PDF:", pdfError);
         // Don't fail the assessment if PDF generation fails
       }
       

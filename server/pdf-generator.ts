@@ -2,8 +2,62 @@ import PDFDocument from 'pdfkit';
 import { Assessment } from '@shared/schema';
 import path from 'path';
 import fs from 'fs';
+import FormData from 'form-data';
+import axios from 'axios';
 
-// Enhanced function that saves PDF to disk and returns both buffer and file path
+// Function that uploads PDF to webhook instead of saving locally
+export async function generateAndUploadAssessmentPDF(assessment: Assessment): Promise<{ buffer: Buffer; webhookResponse: any }> {
+  // Generate PDF buffer
+  const buffer = await generateAssessmentPDF(assessment);
+  
+  // Create filename for upload
+  const timestamp = new Date().getTime();
+  const safeEmail = assessment.email.replace(/[^a-zA-Z0-9@.-]/g, '_');
+  const filename = `ai-assessment-${safeEmail}.pdf`;
+  
+  try {
+    // Upload to webhook
+    const webhookResponse = await uploadPDFToWebhook(buffer, filename, assessment.email);
+    
+    return {
+      buffer,
+      webhookResponse
+    };
+  } catch (error) {
+    console.error('Failed to upload PDF to webhook:', error);
+    throw new Error(`Webhook upload failed: ${error.message}`);
+  }
+}
+
+// Function to upload PDF to the webhook API
+async function uploadPDFToWebhook(pdfBuffer: Buffer, fileName: string, customerEmail: string): Promise<any> {
+  const webhookUrl = 'https://ai-automation.cloud.skalena.com.br/webhook-test/34c5499d-8f52-43a0-b2ea-5d8a881f96ac';
+  
+  // Create form data
+  const formData = new FormData();
+  formData.append('fileName', pdfBuffer, {
+    filename: fileName,
+    contentType: 'application/pdf'
+  });
+  formData.append('customerEmail', customerEmail);
+  
+  try {
+    const response = await axios.post(webhookUrl, formData, {
+      headers: {
+        ...formData.getHeaders()
+      },
+      timeout: 30000 // 30 second timeout
+    });
+    
+    console.log('PDF uploaded successfully to webhook:', response.status);
+    return response.data;
+  } catch (error) {
+    console.error('Webhook upload error:', error.response?.data || error.message);
+    throw error;
+  }
+}
+
+// Enhanced function that saves PDF to disk and returns both buffer and file path (kept for backward compatibility)
 export async function generateAndSaveAssessmentPDF(assessment: Assessment): Promise<{ buffer: Buffer; filePath: string }> {
   // Create unique filename based on email and timestamp
   const timestamp = new Date().getTime();
