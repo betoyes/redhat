@@ -372,11 +372,10 @@ export default function Results() {
         message="Verifying your LinkedIn profile..." 
         spinnerType="pulse"
       />
-      
       <div className="space-y-6">
         <Card>
           <CardContent className="pt-6">
-            <h2 className="text-2xl font-semibold mb-2 text-neutral-900">Assessment Results</h2>
+            <h2 className="text-2xl font-semibold mb-2 text-neutral-900">AI Assessment Results</h2>
             <p className="text-neutral-500 mb-6">Complete analysis based on your responses.</p>
             
             {/* Overall Score Section */}
