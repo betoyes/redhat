@@ -123,3 +123,13 @@ The application is designed to be resilient with graceful fallbacks, comprehensi
 - **Performance**: Reduced PDF generation complexity while maintaining all features
 - **Testing**: Verified with test generation producing 43KB professional reports
 - **Impact**: Resolved user complaints about excessive spacing and unprofessional appearance
+
+### Assessment Data Integrity Fix (July 2025)
+- **Critical Fix**: Updated `getAssessmentByEmail` methods to always return the most recent assessment
+- **Problem Solved**: Users with multiple assessments were sometimes getting PDFs from older submissions
+- **Technical Changes**:
+  - DatabaseStorage: Added `orderBy(desc(assessments.submittedAt))` to ensure latest record
+  - MemStorage: Added sorting by `createdAt` timestamp to return most recent assessment
+  - SupabaseStorage: Added `order('createdAt', { ascending: false }).limit(1)` for latest record
+- **Impact**: Guarantees users always download PDFs from their current/last answered assessment
+- **Testing**: Verified with multiple assessment scenarios to ensure data integrity

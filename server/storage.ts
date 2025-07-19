@@ -142,7 +142,8 @@ export class DatabaseStorage implements IStorage {
     const [assessment] = await db
       .select()
       .from(assessments)
-      .where(eq(assessments.email, email));
+      .where(eq(assessments.email, email))
+      .orderBy(desc(assessments.submittedAt));
     return assessment || undefined;
   }
   
@@ -380,9 +381,12 @@ export class MemStorage implements IStorage {
   }
 
   async getAssessmentByEmail(email: string): Promise<Assessment | undefined> {
-    return Array.from(this.assessmentData.values()).find(
-      (assessment) => assessment.email === email,
-    );
+    // Get all assessments for this email and return the most recent one
+    const assessments = Array.from(this.assessmentData.values())
+      .filter(assessment => assessment.email === email)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    
+    return assessments[0] || undefined;
   }
 
   async updateAssessmentLinkedin(email: string, linkedinUrl: string): Promise<Assessment | undefined> {

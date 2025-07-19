@@ -144,6 +144,8 @@ export class SupabaseStorage implements IStorage {
         .from('assessments')
         .select()
         .eq('email', email)
+        .order('createdAt', { ascending: false })
+        .limit(1)
         .single();
       
       if (error && error.code !== 'PGRST116') throw error; // PGRST116 is "not found" error
