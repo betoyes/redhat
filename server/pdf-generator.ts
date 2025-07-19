@@ -100,10 +100,6 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         }
       });
 
-      // Page tracking
-      let currentPage = 1;
-      const totalPages = 7; // Estimate total pages
-
       // Define fonts
       const fonts = {
         normal: 'Helvetica',
@@ -117,29 +113,8 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         light: '#666666'
       };
 
-      // Helper functions
-      const addPageNumber = () => {
-        doc.fontSize(10)
-           .font(fonts.normal)
-           .fillColor(colors.light)
-           .text(`Page ${currentPage} of ${totalPages}`, 0, doc.page.height - 50, { 
-             align: 'center',
-             width: doc.page.width
-           });
-      };
-
-      const addNewPage = () => {
-        addPageNumber();
-        doc.addPage();
-        currentPage++;
-      };
-
-      const addSection = (title: string, content: string, spacing = 15) => {
-        // Check if we need a new page
-        if (doc.y > doc.page.height - 150) {
-          addNewPage();
-        }
-        
+      // Helper functions - simplified without page tracking
+      const addSection = (title: string, content: string) => {
         doc.fontSize(14)
            .font(fonts.bold)
            .fillColor(colors.primary)
@@ -154,7 +129,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
              width: doc.page.width - 120,
              lineGap: 2
            })
-           .moveDown(spacing / 10);
+           .moveDown(1);
       };
 
       const addBulletPoint = (text: string) => {
@@ -240,11 +215,8 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
          })
          .moveDown(1);
 
-      // Add page number to first page
-      addPageNumber();
-      
       // Table of contents
-      addNewPage();
+      doc.addPage();
       
       doc.fontSize(20)
          .font(fonts.bold)
@@ -271,14 +243,14 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       });
       
       // Executive Summary
-      addNewPage();
+      doc.addPage();
       
       addSection('1. Executive Summary', 
         `This comprehensive AI readiness assessment has been conducted by Skalena, a leading AI transformation consultancy specializing in enterprise artificial intelligence adoption across multiple industries. Our proprietary evaluation framework analyzes your organization's capabilities across four critical dimensions: Technology & Data Infrastructure, People & Culture, Process & Governance, and Strategy & Leadership.\n\nYour organization achieved an overall AI readiness score of ${recommendations.overallScore}/100, positioning you within the ${scoreLevel} maturity level for AI adoption in the ${assessment.industry} sector.\n\nKey organizational strengths identified include: ${recommendations.strengths.join(', ')}. These foundational capabilities provide a solid platform for accelerated AI implementation and should be leveraged to drive transformation initiatives.\n\nPrimary development opportunities include: ${recommendations.improvements.join(', ')}. Addressing these areas will be critical for achieving AI maturity and realizing the full potential of artificial intelligence within your organization.\n\nSkalena's assessment methodology draws from our extensive experience implementing AI solutions across Fortune 500 companies and emerging enterprises. This report provides industry-specific recommendations, proven implementation frameworks, and strategic guidance to accelerate your AI transformation journey while mitigating common adoption risks.`
       );
 
       // Assessment Results
-      addNewPage();
+      doc.addPage();
       
       doc.fontSize(18)
          .font(fonts.bold)
@@ -319,7 +291,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       );
 
       // Strengths & Areas for Improvement
-      addNewPage();
+      doc.addPage();
       
       doc.fontSize(18)
          .font(fonts.bold)
@@ -338,7 +310,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       );
 
       // Specific Recommendations  
-      addNewPage();
+      doc.addPage();
       
       let recContent = 'Based on your assessment results, we recommend the following strategic initiatives:\n\n';
       if (recommendations.specificRecommendations && recommendations.specificRecommendations.length > 0) {
@@ -352,7 +324,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       addSection('4. Specific Recommendations', recContent);
 
       // Action Plan
-      addNewPage();
+      doc.addPage();
       
       let actionContent = '';
       
@@ -386,7 +358,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       addSection('5. Action Plan', actionContent);
 
       // Expected ROI
-      addNewPage();
+      doc.addPage();
       
       let roiContent = '';
       if (recommendations.roi) {
@@ -405,7 +377,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       addSection('6. Expected ROI', roiContent);
 
       // Implementation KPIs
-      addNewPage();
+      doc.addPage();
       
       let kpiContent = 'Key Performance Indicators for Measuring AI Adoption Success\n\n';
       if (recommendations.roi && recommendations.roi.implementationKPIs && recommendations.roi.implementationKPIs.length > 0) {
@@ -432,9 +404,6 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
                  width: doc.page.width - 100, 
                  align: 'center' 
                });
-
-      // Add final page number
-      addPageNumber();
 
       // Generate a buffer from the PDF
       const chunks: Buffer[] = [];
