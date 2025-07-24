@@ -143,7 +143,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(assessments)
       .where(eq(assessments.email, email))
-      .orderBy(desc(assessments.submittedAt));
+      .orderBy(desc(assessments.createdAt));
     return assessment || undefined;
   }
   

@@ -133,3 +133,11 @@ The application is designed to be resilient with graceful fallbacks, comprehensi
   - SupabaseStorage: Added `order('createdAt', { ascending: false }).limit(1)` for latest record
 - **Impact**: Guarantees users always download PDFs from their current/last answered assessment
 - **Testing**: Verified with multiple assessment scenarios to ensure data integrity
+
+### SQL Syntax Error Fix (July 2025)
+- **Critical Issue**: SQL syntax error with `desc` function in DatabaseStorage causing assessment submission failures
+- **Error Details**: "syntax error at or near 'desc'" was breaking the results page presentation
+- **Root Cause**: Incorrect field name `submittedAt` used instead of schema-defined `createdAt` for assessments table
+- **Fix Applied**: Updated `getAssessmentByEmail` to use correct field: `assessments.createdAt`
+- **Impact**: Assessment submission and results page now function correctly without SQL errors
+- **Testing**: Verified API endpoints working and data retrieval successful
