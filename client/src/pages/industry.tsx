@@ -18,9 +18,9 @@ const steps = [
 ];
 
 export default function Industry() {
-  // Set default industry to the first one in the list or preserve from context
+  // Always default to the first industry (top-left option) when arriving on this page
   const { assessmentData, setAssessmentData } = useContext(AssessmentContext);
-  const [selectedIndustry, setSelectedIndustry] = useState(assessmentData.industry || INDUSTRIES[0].id);
+  const [selectedIndustry, setSelectedIndustry] = useState(INDUSTRIES[0].id);
   const [isLoading, setIsLoading] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
