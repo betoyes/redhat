@@ -6,11 +6,12 @@ const supabaseKey = process.env.SUPABASE_API_KEY;
 
 let supabaseClient = null;
 
-// Helper function to validate a URL
-function isValidUrl(string: string): boolean {
+// Helper function to validate a Supabase URL
+function isValidSupabaseUrl(string: string): boolean {
   try {
-    new URL(string);
-    return true;
+    const url = new URL(string);
+    // Check if it's a valid Supabase URL format
+    return url.hostname.includes('supabase') && (url.protocol === 'https:' || url.protocol === 'http:');
   } catch (_) {
     return false;
   }
@@ -18,16 +19,15 @@ function isValidUrl(string: string): boolean {
 
 // Validate and create Supabase client if environment variables are valid
 if (!supabaseUrl || !supabaseKey) {
-  console.warn('Supabase environment variables are not set. Data will be stored in memory.');
-} else if (!isValidUrl(supabaseUrl)) {
-  console.error('Invalid Supabase URL provided. Data will be stored in memory.');
+  // Silently skip Supabase initialization if not configured
+} else if (!isValidSupabaseUrl(supabaseUrl)) {
+  // Silently skip invalid URLs (they might be placeholder text)
 } else {
   try {
     supabaseClient = createClient(supabaseUrl, supabaseKey);
     console.log('Supabase client initialized successfully');
   } catch (error) {
     console.error('Error initializing Supabase client:', error);
-    console.warn('Falling back to memory storage');
   }
 }
 
