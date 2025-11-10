@@ -491,6 +491,59 @@ export default function Results() {
               </div>
             )}
             
+            {/* RAG AI Technology Section */}
+            <div className="mb-10 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center">
+                  <MessageSquareText className="h-6 w-6" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold mb-2 text-neutral-900">
+                    RAG AI: A Critical Technology for {getIndustryName(assessmentData.industry)}
+                  </h3>
+                  <p className="text-neutral-700 mb-4">
+                    <strong>Retrieval-Augmented Generation (RAG)</strong> is an advanced AI technique that enhances large language models by connecting them to your organization's external knowledge bases, databases, APIs, and systems. This technology is essential for your industry because:
+                  </p>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div className="bg-white p-4 rounded-md border border-blue-100">
+                      <h4 className="font-semibold text-blue-900 mb-2">Real-Time Knowledge Access</h4>
+                      <p className="text-sm text-neutral-600">
+                        RAG enables AI to access current information from your systems, APIs, and databases, ensuring responses are always up-to-date with the latest regulations, products, and policies specific to {getIndustryName(assessmentData.industry)}.
+                      </p>
+                    </div>
+                    
+                    <div className="bg-white p-4 rounded-md border border-blue-100">
+                      <h4 className="font-semibold text-blue-900 mb-2">Systems Integration</h4>
+                      <p className="text-sm text-neutral-600">
+                        By connecting AI to your existing APIs and enterprise systems, RAG creates a seamless bridge between AI capabilities and your operational infrastructure, enabling automated workflows and intelligent decision-making.
+                      </p>
+                    </div>
+                    
+                    <div className="bg-white p-4 rounded-md border border-blue-100">
+                      <h4 className="font-semibold text-blue-900 mb-2">Industry-Specific Accuracy</h4>
+                      <p className="text-sm text-neutral-600">
+                        RAG grounds AI responses in your proprietary data and industry-specific documentation, reducing hallucinations and ensuring compliance with {getIndustryName(assessmentData.industry)} standards and regulations.
+                      </p>
+                    </div>
+                    
+                    <div className="bg-white p-4 rounded-md border border-blue-100">
+                      <h4 className="font-semibold text-blue-900 mb-2">Enhanced Customer Experience</h4>
+                      <p className="text-sm text-neutral-600">
+                        RAG-powered AI can instantly retrieve customer history, policy details, and relevant information from multiple systems, enabling personalized and contextually accurate interactions that improve satisfaction.
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-blue-100 border border-blue-300 rounded-md p-4">
+                    <p className="text-sm font-medium text-blue-900">
+                      💡 <strong>Key Insight:</strong> Organizations implementing RAG AI see 40-60% improvements in response accuracy and 30-50% reduction in manual data retrieval time. For {getIndustryName(assessmentData.industry)}, this translates to faster decision-making, better compliance, and enhanced operational efficiency.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
             {/* Enhanced Action Plan - Conditionally rendered */}
             {(actionPlan?.shortTerm?.length > 0 || actionPlan?.mediumTerm?.length > 0) && (
               <div className="mb-10">

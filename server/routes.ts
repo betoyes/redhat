@@ -283,6 +283,8 @@ REQUIREMENTS:
 3. Include questions about Agentic AI and Autonomous AI systems specific to ${industry} operations
 4. Address ${industry}-specific data types, workflows, and operational challenges
 5. Consider ${industry} customer interactions, business models, and value chains
+6. MUST include questions about RAG (Retrieval-Augmented Generation) for connecting AI to external knowledge bases, APIs, and systems integrations
+7. MUST include questions about AIOps (AI for IT Operations) for automated monitoring, incident response, and system optimization
 
 MANDATORY STRUCTURE:
 Return exactly 10 questions in this JSON format:
@@ -312,6 +314,8 @@ CRITICAL REQUIREMENTS:
 - Address customer-facing, operational, and strategic AI applications in ${industry}
 - Questions should evaluate readiness for implementing AI in actual ${industry} workflows
 - Include questions about autonomous decision-making systems relevant to ${industry}
+- AT LEAST 1-2 questions must assess RAG readiness: ability to connect AI to external databases, APIs, documentation systems, and knowledge bases specific to ${industry}
+- AT LEAST 1 question must assess AIOps capabilities: using AI for system monitoring, automated incident response, predictive maintenance, and IT operations optimization in ${industry}
 - Ensure questions assess both technical and organizational readiness for ${industry}-specific AI adoption
 
 Original structure to adapt: ${JSON.stringify(defaultQuestions, null, 2)}

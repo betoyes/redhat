@@ -25,7 +25,7 @@ export const INDUSTRIES = [
   },
   {
     id: 'healthplans',
-    name: 'Health Plans',
+    name: 'Health Insurance',
     description: 'Health insurance providers, health coverage',
     icon: 'Award'
   },
