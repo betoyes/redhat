@@ -34,12 +34,6 @@ export const INDUSTRIES = [
     name: 'Hospitals',
     description: 'Hospitals, clinics, medical centers',
     icon: 'Heart'
-  },
-  {
-    id: 'laboratories',
-    name: 'Laboratories',
-    description: 'Clinical laboratories, diagnostics, analysis',
-    icon: 'Flask'
   }
 ];
 

@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { 
   Download, Check, ChevronDown, ChevronUp, Linkedin,
-  MessageSquareText, BarChart4, LightbulbIcon, Mail
+  MessageSquareText, BarChart4, LightbulbIcon
 } from 'lucide-react';
 import ProgressTracker from '@/components/progress-tracker';
 import RadarChart from '@/components/ui/radar-chart';
@@ -167,32 +167,6 @@ export default function Results() {
         variant: "destructive"
       });
     }
-  };
-  
-  const handleEmailReport = () => {
-    if (!canDownload) {
-      toast({
-        title: "LinkedIn Verification Required",
-        description: "Please verify your LinkedIn profile to email the report",
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    const mailingListMessage = joinMailingList 
-      ? "You've been added to our mailing list for updates." 
-      : "";
-    
-    toast({
-      title: "Report Sent",
-      description: `Your assessment report has been sent to ${assessmentData.email}. ${mailingListMessage}`,
-    });
-    
-    // In a real implementation, this would make an API call to send the email and handle mailing list opt-in
-    console.log(`Email report to ${assessmentData.email}, Mailing list opt-in: ${joinMailingList}`);
-    
-    // If this was a real implementation, we would add this to the API call:
-    // mailingListOptIn: joinMailingList
   };
   
   const handleSubmitLinkedin = async () => {
@@ -384,6 +358,7 @@ export default function Results() {
                 <div className="mb-4 md:mb-0">
                   <h3 className="text-lg font-medium mb-1 text-neutral-900">Overall Score</h3>
                   <p className="text-neutral-500">AI Adoption Readiness Level</p>
+                  <p className="text-3xl font-bold text-primary mt-2">{overallScore}/100</p>
                 </div>
                 <div className="flex items-center">
                   <ScoreChart score={overallScore} />
@@ -757,7 +732,7 @@ export default function Results() {
                   )}
                 </div>
                 
-                {/* Download/Email Buttons */}
+                {/* Download Button */}
                 <div className="flex flex-col sm:flex-row gap-4 mt-6">
                   <Button 
                     onClick={handleDownloadReport}
@@ -767,16 +742,6 @@ export default function Results() {
                   >
                     <Download className="h-5 w-5 mr-2" />
                     Download PDF Report
-                  </Button>
-                  
-                  <Button 
-                    onClick={handleEmailReport}
-                    className="flex-1 py-6 flex items-center justify-center"
-                    variant="outline"
-                    disabled={!canDownload}
-                  >
-                    <Mail className="h-5 w-5 mr-2" />
-                    Email Report to Me
                   </Button>
                 </div>
               </div>
