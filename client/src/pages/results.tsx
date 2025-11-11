@@ -544,6 +544,149 @@ export default function Results() {
               </div>
             </div>
             
+            {/* Personalized RAG Adoption Approach */}
+            {results.ragAdoptionPlan && (
+              <div className="mb-10 bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4 text-neutral-900">
+                  Your Personalized RAG Adoption Approach
+                </h3>
+                
+                {/* Readiness Level */}
+                <div className="mb-6 p-4 bg-white rounded-lg border border-green-200">
+                  <h4 className="font-semibold text-green-900 mb-2">RAG Readiness Assessment</h4>
+                  <p className="text-neutral-700">{results.ragAdoptionPlan.readinessLevel}</p>
+                </div>
+                
+                {/* Key Gaps */}
+                {results.ragAdoptionPlan.keyGaps && results.ragAdoptionPlan.keyGaps.length > 0 && (
+                  <div className="mb-6">
+                    <h4 className="font-semibold text-neutral-900 mb-3">Critical Gaps to Address</h4>
+                    <div className="space-y-2">
+                      {results.ragAdoptionPlan.keyGaps.map((gap, index) => (
+                        <div key={`gap-${index}`} className="flex items-start gap-2 p-3 bg-white rounded-md border border-orange-200">
+                          <span className="flex-shrink-0 w-6 h-6 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-sm font-semibold">
+                            {index + 1}
+                          </span>
+                          <p className="text-sm text-neutral-700">{gap}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Adoption Phases */}
+                {results.ragAdoptionPlan.adoptionPhases && results.ragAdoptionPlan.adoptionPhases.length > 0 && (
+                  <div className="mb-6">
+                    <h4 className="font-semibold text-neutral-900 mb-3">Phased Implementation Roadmap</h4>
+                    <div className="space-y-4">
+                      {results.ragAdoptionPlan.adoptionPhases.map((phase, index) => (
+                        <div key={`phase-${index}`} className="p-4 bg-white rounded-lg border border-green-200" data-testid={`rag-phase-${index}`}>
+                          <h5 className="font-bold text-green-900 mb-2">{phase.phase}</h5>
+                          <p className="text-sm text-neutral-700 mb-3 italic">{phase.objective}</p>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            {phase.technicalFocus && phase.technicalFocus.length > 0 && (
+                              <div>
+                                <p className="text-xs font-semibold text-neutral-600 mb-2">Technical Focus</p>
+                                <ul className="space-y-1">
+                                  {phase.technicalFocus.map((item, i) => (
+                                    <li key={`tech-${i}`} className="text-xs text-neutral-600 flex items-start gap-1">
+                                      <span className="text-green-600">•</span>
+                                      <span>{item}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                            
+                            {phase.governanceNeeds && phase.governanceNeeds.length > 0 && (
+                              <div>
+                                <p className="text-xs font-semibold text-neutral-600 mb-2">Governance Needs</p>
+                                <ul className="space-y-1">
+                                  {phase.governanceNeeds.map((item, i) => (
+                                    <li key={`gov-${i}`} className="text-xs text-neutral-600 flex items-start gap-1">
+                                      <span className="text-blue-600">•</span>
+                                      <span>{item}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                            
+                            {phase.successMetrics && phase.successMetrics.length > 0 && (
+                              <div>
+                                <p className="text-xs font-semibold text-neutral-600 mb-2">Success Metrics</p>
+                                <ul className="space-y-1">
+                                  {phase.successMetrics.map((item, i) => (
+                                    <li key={`metric-${i}`} className="text-xs text-neutral-600 flex items-start gap-1">
+                                      <span className="text-purple-600">•</span>
+                                      <span>{item}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Technology Stack */}
+                {results.ragAdoptionPlan.integrationStack && (
+                  <div>
+                    <h4 className="font-semibold text-neutral-900 mb-3">Recommended Technology Stack for {getIndustryName(assessmentData.industry)}</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {results.ragAdoptionPlan.integrationStack.dataSources && results.ragAdoptionPlan.integrationStack.dataSources.length > 0 && (
+                        <div className="p-4 bg-white rounded-md border border-blue-100" data-testid="rag-stack-datasources">
+                          <h5 className="font-semibold text-sm text-blue-900 mb-2">Data Sources</h5>
+                          <ul className="space-y-1">
+                            {results.ragAdoptionPlan.integrationStack.dataSources.map((item, i) => (
+                              <li key={`ds-${i}`} className="text-xs text-neutral-700">• {item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      
+                      {results.ragAdoptionPlan.integrationStack.retrievalLayer && results.ragAdoptionPlan.integrationStack.retrievalLayer.length > 0 && (
+                        <div className="p-4 bg-white rounded-md border border-purple-100" data-testid="rag-stack-retrieval">
+                          <h5 className="font-semibold text-sm text-purple-900 mb-2">Retrieval Layer</h5>
+                          <ul className="space-y-1">
+                            {results.ragAdoptionPlan.integrationStack.retrievalLayer.map((item, i) => (
+                              <li key={`rl-${i}`} className="text-xs text-neutral-700">• {item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      
+                      {results.ragAdoptionPlan.integrationStack.orchestration && results.ragAdoptionPlan.integrationStack.orchestration.length > 0 && (
+                        <div className="p-4 bg-white rounded-md border border-green-100" data-testid="rag-stack-orchestration">
+                          <h5 className="font-semibold text-sm text-green-900 mb-2">Orchestration</h5>
+                          <ul className="space-y-1">
+                            {results.ragAdoptionPlan.integrationStack.orchestration.map((item, i) => (
+                              <li key={`orch-${i}`} className="text-xs text-neutral-700">• {item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      
+                      {results.ragAdoptionPlan.integrationStack.guardrails && results.ragAdoptionPlan.integrationStack.guardrails.length > 0 && (
+                        <div className="p-4 bg-white rounded-md border border-red-100" data-testid="rag-stack-guardrails">
+                          <h5 className="font-semibold text-sm text-red-900 mb-2">Guardrails & Security</h5>
+                          <ul className="space-y-1">
+                            {results.ragAdoptionPlan.integrationStack.guardrails.map((item, i) => (
+                              <li key={`guard-${i}`} className="text-xs text-neutral-700">• {item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            
             {/* Enhanced Action Plan - Conditionally rendered */}
             {(actionPlan?.shortTerm?.length > 0 || actionPlan?.mediumTerm?.length > 0) && (
               <div className="mb-10">

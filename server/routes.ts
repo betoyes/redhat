@@ -505,15 +505,16 @@ Return ONLY valid JSON with no explanatory text.`;
         return labels[key];
       });
       
-      // Generate recommendations using Gemini
+      // Generate recommendations and RAG adoption plan using Gemini
       let recommendations: any[] = [];
+      let ragAdoptionPlan: any = undefined;
       
       try {
         if (GEMINI_API_KEY) {
           // Initialize Gemini model
           const model = geminiAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
           
-          const prompt = `You are a senior AI transformation consultant specializing in ${industry} industry implementations. Generate exactly 3 highly specific, actionable recommendations for a ${industry} organization seeking AI adoption.
+          const prompt = `You are a senior AI transformation consultant specializing in ${industry} industry implementations. Generate exactly 3 highly specific, actionable recommendations AND a personalized RAG adoption plan for a ${industry} organization seeking AI adoption.
 
 ORGANIZATION PROFILE:
 - Industry: ${industry}
@@ -526,9 +527,13 @@ ORGANIZATION PROFILE:
 - Key Improvement Areas: ${improvements.join(', ')}
 
 REQUIREMENTS:
-Generate 3 recommendations that directly address their weakness areas while leveraging their strengths. Each recommendation must be industry-specific with actual ${industry} terminology, processes, and use cases.
+1. Generate 3 recommendations that directly address their weakness areas while leveraging their strengths. Each recommendation must be industry-specific with actual ${industry} terminology, processes, and use cases.
+2. Create a personalized RAG (Retrieval-Augmented Generation) adoption plan tailored to their readiness level and industry needs.
 
-MANDATORY STRUCTURE - Return valid JSON array with this exact format:
+MANDATORY STRUCTURE - Return valid JSON object with this exact format:
+
+{
+  "recommendations": [
 
 [
   {
@@ -580,6 +585,46 @@ MANDATORY STRUCTURE - Return valid JSON array with this exact format:
   }
 ]
 
+  ],
+  "ragAdoptionPlan": {
+    "readinessLevel": "Brief assessment based on scores (Beginner/Intermediate/Advanced) with explanation",
+    "keyGaps": [
+      "Specific gap based on weak quadrants",
+      "Another critical gap hindering RAG adoption",
+      "Data/infrastructure readiness gap"
+    ],
+    "adoptionPhases": [
+      {
+        "phase": "Phase 1: Foundation (0-3 months)",
+        "objective": "${industry}-specific objective",
+        "technicalFocus": ["${industry} technical requirement", "Infrastructure element", "Data prep step"],
+        "governanceNeeds": ["${industry} governance", "Compliance consideration", "Security requirement"],
+        "successMetrics": ["Metric 1", "Metric 2", "Metric 3"]
+      },
+      {
+        "phase": "Phase 2: Implementation (3-6 months)",
+        "objective": "Build RAG for ${industry}",
+        "technicalFocus": ["${industry} RAG architecture", "${industry} systems integration", "Vector database"],
+        "governanceNeeds": ["Data governance", "Quality assurance", "Monitoring"],
+        "successMetrics": ["Accuracy metric", "Performance metric", "Adoption metric"]
+      },
+      {
+        "phase": "Phase 3: Scale & Optimize (6-12 months)",
+        "objective": "Expand RAG across ${industry}",
+        "technicalFocus": ["Multi-domain RAG", "Advanced retrieval", "Optimization"],
+        "governanceNeeds": ["Enterprise governance", "Continuous improvement", "Risk management"],
+        "successMetrics": ["Business impact", "ROI metric", "User satisfaction"]
+      }
+    ],
+    "integrationStack": {
+      "dataSources": ["${industry} CRM/ERP", "${industry} API/knowledge base", "Real-time data"],
+      "retrievalLayer": ["Vector DB (Pinecone/Weaviate/Qdrant)", "Embedding model", "Search tech"],
+      "orchestration": ["LLM provider", "RAG framework (LangChain/LlamaIndex)", "API gateway"],
+      "guardrails": ["${industry} compliance filtering", "Hallucination detection", "Access control"]
+    }
+  }
+}
+
 CRITICAL REQUIREMENTS:
 1. Use ONLY authentic ${industry} terminology, processes, and systems
 2. Reference real ${industry} regulations, standards, and compliance requirements
@@ -587,7 +632,8 @@ CRITICAL REQUIREMENTS:
 4. Provide realistic ROI projections based on ${industry} benchmarks
 5. Address specific ${industry} challenges (e.g., regulatory, operational, customer-facing)
 6. Ensure all recommendations directly improve their weak quadrants: ${improvements.join(', ')}
-7. Return ONLY valid JSON - no explanatory text, markdown, or formatting
+7. For RAG plan: tailor readiness level to actual scores, address weak quadrants in keyGaps, recommend specific named technologies
+8. Return ONLY valid JSON - no explanatory text, markdown, code fences, or formatting
 
 Focus on practical, implementable solutions that ${industry} organizations have successfully deployed.`;
           
@@ -597,16 +643,32 @@ Focus on practical, implementable solutions that ${industry} organizations have 
           const text = response.text();
           
           try {
-            // Extract JSON from the response (Gemini sometimes adds explanations)
-            const jsonMatch = text.match(/\[[\s\S]*\]/);
-            const jsonText = jsonMatch ? jsonMatch[0] : text;
+            // Extract JSON from the response (Gemini sometimes adds explanations or code fences)
+            let cleanedText = text.trim();
+            
+            // Remove markdown code fences if present
+            if (cleanedText.startsWith('```')) {
+              cleanedText = cleanedText.replace(/^```(?:json)?\n?/,  '').replace(/\n?```$/,  '');
+            }
+            
+            // Extract JSON object
+            const jsonMatch = cleanedText.match(/{[\s\S]*}/);
+            const jsonText = jsonMatch ? jsonMatch[0] : cleanedText;
             
             // Parse the JSON response
             const jsonResponse = JSON.parse(jsonText);
             
-            // Check if the response is an array or has a recommendations array
-            recommendations = Array.isArray(jsonResponse) ? jsonResponse : 
-                            (jsonResponse.recommendations || jsonResponse.items || Object.values(jsonResponse)[0] || []);
+            // Extract recommendations and RAG adoption plan
+            if (jsonResponse.recommendations && Array.isArray(jsonResponse.recommendations)) {
+              recommendations = jsonResponse.recommendations;
+              ragAdoptionPlan = jsonResponse.ragAdoptionPlan;
+            } else if (Array.isArray(jsonResponse)) {
+              // Fallback: if response is just an array, treat it as recommendations
+              recommendations = jsonResponse;
+            } else {
+              // Try to find recommendations in the response
+              recommendations = jsonResponse.items || Object.values(jsonResponse)[0] || [];
+            }
                             
             // Ensure we have at least one recommendation
             if (recommendations.length === 0) {
@@ -675,7 +737,7 @@ Focus on practical, implementable solutions that ${industry} organizations have 
         ];
       }
       
-      // Create detailed recommendation data structure
+      // Create detailed recommendation data structure (ragAdoptionPlan is now extracted from the same Gemini response)
       const recommendationData = {
         overallScore: normalizedScore,
         strengths,
@@ -684,6 +746,7 @@ Focus on practical, implementable solutions that ${industry} organizations have 
         specificRecommendations: recommendations,
         shortTermActions: recommendations.map(r => r.title), // For backward compatibility
         mediumTermActions: recommendations.map(r => r.title), // For backward compatibility
+        ragAdoptionPlan, // Add the RAG adoption plan
         actionPlan: {
           shortTerm: [
             {

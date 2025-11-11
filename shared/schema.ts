@@ -70,6 +70,23 @@ export interface RecommendationData {
       metrics: string[];
     }>;
   };
+  ragAdoptionPlan?: {
+    readinessLevel: string;
+    keyGaps: string[];
+    adoptionPhases: Array<{
+      phase: string;
+      objective: string;
+      technicalFocus: string[];
+      governanceNeeds: string[];
+      successMetrics: string[];
+    }>;
+    integrationStack: {
+      dataSources: string[];
+      retrievalLayer: string[];
+      orchestration: string[];
+      guardrails: string[];
+    };
+  };
   shortTermActions: string[];  // Keep for backward compatibility
   mediumTermActions: string[]; // Keep for backward compatibility
 }
