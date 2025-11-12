@@ -401,9 +401,7 @@ export default function SalesLeads() {
   // Delete lead mutation
   const deleteMutation = useMutation({
     mutationFn: async (leadId: number) => {
-      return await apiRequest(`/api/sales-leads/${leadId}`, {
-        method: 'DELETE',
-      });
+      return await apiRequest('DELETE', `/api/sales-leads/${leadId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/sales-leads'] });
@@ -424,15 +422,14 @@ export default function SalesLeads() {
   // Delete all leads mutation
   const deleteAllMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('/api/sales-leads', {
-        method: 'DELETE',
-      });
+      const response = await apiRequest('DELETE', '/api/sales-leads');
+      return await response.json();
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/sales-leads'] });
       toast({
         title: "All Leads Deleted",
-        description: `Successfully deleted ${data.deletedCount} leads.`,
+        description: `Successfully deleted ${data.deletedCount || 0} leads.`,
       });
     },
     onError: () => {
@@ -447,13 +444,7 @@ export default function SalesLeads() {
   // Update comment mutation
   const updateCommentMutation = useMutation({
     mutationFn: async ({ id, comments }: { id: number; comments: string }) => {
-      return await apiRequest(`/api/sales-leads/${id}/comment`, {
-        method: 'PATCH',
-        body: JSON.stringify({ comments }),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      return await apiRequest('PATCH', `/api/sales-leads/${id}/comment`, { comments });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/sales-leads'] });
