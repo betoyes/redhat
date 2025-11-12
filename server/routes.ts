@@ -1387,5 +1387,190 @@ Focus on practical, implementable solutions that ${industry} organizations have 
     }
   });
 
+  // Delete individual sales lead
+  app.delete("/api/sales-leads/:id", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      if (isNaN(id)) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid lead ID"
+        });
+      }
+      
+      const deleted = await storage.deleteSalesLead(id);
+      
+      if (!deleted) {
+        return res.status(404).json({
+          success: false,
+          error: "Lead not found"
+        });
+      }
+      
+      return res.json({
+        success: true,
+        message: "Lead deleted successfully"
+      });
+    } catch (error) {
+      console.error("Error deleting sales lead:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to delete lead"
+      });
+    }
+  });
+
+  // Delete all sales leads (bulk delete)
+  app.delete("/api/sales-leads", async (req: Request, res: Response) => {
+    try {
+      const deletedCount = await storage.deleteAllSalesLeads();
+      
+      return res.json({
+        success: true,
+        message: `Successfully deleted ${deletedCount} leads`,
+        deletedCount
+      });
+    } catch (error) {
+      console.error("Error deleting all sales leads:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to delete all leads"
+      });
+    }
+  });
+
+  // Update sales lead comment
+  app.patch("/api/sales-leads/:id/comment", async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { comments } = req.body;
+      
+      if (isNaN(id)) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid lead ID"
+        });
+      }
+      
+      if (typeof comments !== 'string') {
+        return res.status(400).json({
+          success: false,
+          error: "Comments must be a string"
+        });
+      }
+      
+      const updatedLead = await storage.updateSalesLeadComment(id, comments);
+      
+      if (!updatedLead) {
+        return res.status(404).json({
+          success: false,
+          error: "Lead not found"
+        });
+      }
+      
+      return res.json({
+        success: true,
+        lead: updatedLead
+      });
+    } catch (error) {
+      console.error("Error updating sales lead comment:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to update comment"
+      });
+    }
+  });
+
+  // Export sales leads as CSV
+  app.get("/api/sales-leads/export", async (req: Request, res: Response) => {
+    try {
+      const { search, industry, email, domain } = req.query;
+      
+      const assessments = await storage.getAllAssessments();
+      
+      // Format assessments as sales leads (same filtering logic as GET /api/sales-leads)
+      let salesLeads = assessments.map(assessment => ({
+        id: assessment.id,
+        email: assessment.email,
+        industry: assessment.industry,
+        score: assessment.score,
+        submittedAt: assessment.createdAt,
+        quadrants: assessment.recommendations.quadrants,
+        strengths: assessment.recommendations.strengths,
+        improvements: assessment.recommendations.improvements,
+      }));
+      
+      // Apply same search filters
+      if (search) {
+        const searchTerm = (search as string).toLowerCase();
+        salesLeads = salesLeads.filter(lead => 
+          lead.email.toLowerCase().includes(searchTerm) ||
+          lead.industry.toLowerCase().includes(searchTerm) ||
+          lead.strengths.some(strength => strength.toLowerCase().includes(searchTerm)) ||
+          lead.improvements.some(improvement => improvement.toLowerCase().includes(searchTerm))
+        );
+      }
+      
+      if (industry) {
+        salesLeads = salesLeads.filter(lead => lead.industry.toLowerCase() === (industry as string).toLowerCase());
+      }
+      
+      if (email) {
+        salesLeads = salesLeads.filter(lead => lead.email.toLowerCase().includes((email as string).toLowerCase()));
+      }
+      
+      if (domain) {
+        salesLeads = salesLeads.filter(lead => {
+          const emailDomain = lead.email.split('@')[1];
+          return emailDomain && emailDomain.toLowerCase().includes((domain as string).toLowerCase());
+        });
+      }
+      
+      // Generate CSV
+      const csvHeaders = [
+        'ID',
+        'Email',
+        'Industry',
+        'Score',
+        'Technology %',
+        'People %',
+        'Process %',
+        'Strategy %',
+        'Strengths',
+        'Improvements',
+        'Submitted At'
+      ].join(',');
+      
+      const csvRows = salesLeads.map(lead => [
+        lead.id,
+        `"${lead.email}"`,
+        `"${lead.industry}"`,
+        lead.score,
+        lead.quadrants.technology,
+        lead.quadrants.people,
+        lead.quadrants.process,
+        lead.quadrants.strategy,
+        `"${lead.strengths.join('; ')}"`,
+        `"${lead.improvements.join('; ')}"`,
+        new Date(lead.submittedAt).toISOString()
+      ].join(','));
+      
+      const csv = [csvHeaders, ...csvRows].join('\n');
+      
+      // Set response headers for CSV download
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="sales-leads-${new Date().toISOString().split('T')[0]}.csv"`);
+      
+      return res.send(csv);
+    } catch (error) {
+      console.error("Error exporting sales leads:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to export leads"
+      });
+    }
+  });
+
   return httpServer;
 }
