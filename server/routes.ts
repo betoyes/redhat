@@ -1572,5 +1572,90 @@ Focus on practical, implementable solutions that ${industry} organizations have 
     }
   });
 
+  // Export sales leads to Excel
+  app.get("/api/sales-leads/export-excel", async (req: Request, res: Response) => {
+    try {
+      const XLSX = await import('xlsx');
+      const { search, industry, email, domain } = req.query;
+      
+      const assessments = await storage.getAllAssessments();
+      
+      // Format assessments as sales leads (same filtering logic as CSV export)
+      let salesLeads = assessments.map(assessment => ({
+        id: assessment.id,
+        email: assessment.email,
+        industry: assessment.industry,
+        score: assessment.score,
+        submittedAt: assessment.createdAt,
+        quadrants: assessment.recommendations.quadrants,
+        strengths: assessment.recommendations.strengths,
+        improvements: assessment.recommendations.improvements,
+      }));
+      
+      // Apply same search filters
+      if (search) {
+        const searchTerm = (search as string).toLowerCase();
+        salesLeads = salesLeads.filter(lead => 
+          lead.email.toLowerCase().includes(searchTerm) ||
+          lead.industry.toLowerCase().includes(searchTerm) ||
+          lead.strengths.some(strength => strength.toLowerCase().includes(searchTerm)) ||
+          lead.improvements.some(improvement => improvement.toLowerCase().includes(searchTerm))
+        );
+      }
+      
+      if (industry) {
+        salesLeads = salesLeads.filter(lead => lead.industry.toLowerCase() === (industry as string).toLowerCase());
+      }
+      
+      if (email) {
+        salesLeads = salesLeads.filter(lead => lead.email.toLowerCase().includes((email as string).toLowerCase()));
+      }
+      
+      if (domain) {
+        salesLeads = salesLeads.filter(lead => {
+          const emailDomain = lead.email.split('@')[1];
+          return emailDomain && emailDomain.toLowerCase().includes((domain as string).toLowerCase());
+        });
+      }
+      
+      // Convert data to Excel format
+      const excelData = salesLeads.map(lead => ({
+        'ID': lead.id,
+        'Email': lead.email,
+        'Industry': lead.industry,
+        'Score': lead.score,
+        'Technology %': lead.quadrants.technology,
+        'People %': lead.quadrants.people,
+        'Process %': lead.quadrants.process,
+        'Strategy %': lead.quadrants.strategy,
+        'Strengths': lead.strengths.join('; '),
+        'Improvements': lead.improvements.join('; '),
+        'Submitted At': new Date(lead.submittedAt).toISOString()
+      }));
+      
+      // Create workbook and worksheet
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(excelData);
+      
+      // Add worksheet to workbook
+      XLSX.utils.book_append_sheet(wb, ws, 'Sales Leads');
+      
+      // Generate Excel file buffer
+      const excelBuffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+      
+      // Set response headers for Excel download
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="sales-leads-${new Date().toISOString().split('T')[0]}.xlsx"`);
+      
+      return res.send(excelBuffer);
+    } catch (error) {
+      console.error("Error exporting sales leads to Excel:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to export leads to Excel"
+      });
+    }
+  });
+
   return httpServer;
 }

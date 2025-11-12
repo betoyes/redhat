@@ -547,6 +547,45 @@ export default function SalesLeads() {
     }
   };
 
+  // Handle Excel export
+  const handleExportExcel = async () => {
+    try {
+      const params = new URLSearchParams();
+      if (searchTerm) params.append('search', searchTerm);
+      if (industryFilter) params.append('industry', industryFilter);
+      if (emailFilter) params.append('email', emailFilter);
+      if (domainFilter) params.append('domain', domainFilter);
+      
+      const response = await fetch(`/api/sales-leads/export-excel?${params.toString()}`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to export leads to Excel');
+      }
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sales-leads-${new Date().toISOString().split('T')[0]}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast({
+        title: "Export Successful",
+        description: "Sales leads have been exported to Excel.",
+      });
+    } catch (error) {
+      console.error('Error exporting Excel:', error);
+      toast({
+        title: "Error",
+        description: "Failed to export leads to Excel. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (password === "C@rol123") {
@@ -789,6 +828,14 @@ export default function SalesLeads() {
             >
               <FileDown className="h-4 w-4 mr-2" />
               Export CSV
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleExportExcel}
+              data-testid="button-export-excel"
+            >
+              <FileDown className="h-4 w-4 mr-2" />
+              Export to Excel
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
