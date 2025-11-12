@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,12 +9,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import { Calendar, Mail, Building, TrendingUp, Users, Target, Lock, ChevronDown, ChevronUp, LightbulbIcon, BarChart4, Download } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Calendar, Mail, Building, TrendingUp, Users, Target, Lock, ChevronDown, ChevronUp, LightbulbIcon, BarChart4, Download, Trash2, MessageSquare, FileDown } from "lucide-react";
 import RadarChart from "@/components/ui/radar-chart";
 import ScoreChart from "@/components/ui/score-chart";
 import BenchmarkComparison from "@/components/ui/benchmark-comparison";
 import { getIndustryName } from "@/lib/utils";
 import { RecommendationData } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 
 interface SalesLead {
   id: number;
@@ -24,6 +38,7 @@ interface SalesLead {
   submittedAt: string;
   linkedinUrl: string | null;
   pdfPath?: string;
+  comments?: string;
   quadrants: {
     technology: number;
     people: number;
@@ -270,7 +285,7 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
       )}
 
       {/* Assessment Status */}
-      {!recommendations && !isLoading && (
+      {!recommendations && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -280,10 +295,7 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
           </CardHeader>
           <CardContent>
             <p className="text-gray-600">
-              {error 
-                ? "Unable to load detailed recommendations. The assessment data may not be available."
-                : "Basic assessment information is shown above. Detailed recommendations are not available at this time."
-              }
+              Basic assessment information is shown above. Detailed recommendations are not available at this time.
             </p>
           </CardContent>
         </Card>
@@ -347,10 +359,25 @@ export default function SalesLeads() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  
+  // Filter state - these don't trigger query directly
+  const [searchInput, setSearchInput] = useState("");
+  const [industryInput, setIndustryInput] = useState("");
+  const [emailInput, setEmailInput] = useState("");
+  const [domainInput, setDomainInput] = useState("");
+  
+  // Applied filter state - these trigger the query
   const [searchTerm, setSearchTerm] = useState("");
   const [industryFilter, setIndustryFilter] = useState("");
   const [emailFilter, setEmailFilter] = useState("");
   const [domainFilter, setDomainFilter] = useState("");
+  
+  // Comment dialog state
+  const [commentDialogOpen, setCommentDialogOpen] = useState(false);
+  const [selectedLead, setSelectedLead] = useState<SalesLead | null>(null);
+  const [commentText, setCommentText] = useState("");
+  
+  const { toast } = useToast();
 
   const { data: salesData, isLoading, error } = useQuery<SalesLeadsData>({
     queryKey: ["/api/sales-leads", searchTerm, industryFilter, emailFilter, domainFilter],
@@ -370,6 +397,164 @@ export default function SalesLeads() {
     refetchInterval: 30000, // Refresh every 30 seconds
     enabled: isAuthenticated, // Only fetch data when authenticated
   });
+  
+  // Delete lead mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (leadId: number) => {
+      return await apiRequest(`/api/sales-leads/${leadId}`, {
+        method: 'DELETE',
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/sales-leads'] });
+      toast({
+        title: "Lead Deleted",
+        description: "The lead has been successfully removed.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete lead. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Delete all leads mutation
+  const deleteAllMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('/api/sales-leads', {
+        method: 'DELETE',
+      });
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/sales-leads'] });
+      toast({
+        title: "All Leads Deleted",
+        description: `Successfully deleted ${data.deletedCount} leads.`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete all leads. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Update comment mutation
+  const updateCommentMutation = useMutation({
+    mutationFn: async ({ id, comments }: { id: number; comments: string }) => {
+      return await apiRequest(`/api/sales-leads/${id}/comment`, {
+        method: 'PATCH',
+        body: JSON.stringify({ comments }),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/sales-leads'] });
+      setCommentDialogOpen(false);
+      setSelectedLead(null);
+      setCommentText("");
+      toast({
+        title: "Comment Updated",
+        description: "Internal notes have been saved successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update comment. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Handle filter form submission (Enter key or Apply button)
+  const applyFilters = () => {
+    setSearchTerm(searchInput);
+    setIndustryFilter(industryInput);
+    setEmailFilter(emailInput);
+    setDomainFilter(domainInput);
+    toast({
+      title: "Filters Applied",
+      description: "The search filters have been applied.",
+    });
+  };
+  
+  // Handle filter form submission on Enter key
+  const handleFilterKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyFilters();
+    }
+  };
+  
+  // Clear all filters
+  const clearFilters = () => {
+    setSearchInput("");
+    setIndustryInput("");
+    setEmailInput("");
+    setDomainInput("");
+    setSearchTerm("");
+    setIndustryFilter("");
+    setEmailFilter("");
+    setDomainFilter("");
+    toast({
+      title: "Filters Cleared",
+      description: "All filters have been removed.",
+    });
+  };
+  
+  // Open comment dialog
+  const openCommentDialog = (lead: SalesLead) => {
+    setSelectedLead(lead);
+    setCommentText(lead.comments || "");
+    setCommentDialogOpen(true);
+  };
+  
+  // Handle CSV export
+  const handleExportCSV = async () => {
+    try {
+      const params = new URLSearchParams();
+      if (searchTerm) params.append('search', searchTerm);
+      if (industryFilter) params.append('industry', industryFilter);
+      if (emailFilter) params.append('email', emailFilter);
+      if (domainFilter) params.append('domain', domainFilter);
+      
+      const response = await fetch(`/api/sales-leads/export?${params.toString()}`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to export leads');
+      }
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sales-leads-${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast({
+        title: "Export Successful",
+        description: "Sales leads have been exported to CSV.",
+      });
+    } catch (error) {
+      console.error('Error exporting CSV:', error);
+      toast({
+        title: "Error",
+        description: "Failed to export leads. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -537,18 +722,22 @@ export default function SalesLeads() {
       <Card className="mb-6">
         <CardHeader>
           <CardTitle>Search and Filter Leads</CardTitle>
+          <p className="text-sm text-gray-600 mt-1">
+            Press <kbd className="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded">Enter</kbd> to apply filters
+          </p>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" onKeyDown={handleFilterKeyPress}>
             <div>
               <Label htmlFor="search">Search</Label>
               <Input
                 id="search"
                 type="text"
                 placeholder="Search by email, industry, or strengths..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
                 className="mt-1"
+                data-testid="input-search"
               />
             </div>
             <div>
@@ -557,9 +746,10 @@ export default function SalesLeads() {
                 id="industry"
                 type="text"
                 placeholder="Filter by industry..."
-                value={industryFilter}
-                onChange={(e) => setIndustryFilter(e.target.value)}
+                value={industryInput}
+                onChange={(e) => setIndustryInput(e.target.value)}
                 className="mt-1"
+                data-testid="input-industry"
               />
             </div>
             <div>
@@ -568,9 +758,10 @@ export default function SalesLeads() {
                 id="email"
                 type="text"
                 placeholder="Filter by email..."
-                value={emailFilter}
-                onChange={(e) => setEmailFilter(e.target.value)}
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
                 className="mt-1"
+                data-testid="input-email"
               />
             </div>
             <div>
@@ -579,24 +770,65 @@ export default function SalesLeads() {
                 id="domain"
                 type="text"
                 placeholder="Filter by domain..."
-                value={domainFilter}
-                onChange={(e) => setDomainFilter(e.target.value)}
+                value={domainInput}
+                onChange={(e) => setDomainInput(e.target.value)}
                 className="mt-1"
+                data-testid="input-domain"
               />
             </div>
           </div>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2 items-center">
+            <Button
+              onClick={applyFilters}
+              data-testid="button-apply-filters"
+            >
+              Apply Filters
+            </Button>
             <Button
               variant="outline"
-              onClick={() => {
-                setSearchTerm("");
-                setIndustryFilter("");
-                setEmailFilter("");
-                setDomainFilter("");
-              }}
+              onClick={clearFilters}
+              data-testid="button-clear-filters"
             >
               Clear Filters
             </Button>
+            <Button
+              variant="outline"
+              onClick={handleExportCSV}
+              data-testid="button-export-csv"
+            >
+              <FileDown className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="destructive"
+                  disabled={leads.length === 0}
+                  data-testid="button-delete-all"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete All Leads
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently delete all {leads.length} sales leads from the database. This action cannot be undone.
+                    Note: Assessment records will not be deleted.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => deleteAllMutation.mutate()}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    Delete All
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
             <div className="text-sm text-gray-600 flex items-center">
               Showing {leads.length} of {summary.totalAssessments} leads
             </div>
@@ -669,10 +901,10 @@ export default function SalesLeads() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <div className="flex gap-2">
+                          <div className="flex gap-2 flex-wrap">
                             <Dialog>
                               <DialogTrigger asChild>
-                                <Button variant="outline" size="sm">
+                                <Button variant="outline" size="sm" data-testid={`button-view-details-${lead.id}`}>
                                   View Details
                                 </Button>
                               </DialogTrigger>
@@ -703,10 +935,51 @@ export default function SalesLeads() {
                                   console.error('Error downloading PDF:', error);
                                 }
                               }}
+                              data-testid={`button-download-pdf-${lead.id}`}
                             >
                               <Download className="h-4 w-4 mr-1" />
                               PDF
                             </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openCommentDialog(lead)}
+                              data-testid={`button-comment-${lead.id}`}
+                            >
+                              <MessageSquare className="h-4 w-4 mr-1" />
+                              {lead.comments ? 'Edit Note' : 'Add Note'}
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  variant="destructive"
+                                  size="sm"
+                                  disabled={deleteMutation.isPending}
+                                  data-testid={`button-delete-${lead.id}`}
+                                >
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  Delete
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Delete Lead?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Are you sure you want to delete the lead for {lead.email}? This action cannot be undone.
+                                    Note: The assessment record will not be deleted.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => deleteMutation.mutate(lead.id)}
+                                    className="bg-red-600 hover:bg-red-700"
+                                  >
+                                    Delete
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
                           </div>
                         </TableCell>
                       </TableRow>
@@ -791,6 +1064,58 @@ export default function SalesLeads() {
           </Card>
         </TabsContent>
       </Tabs>
+      
+      {/* Comment Dialog */}
+      <Dialog open={commentDialogOpen} onOpenChange={setCommentDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Internal Notes</DialogTitle>
+            <p className="text-sm text-gray-600">
+              Add internal notes for {selectedLead?.email}
+            </p>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="comment">Notes</Label>
+              <Textarea
+                id="comment"
+                placeholder="Enter internal notes or comments about this lead..."
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                className="mt-1 min-h-[120px]"
+                data-testid="textarea-comment"
+              />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setCommentDialogOpen(false);
+                  setSelectedLead(null);
+                  setCommentText("");
+                }}
+                data-testid="button-cancel-comment"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  if (selectedLead) {
+                    updateCommentMutation.mutate({
+                      id: selectedLead.id,
+                      comments: commentText
+                    });
+                  }
+                }}
+                disabled={updateCommentMutation.isPending}
+                data-testid="button-save-comment"
+              >
+                {updateCommentMutation.isPending ? 'Saving...' : 'Save Notes'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
