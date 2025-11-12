@@ -207,6 +207,7 @@ export const salesLeads = pgTable("sales_leads", {
   improvements: json("improvements").notNull().$type<string[]>(),
   linkedinUrl: text("linkedin_url"),
   pdfPath: text("pdf_path"), // Store the path to the generated PDF file
+  comments: text("comments"), // Internal notes/comments for sales team
   leadSummary: json("lead_summary").notNull().$type<{
     readinessLevel: string;
     primaryInterest: string;

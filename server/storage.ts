@@ -47,6 +47,9 @@ export interface IStorage {
   getSalesLeadByEmail(email: string): Promise<SalesLead | undefined>;
   updateSalesLeadLinkedin(email: string, linkedinUrl: string): Promise<SalesLead | undefined>;
   updateSalesLeadPdfPath(email: string, pdfPath: string): Promise<SalesLead | undefined>;
+  updateSalesLeadComment(id: number, comments: string): Promise<SalesLead | undefined>;
+  deleteSalesLead(id: number): Promise<boolean>;
+  deleteAllSalesLeads(): Promise<number>;
 }
 
 // Database storage implementation
@@ -262,6 +265,28 @@ export class DatabaseStorage implements IStorage {
       .where(eq(salesLeads.email, email))
       .returning();
     return updated || undefined;
+  }
+
+  async updateSalesLeadComment(id: number, comments: string): Promise<SalesLead | undefined> {
+    const [updated] = await db
+      .update(salesLeads)
+      .set({ comments })
+      .where(eq(salesLeads.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteSalesLead(id: number): Promise<boolean> {
+    const result = await db
+      .delete(salesLeads)
+      .where(eq(salesLeads.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  async deleteAllSalesLeads(): Promise<number> {
+    const result = await db
+      .delete(salesLeads);
+    return result.rowCount || 0;
   }
 }
 
@@ -513,6 +538,25 @@ export class MemStorage implements IStorage {
     const updatedLead = { ...lead, pdfPath };
     this.salesLeadsData.set(lead.id, updatedLead);
     return updatedLead;
+  }
+
+  async updateSalesLeadComment(id: number, comments: string): Promise<SalesLead | undefined> {
+    const lead = this.salesLeadsData.get(id);
+    if (!lead) return undefined;
+    
+    const updatedLead = { ...lead, comments };
+    this.salesLeadsData.set(id, updatedLead);
+    return updatedLead;
+  }
+
+  async deleteSalesLead(id: number): Promise<boolean> {
+    return this.salesLeadsData.delete(id);
+  }
+
+  async deleteAllSalesLeads(): Promise<number> {
+    const count = this.salesLeadsData.size;
+    this.salesLeadsData.clear();
+    return count;
   }
 }
 
