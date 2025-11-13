@@ -1306,37 +1306,31 @@ Focus on practical, implementable solutions that ${industry} organizations have 
     }
   });
 
-  // Get all assessments as sales leads (for admin/sales team) with search functionality
+  // Get all sales leads (for admin/sales team) with search functionality
   app.get("/api/sales-leads", async (req: Request, res: Response) => {
     try {
       const { search, industry, email, domain } = req.query;
       
+      // Get sales leads from the salesLeads table instead of assessments
+      let salesLeads = await storage.getAllSalesLeads();
+      
+      // Add full recommendations by looking up the associated assessment
+      // Match on both email AND timestamp (within 1 second window) for better reliability
       const assessments = await storage.getAllAssessments();
       
-      // Format assessments as sales leads with key information
-      let salesLeads = assessments.map(assessment => ({
-        id: assessment.id,
-        email: assessment.email,
-        industry: assessment.industry,
-        score: assessment.score,
-        submittedAt: assessment.createdAt,
-        linkedinUrl: assessment.linkedinUrl,
-        pdfPath: assessment.pdfPath, // Include PDF path
-        quadrants: assessment.recommendations.quadrants,
-        overallScore: assessment.recommendations.overallScore,
-        strengths: assessment.recommendations.strengths,
-        improvements: assessment.recommendations.improvements,
-        recommendations: assessment.recommendations, // Include full recommendations for View Details
-        // Summary for sales team
-        leadSummary: {
-          readinessLevel: assessment.score >= 80 ? 'Advanced' : 
-                         assessment.score >= 60 ? 'Progressing' : 
-                         assessment.score >= 40 ? 'Developing' : 'Emerging',
-          primaryInterest: assessment.recommendations.strengths[0] || 'General AI adoption',
-          keyOpportunity: assessment.recommendations.improvements[0] || 'Comprehensive AI strategy',
-          industryContext: assessment.industry
-        }
-      }));
+      salesLeads = salesLeads.map(lead => {
+        // Find assessment matching email and timestamp (within 1 second)
+        const matchingAssessment = assessments.find(a => 
+          a.email === lead.email && 
+          Math.abs(new Date(a.createdAt).getTime() - new Date(lead.submittedAt).getTime()) < 1000
+        );
+        
+        return {
+          ...lead,
+          // Include full recommendations from associated assessment for View Details
+          recommendations: matchingAssessment?.recommendations
+        };
+      });
       
       // Apply search filters
       if (search) {
@@ -1436,6 +1430,34 @@ Focus on practical, implementable solutions that ${industry} organizations have 
       return res.status(500).json({
         success: false,
         error: "Failed to delete all leads"
+      });
+    }
+  });
+
+  // Delete selected sales leads by IDs
+  app.post("/api/sales-leads/delete-selected", async (req: Request, res: Response) => {
+    try {
+      const { ids } = req.body;
+      
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid or empty IDs array"
+        });
+      }
+      
+      const deletedCount = await storage.deleteSalesLeadsByIds(ids);
+      
+      return res.json({
+        success: true,
+        message: `Successfully deleted ${deletedCount} leads`,
+        deletedCount
+      });
+    } catch (error) {
+      console.error("Error deleting selected sales leads:", error);
+      return res.status(500).json({
+        success: false,
+        error: "Failed to delete selected leads"
       });
     }
   });

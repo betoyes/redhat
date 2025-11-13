@@ -377,6 +377,9 @@ export default function SalesLeads() {
   const [selectedLead, setSelectedLead] = useState<SalesLead | null>(null);
   const [commentText, setCommentText] = useState("");
   
+  // Selection state for checkbox deletion
+  const [selectedLeadIds, setSelectedLeadIds] = useState<Set<number>>(new Set());
+  
   const { toast } = useToast();
 
   const { data: salesData, isLoading, error } = useQuery<SalesLeadsData>({
@@ -464,6 +467,60 @@ export default function SalesLeads() {
       });
     },
   });
+  
+  // Delete selected leads mutation
+  const deleteSelectedMutation = useMutation({
+    mutationFn: async (ids: number[]) => {
+      const response = await fetch('/api/sales-leads/delete-selected', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ids }),
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete selected leads');
+      }
+      return await response.json();
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/sales-leads'] });
+      setSelectedLeadIds(new Set());
+      toast({
+        title: "Leads Deleted",
+        description: `Successfully deleted ${data.deletedCount || 0} leads.`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete selected leads. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Checkbox selection handlers
+  const toggleLeadSelection = (leadId: number) => {
+    setSelectedLeadIds(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(leadId)) {
+        newSet.delete(leadId);
+      } else {
+        newSet.add(leadId);
+      }
+      return newSet;
+    });
+  };
+  
+  const toggleSelectAll = () => {
+    if (selectedLeadIds.size === leads.length) {
+      setSelectedLeadIds(new Set());
+    } else {
+      setSelectedLeadIds(new Set(leads.map(lead => lead.id)));
+    }
+  };
   
   // Handle filter form submission (Enter key or Apply button)
   const applyFilters = () => {
@@ -841,6 +898,35 @@ export default function SalesLeads() {
               <AlertDialogTrigger asChild>
                 <Button
                   variant="destructive"
+                  disabled={selectedLeadIds.size === 0}
+                  data-testid="button-delete-selected"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete Selected ({selectedLeadIds.size})
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Selected Leads?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Are you sure you want to delete {selectedLeadIds.size} selected leads? This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => deleteSelectedMutation.mutate(Array.from(selectedLeadIds))}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    Delete Selected
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="destructive"
                   disabled={leads.length === 0}
                   data-testid="button-delete-all"
                 >
@@ -892,6 +978,15 @@ export default function SalesLeads() {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead className="w-12">
+                        <input
+                          type="checkbox"
+                          checked={selectedLeadIds.size > 0 && selectedLeadIds.size === leads.length}
+                          onChange={toggleSelectAll}
+                          data-testid="checkbox-select-all"
+                          className="cursor-pointer"
+                        />
+                      </TableHead>
                       <TableHead>Contact</TableHead>
                       <TableHead>Industry</TableHead>
                       <TableHead>Readiness Level</TableHead>
@@ -904,6 +999,15 @@ export default function SalesLeads() {
                   <TableBody>
                     {leads.map((lead) => (
                       <TableRow key={lead.id}>
+                        <TableCell className="w-12">
+                          <input
+                            type="checkbox"
+                            checked={selectedLeadIds.has(lead.id)}
+                            onChange={() => toggleLeadSelection(lead.id)}
+                            data-testid={`checkbox-lead-${lead.id}`}
+                            className="cursor-pointer"
+                          />
+                        </TableCell>
                         <TableCell>
                           <div className="flex items-center space-x-3">
                             <Mail className="h-4 w-4 text-gray-400" />

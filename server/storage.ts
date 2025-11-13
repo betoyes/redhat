@@ -17,7 +17,7 @@ import {
   type InsertSalesLead
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -50,6 +50,7 @@ export interface IStorage {
   updateSalesLeadComment(id: number, comments: string): Promise<SalesLead | undefined>;
   deleteSalesLead(id: number): Promise<boolean>;
   deleteAllSalesLeads(): Promise<number>;
+  deleteSalesLeadsByIds(ids: number[]): Promise<number>;
 }
 
 // Database storage implementation
@@ -286,6 +287,13 @@ export class DatabaseStorage implements IStorage {
   async deleteAllSalesLeads(): Promise<number> {
     const result = await db
       .delete(salesLeads);
+    return result.rowCount || 0;
+  }
+
+  async deleteSalesLeadsByIds(ids: number[]): Promise<number> {
+    const result = await db
+      .delete(salesLeads)
+      .where(sql`${salesLeads.id} = ANY(${ids})`);
     return result.rowCount || 0;
   }
 }
@@ -557,6 +565,16 @@ export class MemStorage implements IStorage {
     const count = this.salesLeadsData.size;
     this.salesLeadsData.clear();
     return count;
+  }
+
+  async deleteSalesLeadsByIds(ids: number[]): Promise<number> {
+    let deletedCount = 0;
+    ids.forEach(id => {
+      if (this.salesLeadsData.delete(id)) {
+        deletedCount++;
+      }
+    });
+    return deletedCount;
   }
 }
 
