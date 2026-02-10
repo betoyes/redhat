@@ -18,10 +18,6 @@ externalPort = 80
 localPort = 32901
 externalPort = 3000
 
-[[ports]]
-localPort = 40233
-externalPort = 3001
-
 [workflows]
 runButton = "Project"
 
@@ -50,4 +46,4 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_openai==1.0.0", "styling_shadcn==1.0.0", "javascript_sendgrid==1.0.0"]
+integrations = ["javascript_openai:1.0.0", "styling_shadcn:1.0.0", "javascript_sendgrid:1.0.0"]
