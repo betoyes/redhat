@@ -123,7 +123,7 @@ export const emailSchema = z.object({
 });
 
 export const industrySchema = z.object({
-  industry: z.enum(['retail', 'government', 'banking', 'insurance', 'healthplans', 'hospitals', 'laboratories'])
+  industry: z.enum(['retail', 'government', 'banking', 'insurance', 'healthplans', 'hospitals'])
 });
 
 export const linkedinSchema = z.object({

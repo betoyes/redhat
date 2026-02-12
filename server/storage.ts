@@ -226,7 +226,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(industryQuestions)
       .where(eq(industryQuestions.industry, industry));
-    return result.rowCount > 0;
+    return result.rowCount ? result.rowCount > 0 : false;
   }
 
   // Sales leads methods

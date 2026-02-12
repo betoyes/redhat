@@ -1099,7 +1099,7 @@ Focus on practical, implementable solutions that ${industry} organizations have 
       }
       
       // Industry benchmark data for each quadrant
-      type IndustryKey = 'retail' | 'government' | 'banking' | 'insurance' | 'healthplans' | 'hospitals' | 'laboratories';
+      type IndustryKey = 'retail' | 'government' | 'banking' | 'insurance' | 'healthplans' | 'hospitals';
       
       const benchmarks: Record<IndustryKey, {
         technology: { average: number, leaders: number },
@@ -1143,12 +1143,6 @@ Focus on practical, implementable solutions that ${industry} organizations have 
           process: { average: 46, leaders: 72 },
           strategy: { average: 42, leaders: 65 }
         },
-        laboratories: {
-          technology: { average: 55, leaders: 80 },
-          people: { average: 48, leaders: 72 },
-          process: { average: 52, leaders: 78 },
-          strategy: { average: 50, leaders: 75 }
-        }
       };
       
       // Get benchmark for the specified industry, defaulting to retail if not found

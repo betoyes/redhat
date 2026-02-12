@@ -25,7 +25,7 @@ export async function generateAndUploadAssessmentPDF(assessment: Assessment): Pr
     };
   } catch (error) {
     console.error('Failed to upload PDF to webhook:', error);
-    throw new Error(`Webhook upload failed: ${error.message}`);
+    throw new Error(`Webhook upload failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 

@@ -31,9 +31,8 @@ export function getIndustryName(industryId: string): string {
     'government': 'Government/Public Sector',
     'banking': 'Banking',
     'insurance': 'Insurance',
-    'healthplans': 'Health Plans',
-    'hospitals': 'Hospitals',
-    'laboratories': 'Laboratories'
+    'healthplans': 'Health Insurance',
+    'hospitals': 'Hospitals'
   };
   
   return industryMap[industryId] || 'Unknown Industry';

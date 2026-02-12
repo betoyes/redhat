@@ -47,7 +47,6 @@ function generateFallbackBenchmarks(industry: string, userScores: {
     'insurance': 1.0,
     'healthplans': 0.95,
     'hospitals': 0.9,
-    'laboratories': 1.05
   }[industry] || 1.0;
   
   return [
@@ -87,7 +86,7 @@ export function getIndustryInsights(industry: string): {
   title: string;
   insights: string[];
 } {
-  type IndustryKey = 'retail' | 'government' | 'banking' | 'insurance' | 'healthplans' | 'hospitals' | 'laboratories';
+  type IndustryKey = 'retail' | 'government' | 'banking' | 'insurance' | 'healthplans' | 'hospitals';
   
   const insights: Record<IndustryKey, { title: string; insights: string[] }> = {
     'retail': {
@@ -144,15 +143,6 @@ export function getIndustryInsights(industry: string): {
         'Industry leaders leverage computer vision for medical imaging, improving diagnostic speed by 25-35%.'
       ]
     },
-    'laboratories': {
-      title: 'Laboratory Industry AI Insights',
-      insights: [
-        'Top laboratories use AI for test result interpretation, improving accuracy by 20-35%.',
-        'Leading labs implement machine learning for quality control, reducing errors by 25-40%.',
-        'Laboratories with integrated data systems report 50% faster development of AI solutions.',
-        'Industry leaders leverage AI for research and discovery, accelerating timelines by 30-45%.'
-      ]
-    }
   };
   
   return (industry in insights ? insights[industry as IndustryKey] : {

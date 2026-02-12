@@ -60,12 +60,21 @@ export default function Results() {
   
   // Get assessment results from API
   const { data, isLoading, error } = useQuery<AssessmentResponse>({
-    queryKey: [`/api/assessment/${assessmentData.email}`],
+    queryKey: ['/api/assessment', assessmentData.email],
+    queryFn: async () => {
+      const res = await fetch(`/api/assessment/${encodeURIComponent(assessmentData.email)}`, {
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`${res.status}: ${text}`);
+      }
+      return res.json();
+    },
     enabled: !!assessmentData.email,
     retry: 2,
     retryDelay: 1000,
-    onError: (err: Error) => console.error("Error fetching assessment:", err)
-  } as any);
+  });
 
   // Check if LinkedIn URL is already provided
   useEffect(() => {
@@ -196,7 +205,7 @@ export default function Results() {
         
         // Invalidate and refetch the assessment data
         queryClient.invalidateQueries({ 
-          queryKey: [`/api/assessment/${assessmentData.email}`] 
+          queryKey: ['/api/assessment', assessmentData.email] 
         });
       } else {
         setLinkedinError(response.error || "Failed to verify LinkedIn URL. Please try again.");
