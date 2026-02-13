@@ -84,9 +84,18 @@ export default function Results() {
     }
   }, [data]);
 
-  // If no email, redirect to home
+  // If no email, try to restore from localStorage or redirect to home
   useEffect(() => {
     if (!assessmentData.email) {
+      const saved = localStorage.getItem('assessmentData');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.email) {
+            return;
+          }
+        } catch (e) {}
+      }
       navigate('/');
       toast({
         title: "Information needed",

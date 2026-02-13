@@ -25,19 +25,32 @@ export default function Industry() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
-  // If email is not set, redirect to home
+  // If email is not set, try to restore from localStorage or redirect to home
   useEffect(() => {
-    // Wait for the component to mount and check the context
     const checkEmail = setTimeout(() => {
       if (!assessmentData.email) {
-        toast({
-          title: "Information needed",
-          description: "Please provide your email first.",
-          variant: "destructive"
-        });
-        navigate('/');
+        const saved = localStorage.getItem('assessmentData');
+        let savedEmail = '';
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            savedEmail = parsed.email || '';
+            if (savedEmail) {
+              setAssessmentData(parsed);
+              return;
+            }
+          } catch (e) {}
+        }
+        if (!savedEmail) {
+          toast({
+            title: "Information needed",
+            description: "Please provide your email first.",
+            variant: "destructive"
+          });
+          navigate('/');
+        }
       }
-    }, 200);
+    }, 300);
     
     return () => clearTimeout(checkEmail);
   }, []);

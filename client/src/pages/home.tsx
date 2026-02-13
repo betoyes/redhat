@@ -93,16 +93,23 @@ export default function Home() {
       }
 
       // Update context with validated email
-      setAssessmentData({
+      const updatedData = {
         ...assessmentData,
         email: email,
-      });
+      };
+      setAssessmentData(updatedData);
+      
+      // Also explicitly save to localStorage to ensure it's available immediately
+      localStorage.setItem('assessmentData', JSON.stringify(updatedData));
 
       // Show success notification
       toast({
         title: "Email validated",
         description: "Your email has been accepted.",
       });
+
+      // Small delay to ensure state propagation before navigation
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       // Navigate to the next page
       navigate("/industry");
