@@ -118,8 +118,12 @@ export const insertAssessmentSchema = assessmentSchema;
 
 // Zod schema for validation
 export const emailSchema = z.object({
-  email: z.string().email()
-  // Removed the free email provider check to allow all email addresses
+  email: z.string()
+    .min(1, "Email is required")
+    .regex(
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      "Please enter a valid email address"
+    )
 });
 
 export const industrySchema = z.object({
