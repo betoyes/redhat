@@ -236,9 +236,10 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         '2. Assessment Results', 
         '3. Strengths & Areas for Improvement',
         '4. Specific Recommendations',
-        '5. Action Plan',
-        '6. Expected ROI',
-        '7. Implementation KPIs'
+        '5. Red Hat AI Solutions & Private LLMs',
+        '6. Action Plan',
+        '7. Expected ROI',
+        '8. Implementation KPIs'
       ];
 
       tocItems.forEach(item => {
@@ -330,6 +331,32 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       
       addSection('4. Specific Recommendations', recContent);
 
+      // Red Hat AI Solutions & On-Premise LLMs
+      doc.addPage();
+      
+      let redHatContent = 'Red Hat AI Solutions & On-Premise Private LLMs\n\n';
+      redHatContent += 'CRITICAL INVESTMENT: ON-PREMISE PRIVATE LLMs\n\n';
+      
+      if (recommendations.redHatAdoptionPlan && recommendations.redHatAdoptionPlan.privateLLMImportance) {
+        redHatContent += recommendations.redHatAdoptionPlan.privateLLMImportance + '\n\n';
+      } else {
+        redHatContent += `Deploying on-premise private LLM models is essential for ${assessment.industry} organizations. Private LLMs provide complete data sovereignty, regulatory compliance, reduced latency, predictable costs, and competitive advantage. This is not optional — it is a strategic necessity.\n\n`;
+      }
+      
+      redHatContent += 'RECOMMENDED RED HAT AI PRODUCTS\n\n';
+      
+      if (recommendations.redHatAdoptionPlan && recommendations.redHatAdoptionPlan.redHatProducts && recommendations.redHatAdoptionPlan.redHatProducts.length > 0) {
+        redHatContent += recommendations.redHatAdoptionPlan.redHatProducts.map((product: any, index: number) =>
+          `${index + 1}. ${product.product}\n${product.relevance}\nUse Case: ${product.useCase}\nBenefit: ${product.benefit}`
+        ).join('\n\n');
+      } else {
+        redHatContent += '1. Red Hat OpenShift AI - Deploy, train, and serve ML models at scale on Kubernetes with enterprise-grade security.\n\n';
+        redHatContent += '2. Red Hat Ansible Automation Platform - Leverage AI-powered IT automation for intelligent operations and configuration management.\n\n';
+        redHatContent += '3. Red Hat Enterprise Linux AI (RHEL AI) - Run AI workloads on enterprise Linux with full control over data sovereignty.';
+      }
+      
+      addSection('5. Red Hat AI Solutions & Private LLMs', redHatContent);
+
       // Action Plan
       doc.addPage();
       
@@ -362,7 +389,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         actionContent += 'No medium-term actions were identified in this assessment.';
       }
       
-      addSection('5. Action Plan', actionContent);
+      addSection('6. Action Plan', actionContent);
 
       // Expected ROI
       doc.addPage();
@@ -381,7 +408,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         roiContent = 'No ROI information was generated for this assessment.';
       }
       
-      addSection('6. Expected ROI', roiContent);
+      addSection('7. Expected ROI', roiContent);
 
       // Implementation KPIs
       doc.addPage();
@@ -396,7 +423,7 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         kpiContent += 'No implementation KPIs were generated for this assessment.';
       }
       
-      addSection('7. Implementation KPIs', kpiContent);
+      addSection('8. Implementation KPIs', kpiContent);
 
       // Next Steps
       addSection('Next Steps', 

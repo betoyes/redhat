@@ -70,9 +70,16 @@ export interface RecommendationData {
       metrics: string[];
     }>;
   };
-  ragAdoptionPlan?: {
+  redHatAdoptionPlan?: {
     readinessLevel: string;
+    privateLLMImportance?: string;
     keyGaps: string[];
+    redHatProducts?: Array<{
+      product: string;
+      relevance: string;
+      useCase: string;
+      benefit: string;
+    }>;
     adoptionPhases: Array<{
       phase: string;
       objective: string;
@@ -80,12 +87,6 @@ export interface RecommendationData {
       governanceNeeds: string[];
       successMetrics: string[];
     }>;
-    integrationStack: {
-      dataSources: string[];
-      retrievalLayer: string[];
-      orchestration: string[];
-      guardrails: string[];
-    };
   };
   shortTermActions: string[];  // Keep for backward compatibility
   mediumTermActions: string[]; // Keep for backward compatibility

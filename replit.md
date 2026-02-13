@@ -117,23 +117,26 @@ The application is designed to be resilient with graceful fallbacks, comprehensi
   - Renamed "Health Plans" to "Health Insurance" for clarity
   - Current industries: Retail, Government/Public Sector, Banking, Insurance, Health Insurance, Hospitals
 - **Question System Enhancements**:
-  - Updated AI prompt to include RAG (Retrieval-Augmented Generation) questions
-  - Added AIOps (AI for IT Operations) questions for all industries
+  - Updated AI prompt to include on-premise/private LLM readiness questions
+  - Added Red Hat AI product readiness questions (OpenShift AI, Ansible AI, RHEL AI)
   - Ensured exactly 10 questions per industry
-  - Questions now assess readiness for API integrations and external knowledge base connections
+  - Questions assess readiness for deploying private AI models and Red Hat enterprise AI solutions
 - **Results Page Improvements**:
   - Added prominent 0-100 score display on results page
-  - Added comprehensive RAG AI education section highlighting:
-    - Real-time knowledge access through APIs
-    - Systems integration capabilities
-    - Industry-specific accuracy improvements
-    - Enhanced customer experience benefits
+  - Added Red Hat AI Solutions section highlighting:
+    - Red Hat OpenShift AI for ML model serving on Kubernetes
+    - Red Hat Ansible Automation Platform for intelligent IT automation
+    - Red Hat Enterprise Linux AI for on-premise AI workloads
+    - On-Premise Private LLMs for data sovereignty and compliance
+  - Added personalized Red Hat AI Adoption Roadmap with product recommendations
   - Removed "Email Report to Me" button (keeping only PDF download)
 - **Technical Implementation**:
-  - Updated Gemini AI prompt with RAG and AIOps requirements
+  - Updated Gemini AI prompt with on-premise LLM and Red Hat AI product requirements
+  - Replaced ragAdoptionPlan with redHatAdoptionPlan data structure
+  - Results page displays privateLLMImportance, redHatProducts, keyGaps, and adoptionPhases
+  - PDF report includes dedicated "Red Hat AI Solutions & Private LLMs" section
   - Cleared all cached industry questions to force regeneration with new topics
-  - Modified results UI to include educational RAG content with 4-quadrant benefit display
-- **Impact**: Users now receive assessments that include modern AI technologies (RAG, AIOps) and understand their importance for their specific industry
+- **Impact**: Users receive assessments that highlight the need for on-premise private LLMs and get specific Red Hat AI product recommendations for their industry
 
 ### PDF Generator Complete Rewrite (July 2025)
 - **Major Update**: Completely rewrote the PDF generation system to create professional, clean documents

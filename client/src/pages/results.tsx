@@ -506,7 +506,7 @@ export default function Results() {
               </div>
             )}
             
-            {/* RAG AI Technology Section */}
+            {/* Red Hat AI Solutions & Private LLMs Section */}
             <div className="mb-10 bg-gradient-to-br from-red-50 to-rose-50 border border-red-200 rounded-lg p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 bg-red-600 text-white w-12 h-12 rounded-full flex items-center justify-center">
@@ -514,70 +514,93 @@ export default function Results() {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold mb-2 text-neutral-900">
-                    RAG AI: A Critical Technology for {getIndustryName(assessmentData.industry)}
+                    Red Hat AI Solutions for {getIndustryName(assessmentData.industry)}
                   </h3>
                   <p className="text-neutral-700 mb-4">
-                    <strong>Retrieval-Augmented Generation (RAG)</strong> is an advanced AI technique that enhances large language models by connecting them to your organization's external knowledge bases, databases, APIs, and systems. This technology is essential for your industry because:
+                    <strong>On-premise and private LLM models</strong> are becoming essential for organizations that need to maintain full control over their AI capabilities, data privacy, and regulatory compliance. Combined with <strong>Red Hat's enterprise AI platform</strong>, your organization can deploy, manage, and scale AI workloads with confidence:
                   </p>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div className="bg-white p-4 rounded-md border border-red-100">
-                      <h4 className="font-semibold text-red-900 mb-2">Real-Time Knowledge Access</h4>
+                      <h4 className="font-semibold text-red-900 mb-2">Red Hat OpenShift AI</h4>
                       <p className="text-sm text-neutral-600">
-                        RAG enables AI to access current information from your systems, APIs, and databases, ensuring responses are always up-to-date with the latest regulations, products, and policies specific to {getIndustryName(assessmentData.industry)}.
+                        Deploy, train, and serve ML models at scale on Kubernetes. OpenShift AI provides a complete platform for {getIndustryName(assessmentData.industry)} organizations to build and manage AI/ML pipelines with enterprise-grade security and governance.
                       </p>
                     </div>
                     
                     <div className="bg-white p-4 rounded-md border border-red-100">
-                      <h4 className="font-semibold text-red-900 mb-2">Systems Integration</h4>
+                      <h4 className="font-semibold text-red-900 mb-2">Red Hat Ansible Automation Platform</h4>
                       <p className="text-sm text-neutral-600">
-                        By connecting AI to your existing APIs and enterprise systems, RAG creates a seamless bridge between AI capabilities and your operational infrastructure, enabling automated workflows and intelligent decision-making.
+                        Leverage AI-powered IT automation to streamline operations, configuration management, and intelligent workflows. Ansible AI helps {getIndustryName(assessmentData.industry)} teams automate repetitive tasks and accelerate deployment cycles.
                       </p>
                     </div>
                     
                     <div className="bg-white p-4 rounded-md border border-red-100">
-                      <h4 className="font-semibold text-red-900 mb-2">Industry-Specific Accuracy</h4>
+                      <h4 className="font-semibold text-red-900 mb-2">Red Hat Enterprise Linux AI</h4>
                       <p className="text-sm text-neutral-600">
-                        RAG grounds AI responses in your proprietary data and industry-specific documentation, reducing hallucinations and ensuring compliance with {getIndustryName(assessmentData.industry)} standards and regulations.
+                        Run AI workloads on the world's most trusted enterprise Linux platform. RHEL AI enables {getIndustryName(assessmentData.industry)} organizations to host private LLMs on-premise with full control over data sovereignty and compliance.
                       </p>
                     </div>
                     
                     <div className="bg-white p-4 rounded-md border border-red-100">
-                      <h4 className="font-semibold text-red-900 mb-2">Enhanced Customer Experience</h4>
+                      <h4 className="font-semibold text-red-900 mb-2">On-Premise Private LLMs</h4>
                       <p className="text-sm text-neutral-600">
-                        RAG-powered AI can instantly retrieve customer history, policy details, and relevant information from multiple systems, enabling personalized and contextually accurate interactions that improve satisfaction.
+                        Deploy large language models within your own infrastructure for complete data privacy, regulatory compliance, reduced latency, and predictable costs — critical for {getIndustryName(assessmentData.industry)} data sensitivity requirements.
                       </p>
                     </div>
                   </div>
                   
                   <div className="bg-red-100 border border-red-300 rounded-md p-4">
                     <p className="text-sm font-medium text-red-900">
-                      💡 <strong>Key Insight:</strong> Organizations implementing RAG AI see 40-60% improvements in response accuracy and 30-50% reduction in manual data retrieval time. For {getIndustryName(assessmentData.industry)}, this translates to faster decision-making, better compliance, and enhanced operational efficiency.
+                      💡 <strong>Key Insight:</strong> Organizations deploying on-premise AI with Red Hat solutions report 40-60% reduction in data exposure risk, 30-50% lower long-term AI infrastructure costs, and full compliance with industry regulations. For {getIndustryName(assessmentData.industry)}, private LLMs are not optional — they are a strategic necessity for competitive advantage.
                     </p>
                   </div>
                 </div>
               </div>
             </div>
             
-            {/* Personalized RAG Adoption Approach */}
-            {results.ragAdoptionPlan && (
-              <div className="mb-10 bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-lg p-6">
+            {/* Personalized Red Hat AI Adoption Plan */}
+            {results.redHatAdoptionPlan && (
+              <div className="mb-10 bg-gradient-to-br from-red-50 to-rose-50 border border-red-200 rounded-lg p-6">
                 <h3 className="text-xl font-bold mb-4 text-neutral-900">
-                  Your Personalized RAG Adoption Approach
+                  Your Red Hat AI Adoption Roadmap
                 </h3>
                 
-                {/* Readiness Level */}
-                <div className="mb-6 p-4 bg-white rounded-lg border border-green-200">
-                  <h4 className="font-semibold text-green-900 mb-2">RAG Readiness Assessment</h4>
-                  <p className="text-neutral-700">{results.ragAdoptionPlan.readinessLevel}</p>
+                <div className="mb-6 p-4 bg-white rounded-lg border border-red-200">
+                  <h4 className="font-semibold text-red-900 mb-2">AI Readiness Level</h4>
+                  <p className="text-neutral-700">{results.redHatAdoptionPlan.readinessLevel}</p>
                 </div>
+
+                {results.redHatAdoptionPlan.privateLLMImportance && (
+                  <div className="mb-6 p-4 bg-red-50 rounded-lg border border-red-300">
+                    <h4 className="font-semibold text-red-900 mb-2">Why You Must Invest in On-Premise Private LLMs</h4>
+                    <p className="text-sm text-neutral-700">{results.redHatAdoptionPlan.privateLLMImportance}</p>
+                  </div>
+                )}
+
+                {results.redHatAdoptionPlan.redHatProducts && results.redHatAdoptionPlan.redHatProducts.length > 0 && (
+                  <div className="mb-6">
+                    <h4 className="font-semibold text-neutral-900 mb-3">Recommended Red Hat AI Products</h4>
+                    <div className="space-y-3">
+                      {results.redHatAdoptionPlan.redHatProducts.map((product: any, index: number) => (
+                        <div key={`product-${index}`} className="p-4 bg-white rounded-lg border border-red-200">
+                          <h5 className="font-bold text-red-900 mb-1">{product.product}</h5>
+                          <p className="text-sm text-neutral-700 mb-2">{product.relevance}</p>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <div className="text-xs"><span className="font-semibold text-neutral-600">Use Case:</span> <span className="text-neutral-700">{product.useCase}</span></div>
+                            <div className="text-xs"><span className="font-semibold text-neutral-600">Benefit:</span> <span className="text-neutral-700">{product.benefit}</span></div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 
-                {/* Key Gaps */}
-                {results.ragAdoptionPlan.keyGaps && results.ragAdoptionPlan.keyGaps.length > 0 && (
+                {results.redHatAdoptionPlan.keyGaps && results.redHatAdoptionPlan.keyGaps.length > 0 && (
                   <div className="mb-6">
                     <h4 className="font-semibold text-neutral-900 mb-3">Critical Gaps to Address</h4>
                     <div className="space-y-2">
-                      {results.ragAdoptionPlan.keyGaps.map((gap, index) => (
+                      {results.redHatAdoptionPlan.keyGaps.map((gap: string, index: number) => (
                         <div key={`gap-${index}`} className="flex items-start gap-2 p-3 bg-white rounded-md border border-orange-200">
                           <span className="flex-shrink-0 w-6 h-6 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-sm font-semibold">
                             {index + 1}
@@ -589,14 +612,13 @@ export default function Results() {
                   </div>
                 )}
                 
-                {/* Adoption Phases */}
-                {results.ragAdoptionPlan.adoptionPhases && results.ragAdoptionPlan.adoptionPhases.length > 0 && (
+                {results.redHatAdoptionPlan.adoptionPhases && results.redHatAdoptionPlan.adoptionPhases.length > 0 && (
                   <div className="mb-6">
                     <h4 className="font-semibold text-neutral-900 mb-3">Phased Implementation Roadmap</h4>
                     <div className="space-y-4">
-                      {results.ragAdoptionPlan.adoptionPhases.map((phase, index) => (
-                        <div key={`phase-${index}`} className="p-4 bg-white rounded-lg border border-green-200" data-testid={`rag-phase-${index}`}>
-                          <h5 className="font-bold text-green-900 mb-2">{phase.phase}</h5>
+                      {results.redHatAdoptionPlan.adoptionPhases.map((phase: any, index: number) => (
+                        <div key={`phase-${index}`} className="p-4 bg-white rounded-lg border border-red-200">
+                          <h5 className="font-bold text-red-900 mb-2">{phase.phase}</h5>
                           <p className="text-sm text-neutral-700 mb-3 italic">{phase.objective}</p>
                           
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -604,9 +626,9 @@ export default function Results() {
                               <div>
                                 <p className="text-xs font-semibold text-neutral-600 mb-2">Technical Focus</p>
                                 <ul className="space-y-1">
-                                  {phase.technicalFocus.map((item, i) => (
+                                  {phase.technicalFocus.map((item: string, i: number) => (
                                     <li key={`tech-${i}`} className="text-xs text-neutral-600 flex items-start gap-1">
-                                      <span className="text-green-600">•</span>
+                                      <span className="text-red-600">•</span>
                                       <span>{item}</span>
                                     </li>
                                   ))}
@@ -618,7 +640,7 @@ export default function Results() {
                               <div>
                                 <p className="text-xs font-semibold text-neutral-600 mb-2">Governance Needs</p>
                                 <ul className="space-y-1">
-                                  {phase.governanceNeeds.map((item, i) => (
+                                  {phase.governanceNeeds.map((item: string, i: number) => (
                                     <li key={`gov-${i}`} className="text-xs text-neutral-600 flex items-start gap-1">
                                       <span className="text-red-600">•</span>
                                       <span>{item}</span>
@@ -632,9 +654,9 @@ export default function Results() {
                               <div>
                                 <p className="text-xs font-semibold text-neutral-600 mb-2">Success Metrics</p>
                                 <ul className="space-y-1">
-                                  {phase.successMetrics.map((item, i) => (
+                                  {phase.successMetrics.map((item: string, i: number) => (
                                     <li key={`metric-${i}`} className="text-xs text-neutral-600 flex items-start gap-1">
-                                      <span className="text-purple-600">•</span>
+                                      <span className="text-red-600">•</span>
                                       <span>{item}</span>
                                     </li>
                                   ))}
@@ -644,58 +666,6 @@ export default function Results() {
                           </div>
                         </div>
                       ))}
-                    </div>
-                  </div>
-                )}
-                
-                {/* Technology Stack */}
-                {results.ragAdoptionPlan.integrationStack && (
-                  <div>
-                    <h4 className="font-semibold text-neutral-900 mb-3">Recommended Technology Stack for {getIndustryName(assessmentData.industry)}</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {results.ragAdoptionPlan.integrationStack.dataSources && results.ragAdoptionPlan.integrationStack.dataSources.length > 0 && (
-                        <div className="p-4 bg-white rounded-md border border-red-100" data-testid="rag-stack-datasources">
-                          <h5 className="font-semibold text-sm text-red-900 mb-2">Data Sources</h5>
-                          <ul className="space-y-1">
-                            {results.ragAdoptionPlan.integrationStack.dataSources.map((item, i) => (
-                              <li key={`ds-${i}`} className="text-xs text-neutral-700">• {item}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      
-                      {results.ragAdoptionPlan.integrationStack.retrievalLayer && results.ragAdoptionPlan.integrationStack.retrievalLayer.length > 0 && (
-                        <div className="p-4 bg-white rounded-md border border-purple-100" data-testid="rag-stack-retrieval">
-                          <h5 className="font-semibold text-sm text-purple-900 mb-2">Retrieval Layer</h5>
-                          <ul className="space-y-1">
-                            {results.ragAdoptionPlan.integrationStack.retrievalLayer.map((item, i) => (
-                              <li key={`rl-${i}`} className="text-xs text-neutral-700">• {item}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      
-                      {results.ragAdoptionPlan.integrationStack.orchestration && results.ragAdoptionPlan.integrationStack.orchestration.length > 0 && (
-                        <div className="p-4 bg-white rounded-md border border-green-100" data-testid="rag-stack-orchestration">
-                          <h5 className="font-semibold text-sm text-green-900 mb-2">Orchestration</h5>
-                          <ul className="space-y-1">
-                            {results.ragAdoptionPlan.integrationStack.orchestration.map((item, i) => (
-                              <li key={`orch-${i}`} className="text-xs text-neutral-700">• {item}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                      
-                      {results.ragAdoptionPlan.integrationStack.guardrails && results.ragAdoptionPlan.integrationStack.guardrails.length > 0 && (
-                        <div className="p-4 bg-white rounded-md border border-red-100" data-testid="rag-stack-guardrails">
-                          <h5 className="font-semibold text-sm text-red-900 mb-2">Guardrails & Security</h5>
-                          <ul className="space-y-1">
-                            {results.ragAdoptionPlan.integrationStack.guardrails.map((item, i) => (
-                              <li key={`guard-${i}`} className="text-xs text-neutral-700">• {item}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
                     </div>
                   </div>
                 )}

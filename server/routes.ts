@@ -283,8 +283,8 @@ REQUIREMENTS:
 3. Include questions about Agentic AI and Autonomous AI systems specific to ${industry} operations
 4. Address ${industry}-specific data types, workflows, and operational challenges
 5. Consider ${industry} customer interactions, business models, and value chains
-6. MUST include questions about RAG (Retrieval-Augmented Generation) for connecting AI to external knowledge bases, APIs, and systems integrations
-7. MUST include questions about AIOps (AI for IT Operations) for automated monitoring, incident response, and system optimization
+6. MUST include questions about on-premise or private LLM models — assess whether the organization has considered deploying AI models locally for data privacy, compliance, and control. Consider that the customer may have NO knowledge about private LLMs, so questions should educate while assessing readiness.
+7. MUST include questions that can recommend the usage of Red Hat AI products: Red Hat OpenShift AI (for ML model serving, training, and lifecycle management on Kubernetes), Red Hat Ansible Automation Platform with AI capabilities (for IT automation, configuration management, and intelligent operations), and Red Hat Enterprise Linux AI (RHEL AI for running AI workloads on enterprise Linux)
 
 MANDATORY STRUCTURE:
 Return exactly 10 questions in this JSON format:
@@ -314,8 +314,8 @@ CRITICAL REQUIREMENTS:
 - Address customer-facing, operational, and strategic AI applications in ${industry}
 - Questions should evaluate readiness for implementing AI in actual ${industry} workflows
 - Include questions about autonomous decision-making systems relevant to ${industry}
-- AT LEAST 1-2 questions must assess RAG readiness: ability to connect AI to external databases, APIs, documentation systems, and knowledge bases specific to ${industry}
-- AT LEAST 1 question must assess AIOps capabilities: using AI for system monitoring, automated incident response, predictive maintenance, and IT operations optimization in ${industry}
+- AT LEAST 1-2 questions must assess readiness for on-premise/private LLM deployment: data sovereignty concerns, infrastructure for local AI model hosting, experience with open-source models, and understanding of benefits vs cloud-only AI. Frame questions so that even organizations with zero knowledge can answer meaningfully.
+- AT LEAST 1-2 questions must assess readiness for Red Hat AI solutions: container orchestration maturity (OpenShift AI), IT automation practices (Ansible AI), enterprise Linux usage (RHEL AI), and Kubernetes experience. Questions should naturally lead to recommending these products based on answers.
 - Ensure questions assess both technical and organizational readiness for ${industry}-specific AI adoption
 
 Original structure to adapt: ${JSON.stringify(defaultQuestions, null, 2)}
@@ -505,9 +505,8 @@ Return ONLY valid JSON with no explanatory text.`;
         return labels[key];
       });
       
-      // Generate recommendations and RAG adoption plan using Gemini
       let recommendations: any[] = [];
-      let ragAdoptionPlan: any = undefined;
+      let redHatAdoptionPlan: any = undefined;
       
       try {
         if (GEMINI_API_KEY) {
@@ -528,7 +527,7 @@ ORGANIZATION PROFILE:
 
 REQUIREMENTS:
 1. Generate 3 recommendations that directly address their weakness areas while leveraging their strengths. Each recommendation must be industry-specific with actual ${industry} terminology, processes, and use cases.
-2. Create a personalized RAG (Retrieval-Augmented Generation) adoption plan tailored to their readiness level and industry needs.
+2. Create a personalized Red Hat AI adoption plan tailored to their readiness level and industry needs. This plan must recommend specific Red Hat products: OpenShift AI (for ML model serving and training on Kubernetes), Ansible Automation Platform with AI (for intelligent IT automation), and RHEL AI (for running AI workloads on enterprise Linux). Also strongly recommend investing in on-premise/private LLM deployment for data sovereignty, compliance, and operational control — even if the organization has no current knowledge of private LLMs, emphasize why they must invest in this capability.
 
 MANDATORY STRUCTURE - Return valid JSON object with this exact format:
 
@@ -586,42 +585,57 @@ MANDATORY STRUCTURE - Return valid JSON object with this exact format:
 ]
 
   ],
-  "ragAdoptionPlan": {
-    "readinessLevel": "Brief assessment based on scores (Beginner/Intermediate/Advanced) with explanation",
+  "redHatAdoptionPlan": {
+    "readinessLevel": "Brief assessment based on scores (Beginner/Intermediate/Advanced) with explanation of readiness for Red Hat AI solutions and on-premise LLMs",
+    "privateLLMImportance": "A compelling paragraph explaining why this ${industry} organization MUST invest in on-premise/private LLM models — cover data sovereignty, regulatory compliance, latency, cost control, and competitive advantage. Emphasize this is critical even if they have zero current knowledge.",
     "keyGaps": [
-      "Specific gap based on weak quadrants",
-      "Another critical gap hindering RAG adoption",
-      "Data/infrastructure readiness gap"
+      "Specific gap related to on-premise AI infrastructure",
+      "Gap related to container orchestration/Kubernetes readiness for OpenShift AI",
+      "Gap related to IT automation maturity for Ansible AI"
+    ],
+    "redHatProducts": [
+      {
+        "product": "Red Hat OpenShift AI",
+        "relevance": "Why this product matters for ${industry}",
+        "useCase": "Specific ${industry} use case this product addresses",
+        "benefit": "Concrete benefit with metrics"
+      },
+      {
+        "product": "Red Hat Ansible Automation Platform",
+        "relevance": "Why intelligent IT automation matters for ${industry}",
+        "useCase": "Specific ${industry} automation scenario",
+        "benefit": "Concrete benefit with metrics"
+      },
+      {
+        "product": "Red Hat Enterprise Linux AI (RHEL AI)",
+        "relevance": "Why enterprise Linux AI workloads matter for ${industry}",
+        "useCase": "Specific ${industry} use case for running local AI models",
+        "benefit": "Concrete benefit with metrics"
+      }
     ],
     "adoptionPhases": [
       {
         "phase": "Phase 1: Foundation (0-3 months)",
-        "objective": "${industry}-specific objective",
-        "technicalFocus": ["${industry} technical requirement", "Infrastructure element", "Data prep step"],
-        "governanceNeeds": ["${industry} governance", "Compliance consideration", "Security requirement"],
+        "objective": "Establish ${industry} AI infrastructure with Red Hat",
+        "technicalFocus": ["RHEL AI deployment", "OpenShift cluster setup", "Private LLM evaluation"],
+        "governanceNeeds": ["${industry} data governance", "AI model compliance", "Security framework"],
         "successMetrics": ["Metric 1", "Metric 2", "Metric 3"]
       },
       {
         "phase": "Phase 2: Implementation (3-6 months)",
-        "objective": "Build RAG for ${industry}",
-        "technicalFocus": ["${industry} RAG architecture", "${industry} systems integration", "Vector database"],
-        "governanceNeeds": ["Data governance", "Quality assurance", "Monitoring"],
-        "successMetrics": ["Accuracy metric", "Performance metric", "Adoption metric"]
+        "objective": "Deploy on-premise LLMs and Red Hat AI solutions for ${industry}",
+        "technicalFocus": ["OpenShift AI model serving", "Ansible AI automation playbooks", "Private LLM fine-tuning"],
+        "governanceNeeds": ["Model governance", "Quality assurance", "Monitoring"],
+        "successMetrics": ["Model performance metric", "Automation metric", "Adoption metric"]
       },
       {
         "phase": "Phase 3: Scale & Optimize (6-12 months)",
-        "objective": "Expand RAG across ${industry}",
-        "technicalFocus": ["Multi-domain RAG", "Advanced retrieval", "Optimization"],
-        "governanceNeeds": ["Enterprise governance", "Continuous improvement", "Risk management"],
+        "objective": "Scale AI across ${industry} operations",
+        "technicalFocus": ["Multi-model orchestration", "Advanced automation", "LLM optimization"],
+        "governanceNeeds": ["Enterprise AI governance", "Continuous improvement", "Risk management"],
         "successMetrics": ["Business impact", "ROI metric", "User satisfaction"]
       }
-    ],
-    "integrationStack": {
-      "dataSources": ["${industry} CRM/ERP", "${industry} API/knowledge base", "Real-time data"],
-      "retrievalLayer": ["Vector DB (Pinecone/Weaviate/Qdrant)", "Embedding model", "Search tech"],
-      "orchestration": ["LLM provider", "RAG framework (LangChain/LlamaIndex)", "API gateway"],
-      "guardrails": ["${industry} compliance filtering", "Hallucination detection", "Access control"]
-    }
+    ]
   }
 }
 
@@ -632,7 +646,7 @@ CRITICAL REQUIREMENTS:
 4. Provide realistic ROI projections based on ${industry} benchmarks
 5. Address specific ${industry} challenges (e.g., regulatory, operational, customer-facing)
 6. Ensure all recommendations directly improve their weak quadrants: ${improvements.join(', ')}
-7. For RAG plan: tailor readiness level to actual scores, address weak quadrants in keyGaps, recommend specific named technologies
+7. For Red Hat adoption plan: tailor readiness level to actual scores, address weak quadrants in keyGaps, recommend specific Red Hat products (OpenShift AI, Ansible AI, RHEL AI), and strongly advocate for on-premise/private LLM investment
 8. Return ONLY valid JSON - no explanatory text, markdown, code fences, or formatting
 
 Focus on practical, implementable solutions that ${industry} organizations have successfully deployed.`;
@@ -658,10 +672,9 @@ Focus on practical, implementable solutions that ${industry} organizations have 
             // Parse the JSON response
             const jsonResponse = JSON.parse(jsonText);
             
-            // Extract recommendations and RAG adoption plan
             if (jsonResponse.recommendations && Array.isArray(jsonResponse.recommendations)) {
               recommendations = jsonResponse.recommendations;
-              ragAdoptionPlan = jsonResponse.ragAdoptionPlan;
+              redHatAdoptionPlan = jsonResponse.redHatAdoptionPlan;
             } else if (Array.isArray(jsonResponse)) {
               // Fallback: if response is just an array, treat it as recommendations
               recommendations = jsonResponse;
@@ -737,16 +750,15 @@ Focus on practical, implementable solutions that ${industry} organizations have 
         ];
       }
       
-      // Create detailed recommendation data structure (ragAdoptionPlan is now extracted from the same Gemini response)
       const recommendationData = {
         overallScore: normalizedScore,
         strengths,
         improvements,
         quadrants,
         specificRecommendations: recommendations,
-        shortTermActions: recommendations.map(r => r.title), // For backward compatibility
-        mediumTermActions: recommendations.map(r => r.title), // For backward compatibility
-        ragAdoptionPlan, // Add the RAG adoption plan
+        shortTermActions: recommendations.map(r => r.title),
+        mediumTermActions: recommendations.map(r => r.title),
+        redHatAdoptionPlan,
         actionPlan: {
           shortTerm: [
             {
