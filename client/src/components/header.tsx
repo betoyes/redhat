@@ -21,7 +21,7 @@ export default function Header({ userEmail }: HeaderProps) {
           <div className="hidden sm:block h-8 w-px bg-neutral-300" />
           <div className="hidden sm:flex items-center gap-2">
             <img
-              src="https://www.redhat.com/rhdc/managed-files/rhb-logos-red_hat_logo-hero_image_2.svg"
+              src="https://www.redhat.com/rhdc/managed-files/rhb-logos-red_hat_logo-hero_image_3.svg"
               alt="Red Hat Logo"
               className="h-7"
             />

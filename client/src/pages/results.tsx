@@ -359,7 +359,7 @@ export default function Results() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3 mb-4">
-              <img src="https://www.redhat.com/rhdc/managed-files/rhb-logos-red_hat_logo-hero_image_2.svg" alt="Red Hat" className="h-6" />
+              <img src="https://www.redhat.com/rhdc/managed-files/rhb-logos-red_hat_logo-hero_image_3.svg" alt="Red Hat" className="h-6" />
               <span className="text-xs font-semibold text-white bg-red-600 px-2 py-0.5 rounded-full uppercase tracking-wide">
                 AI Assessment
               </span>

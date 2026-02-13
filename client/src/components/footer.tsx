@@ -30,7 +30,7 @@ export default function Footer() {
             <h4 className="text-white font-semibold mb-3">Partnership</h4>
             <div className="flex items-center gap-3 mb-3">
               <img
-                src="https://www.virtusindonesia.com/wp-content/uploads/2025/09/Red-Hat.webp"
+                src="https://www.redhat.com/rhdc/managed-files/rhb-logos-red_hat_logo-hero_image_3.svg"
                 alt="Red Hat Logo"
                 className="h-8"
               />
