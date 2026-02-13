@@ -12,7 +12,7 @@ export default function Header({ userEmail }: HeaderProps) {
           <Link href="/">
             <div className="flex items-center gap-3 cursor-pointer">
               <img
-                src="/images/skalena-logo.png"
+                src="https://static.wixstatic.com/media/6bd302_6e5149a512d7448089cc78ba2ce16086~mv2.png/v1/fill/w_324,h_78,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/03_edited.png"
                 alt="Skalena Logo"
                 className="h-8"
               />
@@ -21,7 +21,7 @@ export default function Header({ userEmail }: HeaderProps) {
           <div className="hidden sm:block h-8 w-px bg-neutral-300" />
           <div className="hidden sm:flex items-center gap-2">
             <img
-              src="/images/redhat-logo.png"
+              src="https://www.redhat.com/rhdc/managed-files/rhb-logos-red_hat_logo-hero_image_2.svg"
               alt="Red Hat Logo"
               className="h-7"
             />
