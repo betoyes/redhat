@@ -8,9 +8,9 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-3 mb-3">
               <img
-                src="https://static.wixstatic.com/media/6bd302_6e5149a512d7448089cc78ba2ce16086~mv2.png/v1/fill/w_324,h_78,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/03_edited.png"
+                src="https://static.wixstatic.com/media/6bd302_65a195346d254ab58d599d2e0b498f3e~mv2.png/v1/fill/w_1200,h_264,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo-branca.png"
                 alt="Skalena Logo"
-                className="h-6 brightness-200"
+                className="h-6"
               />
             </div>
             <p className="text-sm text-neutral-400">
