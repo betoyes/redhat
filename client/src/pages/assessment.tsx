@@ -121,16 +121,29 @@ export default function Assessment() {
     enabled: !!assessmentData.industry
   });
 
-  // If email or industry is not set, redirect to appropriate page
   useEffect(() => {
-    if (!assessmentData.email) {
+    const saved = localStorage.getItem('assessmentData');
+    let savedEmail = '';
+    let savedIndustry = '';
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        savedEmail = parsed.email || '';
+        savedIndustry = parsed.industry || '';
+      } catch (e) {}
+    }
+
+    const email = assessmentData.email || savedEmail;
+    const industry = assessmentData.industry || savedIndustry;
+
+    if (!email) {
       navigate('/');
       toast({
         title: "Information needed",
         description: "Please provide your email first.",
         variant: "destructive"
       });
-    } else if (!assessmentData.industry) {
+    } else if (!industry) {
       navigate('/industry');
       toast({
         title: "Information needed",
