@@ -126,12 +126,20 @@ export default function Home() {
       <div className="form-screen">
         <Card className="max-w-md mx-auto">
           <CardContent className="pt-6">
-            <h2 className="text-2xl font-semibold mb-6 text-neutral-900">
-              Welcome to AI Adoption Assessment
+            <div className="flex items-center gap-2 mb-4">
+              <img src="/images/redhat-logo.png" alt="Red Hat" className="h-6" />
+              <span className="text-xs font-semibold text-white bg-red-600 px-2 py-0.5 rounded-full uppercase tracking-wide">
+                Partner
+              </span>
+            </div>
+            <h2 className="text-2xl font-semibold mb-2 text-neutral-900">
+              AI Readiness Assessment
             </h2>
+            <p className="text-sm text-red-600 font-medium mb-4">
+              Powered by Skalena &mdash; Red Hat Authorized AI Solutions Partner
+            </p>
             <p className="mb-6 text-neutral-700">
-              To start your personalized assessment, please enter your corporate
-              email below.
+              Discover your organization's readiness for AI adoption with our comprehensive assessment, backed by Red Hat's enterprise AI platform and Skalena's consulting expertise.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">

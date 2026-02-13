@@ -150,6 +150,19 @@ The application is designed to be resilient with graceful fallbacks, comprehensi
 - **Testing**: Verified with test generation producing 43KB professional reports
 - **Impact**: Resolved user complaints about excessive spacing and unprofessional appearance
 
+### Red Hat Branding & Partnership UI (February 2026)
+- **Theme Update**: Changed primary color from blue to Red Hat red (hsl(0, 100%, 47%)) across the entire application
+- **Logos**: Added Red Hat logo and Skalena logo to `client/public/images/`
+- **Header**: Displays both Skalena and Red Hat logos with "Red Hat Partner" badge
+- **Footer**: Three-column layout featuring Skalena description as Red Hat partner, Red Hat AI Solutions list, and Partnership section with authorized partner badge
+- **Home Page**: Added Red Hat partner branding and updated messaging to reference Red Hat AI platform
+- **Results Page**: Updated RAG AI section from blue to red theme, added Red Hat logo and branding
+- **Industry Page**: Added Red Hat AI Solutions subtitle
+- **Sales Leads**: Updated all blue UI elements to red theme for consistency
+- **Benchmark Charts**: Updated bar chart fill colors from blue to Red Hat red
+- **PDF Reports**: Added Red Hat red accents to section headers, updated title page with "Red Hat Authorized AI Solutions Partner" tagline
+- **Partnership Messaging**: Throughout the app, Skalena is highlighted as a Red Hat partner for reselling and implementing Red Hat's AI solutions
+
 ### Assessment Data Integrity Fix (July 2025)
 - **Critical Fix**: Updated `getAssessmentByEmail` methods to always return the most recent assessment
 - **Problem Solved**: Users with multiple assessments were sometimes getting PDFs from older submissions

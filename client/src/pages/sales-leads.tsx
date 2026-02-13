@@ -110,7 +110,7 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
         <div className="flex justify-center">
           <Button 
             onClick={downloadPDF}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md flex items-center gap-2"
+            className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-md flex items-center gap-2"
           >
             <Download className="h-4 w-4" />
             Download PDF Report
@@ -130,10 +130,10 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
           </CardHeader>
           <CardContent>
             <div className="text-center">
-              <div className="text-4xl font-bold text-blue-600 mb-2">{lead.score}/100</div>
+              <div className="text-4xl font-bold text-red-600 mb-2">{lead.score}/100</div>
               <div className="w-full bg-gray-200 rounded-full h-2.5">
                 <div 
-                  className="bg-blue-600 h-2.5 rounded-full transition-all duration-500" 
+                  className="bg-red-600 h-2.5 rounded-full transition-all duration-500" 
                   style={{ width: `${lead.score}%` }}
                 ></div>
               </div>
@@ -152,7 +152,7 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
           <CardContent>
             <div className="grid grid-cols-2 gap-3">
               <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">{lead.quadrants.technology}%</div>
+                <div className="text-2xl font-bold text-red-600">{lead.quadrants.technology}%</div>
                 <div className="text-sm text-gray-600">Technology</div>
               </div>
               <div className="text-center">
@@ -249,10 +249,10 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
                               <h5 className="font-medium text-gray-900 mb-2">Short-term Actions</h5>
                               <div className="space-y-2">
                                 {rec.actionPlan.shortTerm.map((action: any, actionIndex: number) => (
-                                  <div key={actionIndex} className="bg-blue-50 p-3 rounded-md">
-                                    <div className="font-medium text-blue-900">{action.action}</div>
-                                    <div className="text-sm text-blue-800 mt-1">{action.details}</div>
-                                    <div className="text-xs text-blue-600 mt-1">Timeline: {action.timeline}</div>
+                                  <div key={actionIndex} className="bg-red-50 p-3 rounded-md">
+                                    <div className="font-medium text-red-900">{action.action}</div>
+                                    <div className="text-sm text-red-800 mt-1">{action.details}</div>
+                                    <div className="text-xs text-red-600 mt-1">Timeline: {action.timeline}</div>
                                   </div>
                                 ))}
                               </div>
@@ -309,12 +309,12 @@ function DetailedLeadView({ lead }: { lead: SalesLead }) {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-blue-600" />
+              <Users className="h-4 w-4 text-red-600" />
               <a 
                 href={lead.linkedinUrl} 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-red-600 hover:underline"
               >
                 LinkedIn Profile
               </a>
@@ -667,7 +667,7 @@ export default function SalesLeads() {
   const getReadinessColor = (level: string) => {
     switch (level) {
       case 'Advanced': return 'bg-green-100 text-green-800';
-      case 'Progressing': return 'bg-blue-100 text-blue-800';
+      case 'Progressing': return 'bg-red-100 text-red-800';
       case 'Developing': return 'bg-yellow-100 text-yellow-800';
       case 'Emerging': return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
@@ -680,8 +680,8 @@ export default function SalesLeads() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-              <Lock className="w-6 h-6 text-blue-600" />
+            <div className="mx-auto mb-4 w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+              <Lock className="w-6 h-6 text-red-600" />
             </div>
             <CardTitle className="text-2xl font-bold text-gray-900">
               Protected Access
@@ -721,7 +721,7 @@ export default function SalesLeads() {
     return (
       <div className="container mx-auto p-6">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading sales leads...</p>
         </div>
       </div>
@@ -763,7 +763,7 @@ export default function SalesLeads() {
                 <p className="text-sm font-medium text-gray-600">Total Leads</p>
                 <p className="text-2xl font-bold text-gray-900">{summary.totalAssessments}</p>
               </div>
-              <Users className="h-8 w-8 text-blue-600" />
+              <Users className="h-8 w-8 text-red-600" />
             </div>
           </CardContent>
         </Card>
@@ -1015,7 +1015,7 @@ export default function SalesLeads() {
                               <p className="font-medium">{lead.email}</p>
                               {lead.linkedinUrl && (
                                 <a href={lead.linkedinUrl} target="_blank" rel="noopener noreferrer" 
-                                   className="text-blue-600 hover:underline text-sm">
+                                   className="text-red-600 hover:underline text-sm">
                                   LinkedIn Profile
                                 </a>
                               )}

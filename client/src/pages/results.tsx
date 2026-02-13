@@ -358,8 +358,14 @@ export default function Results() {
       <div className="space-y-6">
         <Card>
           <CardContent className="pt-6">
-            <h2 className="text-2xl font-semibold mb-2 text-neutral-900">AI Assessment Results</h2>
-            <p className="text-neutral-500 mb-6">Complete analysis based on your responses.</p>
+            <div className="flex items-center gap-3 mb-4">
+              <img src="/images/redhat-logo.png" alt="Red Hat" className="h-6" />
+              <span className="text-xs font-semibold text-white bg-red-600 px-2 py-0.5 rounded-full uppercase tracking-wide">
+                AI Assessment
+              </span>
+            </div>
+            <h2 className="text-2xl font-semibold mb-2 text-neutral-900">AI Readiness Assessment Results</h2>
+            <p className="text-neutral-500 mb-6">Complete analysis powered by Skalena & Red Hat AI Solutions.</p>
             
             {/* Overall Score Section */}
             <div className="mb-10 bg-neutral-50 rounded-lg p-6 border border-neutral-200">
@@ -501,9 +507,9 @@ export default function Results() {
             )}
             
             {/* RAG AI Technology Section */}
-            <div className="mb-10 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
+            <div className="mb-10 bg-gradient-to-br from-red-50 to-rose-50 border border-red-200 rounded-lg p-6">
               <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center">
+                <div className="flex-shrink-0 bg-red-600 text-white w-12 h-12 rounded-full flex items-center justify-center">
                   <MessageSquareText className="h-6 w-6" />
                 </div>
                 <div className="flex-1">
@@ -515,37 +521,37 @@ export default function Results() {
                   </p>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div className="bg-white p-4 rounded-md border border-blue-100">
-                      <h4 className="font-semibold text-blue-900 mb-2">Real-Time Knowledge Access</h4>
+                    <div className="bg-white p-4 rounded-md border border-red-100">
+                      <h4 className="font-semibold text-red-900 mb-2">Real-Time Knowledge Access</h4>
                       <p className="text-sm text-neutral-600">
                         RAG enables AI to access current information from your systems, APIs, and databases, ensuring responses are always up-to-date with the latest regulations, products, and policies specific to {getIndustryName(assessmentData.industry)}.
                       </p>
                     </div>
                     
-                    <div className="bg-white p-4 rounded-md border border-blue-100">
-                      <h4 className="font-semibold text-blue-900 mb-2">Systems Integration</h4>
+                    <div className="bg-white p-4 rounded-md border border-red-100">
+                      <h4 className="font-semibold text-red-900 mb-2">Systems Integration</h4>
                       <p className="text-sm text-neutral-600">
                         By connecting AI to your existing APIs and enterprise systems, RAG creates a seamless bridge between AI capabilities and your operational infrastructure, enabling automated workflows and intelligent decision-making.
                       </p>
                     </div>
                     
-                    <div className="bg-white p-4 rounded-md border border-blue-100">
-                      <h4 className="font-semibold text-blue-900 mb-2">Industry-Specific Accuracy</h4>
+                    <div className="bg-white p-4 rounded-md border border-red-100">
+                      <h4 className="font-semibold text-red-900 mb-2">Industry-Specific Accuracy</h4>
                       <p className="text-sm text-neutral-600">
                         RAG grounds AI responses in your proprietary data and industry-specific documentation, reducing hallucinations and ensuring compliance with {getIndustryName(assessmentData.industry)} standards and regulations.
                       </p>
                     </div>
                     
-                    <div className="bg-white p-4 rounded-md border border-blue-100">
-                      <h4 className="font-semibold text-blue-900 mb-2">Enhanced Customer Experience</h4>
+                    <div className="bg-white p-4 rounded-md border border-red-100">
+                      <h4 className="font-semibold text-red-900 mb-2">Enhanced Customer Experience</h4>
                       <p className="text-sm text-neutral-600">
                         RAG-powered AI can instantly retrieve customer history, policy details, and relevant information from multiple systems, enabling personalized and contextually accurate interactions that improve satisfaction.
                       </p>
                     </div>
                   </div>
                   
-                  <div className="bg-blue-100 border border-blue-300 rounded-md p-4">
-                    <p className="text-sm font-medium text-blue-900">
+                  <div className="bg-red-100 border border-red-300 rounded-md p-4">
+                    <p className="text-sm font-medium text-red-900">
                       💡 <strong>Key Insight:</strong> Organizations implementing RAG AI see 40-60% improvements in response accuracy and 30-50% reduction in manual data retrieval time. For {getIndustryName(assessmentData.industry)}, this translates to faster decision-making, better compliance, and enhanced operational efficiency.
                     </p>
                   </div>
@@ -614,7 +620,7 @@ export default function Results() {
                                 <ul className="space-y-1">
                                   {phase.governanceNeeds.map((item, i) => (
                                     <li key={`gov-${i}`} className="text-xs text-neutral-600 flex items-start gap-1">
-                                      <span className="text-blue-600">•</span>
+                                      <span className="text-red-600">•</span>
                                       <span>{item}</span>
                                     </li>
                                   ))}
@@ -648,8 +654,8 @@ export default function Results() {
                     <h4 className="font-semibold text-neutral-900 mb-3">Recommended Technology Stack for {getIndustryName(assessmentData.industry)}</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {results.ragAdoptionPlan.integrationStack.dataSources && results.ragAdoptionPlan.integrationStack.dataSources.length > 0 && (
-                        <div className="p-4 bg-white rounded-md border border-blue-100" data-testid="rag-stack-datasources">
-                          <h5 className="font-semibold text-sm text-blue-900 mb-2">Data Sources</h5>
+                        <div className="p-4 bg-white rounded-md border border-red-100" data-testid="rag-stack-datasources">
+                          <h5 className="font-semibold text-sm text-red-900 mb-2">Data Sources</h5>
                           <ul className="space-y-1">
                             {results.ragAdoptionPlan.integrationStack.dataSources.map((item, i) => (
                               <li key={`ds-${i}`} className="text-xs text-neutral-700">• {item}</li>

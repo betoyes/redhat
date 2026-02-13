@@ -125,8 +125,9 @@ export default function Industry() {
       <div className="form-screen">
         <Card className="max-w-2xl mx-auto">
           <CardContent className="pt-6">
-            <h2 className="text-2xl font-semibold mb-6 text-neutral-900">Select Your Industry</h2>
-            <p className="mb-6 text-neutral-700">To provide personalized recommendations, we need to understand your sector.</p>
+            <h2 className="text-2xl font-semibold mb-2 text-neutral-900">Select Your Industry</h2>
+            <p className="text-sm text-red-600 font-medium mb-4">Red Hat AI Solutions &mdash; Industry-Specific Assessment</p>
+            <p className="mb-6 text-neutral-700">To provide personalized recommendations powered by Red Hat's AI platform, we need to understand your sector.</p>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {INDUSTRIES.map((industry) => {

@@ -103,7 +103,7 @@ export default function BenchmarkComparison({
             <Legend />
             <Bar
               dataKey="Your Score"
-              fill="#2563eb"
+              fill="#dc2626"
               radius={[0, 4, 4, 0]}
               barSize={20}
             >
@@ -146,7 +146,7 @@ export default function BenchmarkComparison({
               </div>
               <div className="flex items-center justify-between mt-2">
                 <div className="flex gap-2 items-center">
-                  <div className="w-3 h-3 rounded-full bg-blue-600"></div>
+                  <div className="w-3 h-3 rounded-full bg-red-600"></div>
                   <span className="text-sm font-medium">{item.userScore}%</span>
                 </div>
                 <div className="flex gap-2 items-center">
@@ -160,7 +160,7 @@ export default function BenchmarkComparison({
               </div>
               <div className="mt-2 relative w-full h-1.5 bg-slate-100 rounded">
                 <div
-                  className="absolute top-0 left-0 h-full bg-blue-600 rounded"
+                  className="absolute top-0 left-0 h-full bg-red-600 rounded"
                   style={{ width: `${item.userScore}%` }}
                 />
                 <div

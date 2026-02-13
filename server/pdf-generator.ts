@@ -106,18 +106,19 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
         bold: 'Helvetica-Bold'
       };
 
-      // Colors - professional black
+      // Colors - Red Hat branding
       const colors = {
         primary: '#000000',
         secondary: '#333333',
-        light: '#666666'
+        light: '#666666',
+        redhat: '#EE0000'
       };
 
       // Helper functions - simplified without page tracking
       const addSection = (title: string, content: string) => {
         doc.fontSize(14)
            .font(fonts.bold)
-           .fillColor(colors.primary)
+           .fillColor(colors.redhat)
            .text(title, { align: 'left' })
            .moveDown(0.5);
 
@@ -148,14 +149,20 @@ export async function generateAssessmentPDF(assessment: Assessment): Promise<Buf
       // Title page
       doc.fontSize(20)
          .font(fonts.bold)
-         .fillColor(colors.primary)
+         .fillColor(colors.redhat)
          .text('SKALENA', { align: 'left' })
          .moveDown(0.3);
       
       doc.fontSize(12)
          .font(fonts.normal)
-         .fillColor(colors.secondary)
-         .text('Transforming Business Through AI Innovation')
+         .fillColor(colors.redhat)
+         .text('Red Hat Authorized AI Solutions Partner')
+         .moveDown(0.3);
+
+      doc.fontSize(10)
+         .font(fonts.normal)
+         .fillColor(colors.light)
+         .text('Reselling & Implementing Red Hat AI Solutions')
          .moveDown(2);
 
       // Main title
